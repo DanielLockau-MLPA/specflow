@@ -4,14 +4,22 @@
       "type": "local",
       "command": "uv",
       "args": ["run", "--project", "./", "python", "./tools/mcp_model.py"],
-      "env": {"SPECFLOW_ROOT": "./"},
+      "env": {"SPECFLOW_ROOT": "./",
+	      "SPECFLOW_CONFIRM_TIMEOUT": "600",
+	      "SPECFLOW_CONFIRM_MODE": "oob",
+	      "SPECFLOW_UNLOCK_BRANCHES": "proposal/*"
+      },
       "tools": ["*"]
     },
     "spec-mcp": {
       "type": "local",
       "command": "uv",
       "args": ["run", "--project", "./", "python", "./tools/mcp_spec.py"],
-      "env": {"SPECFLOW_ROOT": "./"},
+      "env": {"SPECFLOW_ROOT": "./",
+	      "SPECFLOW_CONFIRM_TIMEOUT": "600",
+	      "SPECFLOW_CONFIRM_MODE": "oob",
+	      "SPECFLOW_UNLOCK_BRANCHES": "proposal/*"
+      },
       "tools": ["*"]
     }
   }
