@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "model-mcp": {
+      "type": "local",
+      "command": "uv",
+      "args": ["run", "--project", "./", "python", "./tools/mcp_model.py"],
+      "env": {"SPECFLOW_ROOT": "./"},
+      "tools": ["*"]
+    },
+    "spec-mcp": {
+      "type": "local",
+      "command": "uv",
+      "args": ["run", "--project", "./", "python", "./tools/mcp_spec.py"],
+      "env": {"SPECFLOW_ROOT": "./"},
+      "tools": ["*"]
+    }
+  }
+}
+
