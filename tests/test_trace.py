@@ -52,3 +52,15 @@ def test_coverage_report_is_complete_and_deterministic():
     assert {r["level"].split(" (")[0] for r in a["levels"]} >= {"need", "use case", "L1 requirement", "L2 requirement", "design element", "scenario"}
     assert set(a["gates"]) == {"G1", "G2", "G3", "G4"}
     assert "## Gaps" in markdown(a)
+
+
+def test_partial_model_without_later_stage_files_loads(tmp_path, monkeypatch):
+    import shutil
+
+    (tmp_path / "model").mkdir()
+    root = Path(__file__).resolve().parent.parent
+    for f in ("00_needs.sysml", "05_sources.sysml"):
+        shutil.copy(root / "model" / f, tmp_path / "model" / f)
+    monkeypatch.setenv("SPECFLOW_ROOT", str(tmp_path))
+    info, _links, allocated = load_model()
+    assert any(i.startswith("N-") for i in info) and not allocated

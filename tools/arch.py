@@ -85,7 +85,8 @@ def trace_links(model, name_to_id):
 
 
 def architecture(model):
-    src = next(s for f, s in model.items() if f.endswith("40_architecture.sysml"))
+    # Partial workspaces (e.g. only needs and sources before G1) have no architecture yet: that is empty, not an error.
+    src = next((s for f, s in model.items() if f.endswith("40_architecture.sysml")), "")
     defs = {}
     for m in re.finditer(r"part def (\w+)", src):
         name = m.group(1)
@@ -93,6 +94,8 @@ def architecture(model):
         defs[name] = re.findall(r"port (\w+)\s*:\s*(\w+)", body)
     usages, conns = {}, []
     for blk in ("Toolchain", "SystemContext"):
+        if f"part def {blk}" not in src:
+            continue
         body = strip_docs(block(src, src.index(f"part def {blk}")))
         for n, t in re.findall(r"part (\w+) : (\w+);", body):
             usages[n] = (t, blk)
