@@ -143,4 +143,6 @@ bob only `reviewer`, agent-1 none, mallory is unregistered). Steps live in `spec
 
 ## Not yet built
 
+Copilot CLI setup (confirmation mode, timeouts, smoke test): [docs/agent-and-mcp.md](docs/agent-and-mcp.md#copilot-cli-quick-setup).
+
 Host-side enforcement beyond the pre-receive hook (role check), SysON import automation. See `docs/retrospective.md` for findings.

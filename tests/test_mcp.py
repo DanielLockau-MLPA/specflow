@@ -255,3 +255,81 @@ def test_new_revision_supersedes_old_and_keeps_history(repo, approver):
     st = approvals.gate_status("G2")
     assert st["open"] and st["roles"]["owner"]["revision"] == 1
     assert [r for r, _ in approvals.role_tags(core.Workspace(), "G2", "owner")] == [0, 1]
+
+
+def test_decision_log_idempotent_supersede_and_open(repo, monkeypatch):
+    (repo / "decisions").mkdir()
+    monkeypatch.setattr(core, "model_ids", lambda ws=None: {"SR-001"})
+    args = ("model", "qa", ["a"], "q?", "d", "r", ["SR-001"])
+    first = core.record_decision(*args)
+    assert core.record_decision(*args) == first
+    assert core.find_decision(core.decision_key(*args))["id"] == first
+    opened = core.record_decision("model", "qa", ["a"], "q2?", "tbd", "r", ["SR-001"], status="open")
+    assert f"## {opened}" in core.list_decisions("model", only="open")
+    closed = core.record_decision("model", "qa", ["a"], "q2?", "yes", "r", ["SR-001"], supersedes=[opened])
+    assert f"## {opened}" not in core.list_decisions("model", only="open")
+    current = core.list_decisions("model", only="current")
+    assert f"## {closed}" in current and f"## {opened}" not in current
+    assert len({first, opened, closed}) == 3
+
+
+def test_propose_patch_multi_file_atomic_and_validated(repo, monkeypatch):
+    (repo / "notes.txt").write_text("alpha beta alpha")
+    sh(repo, "git", "add", "-A")
+    sh(repo, "git", "commit", "-q", "-m", "notes")
+    seen = {}
+
+    def fake_validate(root):
+        seen["root"] = root
+        return {"model": {"ok": True, "errors": [], "warnings": 0}, "trace": {"ok": True, "violations": 0, "first": []}}
+    monkeypatch.setattr(core, "validate_tree", fake_validate)
+    edits = [{"path": "notes.txt", "search": "beta", "replace": "gamma"},
+             {"path": "inputs.txt", "search": "hello", "replace": "bye"}]
+    err, text = call("propose_patch", {"edits": edits, "branch": "proposal/p", "message": "m"})
+    assert not err and '"ok": true' in text.lower().replace("True", "true")
+    assert core.git("show", "proposal/p:notes.txt", cwd=repo) == "alpha gamma alpha"
+    assert core.git("show", "proposal/p:inputs.txt", cwd=repo) == "bye"
+    assert (repo / "inputs.txt").read_text() == "hello"
+    # ambiguous search text: nothing is committed, even for the valid edit
+    head = core.git("rev-parse", "proposal/p", cwd=repo)
+    bad = [edits[1], {"path": "notes.txt", "search": "alpha", "replace": "x"}]
+    assert call("propose_patch", {"edits": bad, "branch": "proposal/p", "message": "m"})[0]
+    assert core.git("rev-parse", "proposal/p", cwd=repo) == head
+    assert call("propose_patch", {"edits": edits, "branch": "main", "message": "m"})[0]
+
+
+def test_propose_patch_aborts_on_model_errors(repo, monkeypatch):
+    monkeypatch.setattr(core, "validate_tree", lambda root: {"model": {"ok": False, "errors": ["boom"], "warnings": 0},
+                                                             "trace": {"ok": True, "violations": 0, "first": []}})
+    err, text = call("propose_patch", {"edits": [{"path": "inputs.txt", "search": "hello", "replace": "x"}],
+                                       "branch": "proposal/q", "message": "m"})
+    assert err and "does not validate" in text
+    assert not core.git("branch", "--list", "proposal/q", cwd=repo)
+
+
+def test_gate_reports_uncommitted_scope_changes(repo, approver):
+    import gate
+    approve_gate(repo, "G2", approver)
+    assert gate.evaluate("G2", core.Workspace())["uncommitted"] == []
+    (repo / "model/a.sysml").write_text("edited directly")
+    rep = gate.evaluate("G2", core.Workspace())
+    assert rep["uncommitted"] == ["model/a.sysml"] and not rep["open"]
+    assert any("uncommitted" in p for p in rep["problems"])
+
+
+def test_edit_element_is_confined_to_one_element(repo, monkeypatch):
+    src = ("package P {\n"
+           "  requirement <'SR-001'> A { doc /* keep { brace */ attribute x = 'same'; }\n"
+           "  requirement <'SR-002'> B { doc /* same text */ }\n}\n")
+    (repo / "model/a.sysml").write_text(src)
+    sh(repo, "git", "add", "-A")
+    sh(repo, "git", "commit", "-q", "-m", "m")
+    monkeypatch.setattr(core, "validate_tree", lambda root: {"model": {"ok": True, "errors": [], "warnings": 0},
+                                                             "trace": {"ok": True, "violations": 0, "first": []}})
+    args = {"element_id": "SR-002", "search": "same text", "replace": "new text", "branch": "proposal/e", "message": "m"}
+    err, _ = call("edit_element", args)
+    assert not err
+    new = core.git("show", "proposal/e:model/a.sysml", cwd=repo)
+    assert "new text" in new and "'same'" in new and "keep { brace" in new
+    assert call("edit_element", {**args, "search": "nothing here"})[0]
+    assert call("edit_element", {**args, "element_id": "SR-009"})[0]

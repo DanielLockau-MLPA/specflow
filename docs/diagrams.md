@@ -121,3 +121,11 @@ L2 design requirement (DR) derives from L1 requirement (SR).
 [![L1 requirements and the L2 requirements derived from them](diagrams/08_l1_l2.svg)](diagrams/08_l1_l2.svg)
 
 Source: [`08_l1_l2.mmd`](diagrams/08_l1_l2.mmd) · [PNG](diagrams/08_l1_l2.png)
+
+## Full trace: every link between stakeholders, sources, needs, use cases and requirements
+
+Each trace `dependency` of the model drawn as an edge.
+
+[![Full trace: every link between stakeholders, sources, needs, use cases and requirements](diagrams/09_full_trace.svg)](diagrams/09_full_trace.svg)
+
+Source: [`09_full_trace.mmd`](diagrams/09_full_trace.mmd) · [PNG](diagrams/09_full_trace.png)

@@ -28,3 +28,9 @@ src = ["tools", "specs/steps"]
 dev = [
     "ruff>=0.17.3",
 ]
+# optional: text extraction from PDF/DOCX/XLSX sources (tools/ingest.py)
+ingest = [
+    "openpyxl>=3.1",
+    "pypdf>=5",
+    "python-docx>=1.1",
+]

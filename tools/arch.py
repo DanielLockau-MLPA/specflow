@@ -196,6 +196,10 @@ def build_diagrams():
         "extrepo": ("Git repository", ["repo"]),
     }
     part_group = {p: g for g, (_t, ps) in groups.items() for p in ps}
+    if not set(part_group) <= set(usages):
+        # Not the specflow self-model: no hard-coded groups, only the generic architecture view and the trace views.
+        generic = [context_diagram(defs, usages, conns)] if usages else []
+        return generic + trace_diagrams(links, id_info, sat, name_to_id)
     o = ["flowchart LR"]
     for g, (title, ps) in groups.items():
         o.append(f'  subgraph {g}["{title}"]')
@@ -217,30 +221,10 @@ def build_diagrams():
                      "Parts grouped by role; arrows (sender to receiver) aggregate all connections between groups and are labelled with the interface types. Connections inside a group are only shown in the detailed diagram. Shaded groups are outside the system boundary.",
                      "\n".join(o)))
 
-    o = ["flowchart LR", "  subgraph ext[External context]"]
-    for u, (t, blk) in usages.items():
-        if blk == "SystemContext" and u != "toolchain":
-            o.append(f'    {u}["{t}"]')
-    o += ["  end", "  subgraph tc[Toolchain - system of interest]"]
-    for u, (t, blk) in usages.items():
-        if blk == "Toolchain":
-            o.append(f'    {u}["{t}"]')
-    o.append("  end")
-    seen = set()
-    for a, b in conns:
-        ua, pa = a.split(".")
-        ub, _pb = b.split(".")
-        label = dict(defs[usages[ua][0]])[pa]
-        if (ua, ub, label) in seen:
-            continue
-        seen.add((ua, ub, label))
-        o.append(f"  {ua} -->|{label}| {ub}")
-    for u, (t, blk) in usages.items():
-        if blk == "SystemContext" and u != "toolchain":
-            o.append(f"  style {u} fill:#eee,stroke:#999")
-    diagrams.append(("01_context_components", "System context and components (detailed)",
-                     f"All {len(conns)} connections, labelled with the interface (port type). Arrows point from the sender of a request or push to its receiver; replies to a call travel back on the same connection. Content returned to the agent is modelled as its own push: servers -> ConfidentialityFilter -> InputGuard. Shaded parts are outside the system boundary. See the overview above for a simplified view.",
-                     "\n".join(o)))
+    diagrams.append(context_diagram(
+        defs, usages, conns,
+        " Content returned to the agent is modelled as its own push: servers -> ConfidentialityFilter -> InputGuard.",
+        " See the overview above for a simplified view."))
 
     for slug, title, kinds, note in VIEWS:
         sel = [(a, b) for a, b in conns if conn_kind(defs, usages, a) in kinds]
@@ -317,16 +301,50 @@ def build_diagrams():
                          "  GE-->>CLI: open / closed with reasons (state derived, no baseline tag)",
                          "  GE->>TG: write evidence bundle of the gate"])))
 
+    return diagrams + trace_diagrams(links, id_info, sat, name_to_id)
+
+
+def context_diagram(defs, usages, conns, mid="", tail=""):
+    o = ["flowchart LR", "  subgraph ext[External context]"]
+    for u, (t, blk) in usages.items():
+        if blk == "SystemContext" and u != "toolchain":
+            o.append(f'    {u}["{t}"]')
+    o += ["  end", "  subgraph tc[Toolchain - system of interest]"]
+    for u, (t, blk) in usages.items():
+        if blk == "Toolchain":
+            o.append(f'    {u}["{t}"]')
+    o.append("  end")
+    seen = set()
+    for a, b in conns:
+        ua, pa = a.split(".")
+        ub, _pb = b.split(".")
+        label = dict(defs[usages[ua][0]])[pa]
+        if (ua, ub, label) in seen:
+            continue
+        seen.add((ua, ub, label))
+        o.append(f"  {ua} -->|{label}| {ub}")
+    for u, (t, blk) in usages.items():
+        if blk == "SystemContext" and u != "toolchain":
+            o.append(f"  style {u} fill:#eee,stroke:#999")
+    return ("01_context_components", "System context and components (detailed)",
+            f"All {len(conns)} connections, labelled with the interface (port type). Arrows point from the sender of a request or push to its receiver; replies to a call travel back on the same connection.{mid} Shaded parts are outside the system boundary.{tail}",
+            "\n".join(o))
+
+
+def trace_diagrams(links, id_info, sat, name_to_id):
+    """Views that need no architecture: allocation (when present) and the trace chains between needs, use cases and requirements."""
+    diagrams = []
     by_part = defaultdict(list)
     for dr, part in sat:
         by_part[part.split(".")[-1]].append(name_to_id.get(dr, dr))
-    o = ["flowchart LR"]
-    for part, drs in sorted(by_part.items()):
-        o.append(f'  {part}["{part}"]')
-        for d in sorted(drs):
-            o.append(f'  {part} --- {d.replace("-", "")}["{d}"]')
-    diagrams.append(("04_allocation", "Allocation of design requirements to parts",
-                     "Each design requirement (DR) is satisfied by the part it is connected to.", "\n".join(o)))
+    if by_part:
+        o = ["flowchart LR"]
+        for part, drs in sorted(by_part.items()):
+            o.append(f'  {part}["{part}"]')
+            for d in sorted(drs):
+                o.append(f'  {part} --- {d.replace("-", "")}["{d}"]')
+        diagrams.append(("04_allocation", "Allocation of design requirements to parts",
+                         "Each design requirement (DR) is satisfied by the part it is connected to.", "\n".join(o)))
 
     def chain(slug, title, desc, filt):
         nodes, edges = set(), []
@@ -334,6 +352,8 @@ def build_diagrams():
             if filt(a, v, b):
                 edges.append((a, v, b))
                 nodes.update([a, b])
+        if not edges:
+            return
         o = ["flowchart LR"]
         for n in sorted(nodes):
             o.append(f'  {n.replace("-", "")}["{n}<br/>{mm(id_info[n][0])}"]')
@@ -349,7 +369,38 @@ def build_diagrams():
           lambda a, v, b: a.startswith("UC") and b.startswith("SR") and v == "exercises")
     chain("08_l1_l2", "L1 requirements and the L2 requirements derived from them", "L2 design requirement (DR) derives from L1 requirement (SR).",
           lambda a, v, b: a.startswith("DR") and b.startswith("SR"))
-    return diagrams
+    diagrams.append(full_trace_diagram(links, id_info))
+    return [d for d in diagrams if d]
+
+
+KIND_TITLES = {"STK": "Stakeholders", "SRC": "Sources", "N": "Needs", "UC": "Use cases", "SR": "L1 system requirements",
+               "DR": "L2 design requirements"}
+
+
+def full_trace_diagram(links, id_info):
+    """Every trace link as an edge, grouped by element kind: stakeholder -> source -> need -> use case -> L1 -> L2."""
+    if not links:
+        return None
+    nodes = sorted({n for a, _v, b in links for n in (a, b)})
+    o = ["flowchart LR"]
+    for kind, title in KIND_TITLES.items():
+        members = [n for n in nodes if n.split("-")[0] == kind]
+        if members:
+            o.append(f'  subgraph {kind}["{title}"]')
+            o += [f'    {n.replace("-", "")}["{n}"]' for n in members]
+            o.append("  end")
+    others = [n for n in nodes if n.split("-")[0] not in KIND_TITLES]
+    o += [f'  {n.replace("-", "")}["{n}"]' for n in others]
+    for a, v, b in sorted(set(links)):
+        o.append(f'  {a.replace("-", "")} -->|{v}| {b.replace("-", "")}')
+    return ("09_full_trace", "Full trace: every link between stakeholders, sources, needs, use cases and requirements",
+            "Each trace `dependency` of the model drawn as an edge.", "\n".join(o))
+
+
+def orphans(id_info, links, allocated=()):
+    """Elements with no trace link at all (neither upstream nor downstream, and not allocated), sorted by ID."""
+    linked = {n for a, _v, b in links for n in (a, b)} | set(allocated)
+    return sorted(i for i in id_info if i not in linked)
 
 
 def render(mmd, base):
@@ -406,4 +457,10 @@ if __name__ == "__main__":
         sys.exit(check())
     if cmd == "diagrams":
         sys.exit(diagrams("--render" in sys.argv))
+    if cmd == "orphans":
+        import tracecheck
+        id_info, links, allocated = tracecheck.load_model()
+        found = orphans(id_info, links, allocated)
+        print("\n".join(f"ORPHAN {i} {id_info[i][0]}" for i in found) or "no orphans")
+        sys.exit(0)
     sys.exit(f"unknown command {cmd}")

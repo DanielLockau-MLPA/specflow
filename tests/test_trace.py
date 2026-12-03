@@ -78,3 +78,100 @@ def test_generated_docs_go_to_the_workspace_not_the_code_checkout(tmp_path):
     assert r.returncode == 0, r.stderr
     assert "a thing" in (tmp_path / "docs/step_vocabulary.md").read_text(encoding="utf-8")
     assert (root / "docs/step_vocabulary.md").read_bytes() == before
+
+
+def test_diagrams_for_a_project_without_architecture(tmp_path, monkeypatch):
+    import shutil
+
+    import arch
+
+    (tmp_path / "model").mkdir()
+    root = Path(__file__).resolve().parent.parent
+    for f in ("00_needs.sysml", "05_sources.sysml", "10_use_cases.sysml", "20_system_requirements.sysml"):
+        shutil.copy(root / "model" / f, tmp_path / "model" / f)
+    monkeypatch.setenv("SPECFLOW_ROOT", str(tmp_path))
+    slugs = [s for s, _t, _d, _m in arch.build_diagrams()]
+    assert slugs == ["05_needs_use_cases", "06_needs_l1", "07_use_cases_l1", "09_full_trace"]
+    import tracecheck
+
+    info, links, allocated = tracecheck.load_model()
+    full = {s: m for s, _t, _d, m in arch.build_diagrams()}["09_full_trace"]
+    assert all(f"|{v}|" in full for _a, v, _b in links)
+    linked = {n for a, _v, b in links for n in (a, b)}
+    assert set(arch.orphans(info, links, allocated)) == set(info) - linked
+
+
+def test_agent_docs_install_without_overwriting(tmp_path):
+    import install_agent_docs as iad
+
+    written, skipped = iad.install(tmp_path)
+    assert len(written) == 2 and not skipped
+    text = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    assert "{{" not in text and "SPDX" not in text and str(tmp_path) in text
+    assert (tmp_path / ".github/skills/specflow/SKILL.md").read_text(encoding="utf-8").startswith("---\nname: specflow")
+    (tmp_path / "AGENTS.md").write_text("mine", encoding="utf-8")
+    written, skipped = iad.install(tmp_path)
+    assert not written and len(skipped) == 2 and (tmp_path / "AGENTS.md").read_text(encoding="utf-8") == "mine"
+    assert len(iad.install(tmp_path, force=True)[0]) == 2
+
+
+def test_scope_status_excludes_deferred_elements_from_rules(tmp_path, monkeypatch):
+    import shutil
+
+    import tracecheck
+
+    (tmp_path / "model").mkdir()
+    (tmp_path / "decisions").mkdir()
+    root = Path(__file__).resolve().parent.parent
+    for f in ("00_needs.sysml", "05_sources.sysml"):
+        shutil.copy(root / "model" / f, tmp_path / "model" / f)
+    monkeypatch.setenv("SPECFLOW_ROOT", str(tmp_path))
+    need = tmp_path / "model/00_needs.sysml"
+    text = need.read_text(encoding="utf-8")
+    base = {x["element"] for x in tracecheck.evaluate(("needs",))["violations"]}
+    assert "N-001" in base
+    marker = "requirement <'N-001'> TurnRequirementsIntoDesign : Need {"
+    need.write_text(text.replace(marker, marker + '\n        attribute scopeStatus = "deferred";\n        attribute scopeDecision = "DL-001";'),
+                    encoding="utf-8")
+    bad = tracecheck.evaluate(("needs", "model"))
+    assert any(v["rule"] == "scope-decision" and v["element"] == "N-001" for v in bad["violations"])
+    (tmp_path / "decisions/model.md").write_text("## DL-001\n- type: qa\n", encoding="utf-8")
+    ok = tracecheck.evaluate(("needs", "model"))
+    assert "N-001" not in {x["element"] for x in ok["violations"]}
+    assert ok["scoped_out"] == [{"element": "N-001", "status": "deferred", "decision": "DL-001"}]
+
+
+def test_ingest_manifest_and_inventory(tmp_path):
+    import json
+
+    import ingest
+
+    (tmp_path / "model").mkdir()
+    (tmp_path / "docs/sources").mkdir(parents=True)
+    (tmp_path / "docs/sources/brief.md").write_text("hello", encoding="utf-8")
+    (tmp_path / "docs/sources/other.md").write_text("x", encoding="utf-8")
+    (tmp_path / "docs/sources/pic.png").write_bytes(b"\x89PNG")
+    (tmp_path / "model/05_sources.sysml").write_text(
+        'package S { item <\'SRC-001\'> A : RequirementSource { attribute :>> reference = "docs/sources/brief.md"; }\n'
+        'item <\'SRC-002\'> N : RequirementSource { attribute :>> reference = "ISO 27001"; }\n'
+        'item <\'SRC-003\'> G : RequirementSource { attribute :>> reference = "docs/sources/gone.pdf"; } }', encoding="utf-8")
+    files = {e["path"]: e for e in ingest.run(ws_root=tmp_path)}
+    assert files["docs/sources/brief.md"]["status"] == "ok" and files["docs/sources/pic.png"]["status"] == "unsupported"
+    assert (tmp_path / files["docs/sources/brief.md"]["output"]).read_text(encoding="utf-8") == "hello"
+    assert json.loads((tmp_path / ".specflow/ingest/manifest.json").read_text())["files"]
+    assert ingest.run(ws_root=tmp_path)[0].get("cached")
+    inv = ingest.inventory(ws_root=tmp_path)
+    assert inv["cited"] == {"docs/sources/brief.md": ["SRC-001"]}
+    assert inv["uncited"] == ["docs/sources/other.md", "docs/sources/pic.png"]
+    assert inv["missing"] == {"SRC-003": "docs/sources/gone.pdf"} and inv["external"] == ["SRC-002"]
+
+
+def test_smoke_flags_unsuitable_confirmation_settings():
+    import smoke
+
+    bad = smoke.confirm_settings({"env": {}, "timeout": None})
+    assert {lvl for lvl, _m in bad} == {"warn"} and len(bad) == 3
+    good = {"env": {"SPECFLOW_ROOT": "/w", "SPECFLOW_CONFIRM_MODE": "oob"}, "timeout": 360000}
+    assert smoke.confirm_settings(good) == []
+    short = {"env": {"SPECFLOW_ROOT": "/w", "SPECFLOW_CONFIRM_MODE": "oob"}, "timeout": 120000}
+    assert [lvl for lvl, _m in smoke.confirm_settings(short)] == ["fail"]

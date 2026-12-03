@@ -8,6 +8,8 @@
 #   ./setup.sh --install --syson    additionally pull the SysON docker images
 #   ./setup.sh --install-system     additionally install missing system packages via apt (uses sudo)
 #   ./setup.sh --yes                do not ask before using sudo
+#   ./setup.sh --install-agent-docs WORKSPACE [--force]
+#                                   write AGENTS.md and .github/skills/specflow/SKILL.md into the project WORKSPACE
 #
 # Required: git, uv, Python >= 3.14 (uv can provision it), Node >= 20 + npm,
 #           Python packages (pyproject.toml / uv.lock), Node packages (tools/node/package-lock.json),
@@ -19,6 +21,10 @@ set -u
 cd "$(dirname "$0")"
 
 INSTALL=0; SYSTEM=0; SYSON=0; YES=0
+if [ "${1:-}" = "--install-agent-docs" ]; then
+  shift
+  exec uv run python tools/install_agent_docs.py "$@"
+fi
 for a in "$@"; do
   case "$a" in
     --install) INSTALL=1 ;;
@@ -107,6 +113,14 @@ check_project() {
   if ls "${PUPPETEER_CACHE_DIR:-$HOME/.cache/puppeteer}"/chrome-headless-shell/*/*/chrome-headless-shell >/dev/null 2>&1; then
     ok required "headless browser" "chrome-headless-shell (puppeteer cache)"
   else miss required "headless browser" "run: ./setup.sh --install  (downloads chrome-headless-shell for diagram rendering)"; fi
+
+  local cfg
+  for cfg in .mcp.json .github/mcp.json; do
+    [ -f "$cfg" ] || continue
+    if grep -q '"SPECFLOW_CONFIRM_MODE": *"\(oob\|auto\)"' "$cfg" && grep -q '"timeout"' "$cfg"; then
+      ok optional "agent setup ($cfg)" "confirmation mode and client timeout set; verify with: uv run python tools/smoke.py"
+    else miss optional "agent setup ($cfg)" "set SPECFLOW_CONFIRM_MODE=oob and a server \"timeout\" (docs/agent-and-mcp.md#copilot-cli-quick-setup), then run tools/smoke.py"; fi
+  done
 
   if have docker && docker image inspect eclipsesyson/syson:latest >/dev/null 2>&1; then
     ok optional "SysON image" "eclipsesyson/syson:latest"

@@ -9,6 +9,7 @@ principal holds a role in approvals/roles.json counts. The signed text binds the
 message, so a signature cannot be replayed for another request or message.
 
 Human side:
+  uv run python tools/confirm_oob.py                     # interactive shell: polls for requests, approve/deny/skip each
   uv run python tools/confirm_oob.py list
   uv run python tools/confirm_oob.py approve <id> [--key ~/.ssh/id_ed25519]
   uv run python tools/confirm_oob.py deny <id> [--key ...]
@@ -93,7 +94,8 @@ async def confirm(ctx, message, timeout, ws=None):
     """Wait for a signed human decision; any outcome other than a valid signed approval aborts the call."""
     ws = ws or core.Workspace()
     request_id = create_request(ws, message, timeout)
-    hint = f"confirmation {request_id} pending: run 'uv run python tools/confirm_oob.py approve {request_id}' in a separate terminal"
+    hint = (f"confirmation {request_id} pending: in a separate terminal run 'uv run python tools/confirm_oob.py' "
+            f"(or '... confirm_oob.py approve {request_id}')")
     with contextlib.suppress(Exception):  # a missing log channel must not block the wait
         if ctx is not None:
             await ctx.info(hint)
@@ -109,7 +111,7 @@ async def confirm(ctx, message, timeout, ws=None):
             await asyncio.sleep(POLL_SECONDS)
     finally:
         _cleanup(ws, request_id)
-    raise core.Rejected(f"no signed human answer within the confirmation timeout ({hint}); call aborted")
+    raise core.ConfirmationTimeout(f"no signed human answer within the confirmation timeout ({hint}); call aborted, nothing was changed")
 
 
 # --- human CLI -----------------------------------------------------------------
@@ -144,15 +146,64 @@ def _default_key():
     return Path(r.stdout.strip()).expanduser() if r.stdout.strip() else None
 
 
+def _open_requests(ws, skipped):
+    """Unanswered, unexpired requests in arrival order, excluding ids the human skipped in this shell."""
+    found = []
+    for f in pending_dir(ws).glob("*.json"):
+        req = json.loads(f.read_text(encoding="utf-8"))
+        answered = any((pending_dir(ws) / f"{req['id']}.{d}.sig").exists() for d in ("approve", "deny"))
+        if req["expires"] > time.time() and not answered and req["id"] not in skipped:
+            found.append(req)
+    return sorted(found, key=lambda r: r["created"])
+
+
+def run_shell(ws, key, ask=input, sleep=time.sleep, out=print, poll=2.0, max_polls=None):
+    """Interactive loop: show each new pending request and sign the human's decision. Never decides on its own."""
+    skipped, shown, polls = set(), set(), 0
+    out(f"Watching {pending_dir(ws)} for requests (every {poll:g}s). Ctrl-C (or 'q' if currently in shell interaction) quits.")
+    while max_polls is None or polls < max_polls:
+        polls += 1
+        queue = _open_requests(ws, skipped)
+        if not queue:
+            sleep(poll)
+            continue
+        req = queue[0]
+        if req["id"] not in shown:
+            shown.add(req["id"])
+            sys.stdout.write("\a")
+        out(f"\nRequest {req['id']} ({len(queue)} open, {int(req['expires'] - time.time())}s left):\n  {req['message']}")
+        answer = ask("[a]pprove  [d]eny  [s]kip  [q]uit > ").strip().lower()
+        if answer in ("q", "quit"):
+            return 0
+        if answer in ("s", "skip", ""):
+            skipped.add(req["id"])
+        elif answer in ("a", "approve", "d", "deny"):
+            decision = "approve" if answer[0] == "a" else "deny"
+            try:
+                sign_decision(ws, req["id"], decision, key)
+                out(f"{decision} signed")
+            except core.Rejected as e:
+                out(f"not signed: {e}")
+        else:
+            out("unknown answer; request stays pending")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Human decision on a pending agent request")
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("list")
+    sh = sub.add_parser("shell", help="interactive: watch for pending requests and decide on each (default in a terminal)")
+    sh.add_argument("--key", type=Path, help="SSH private key (default: git config user.signingkey)")
+    sh.add_argument("--poll", type=float, default=2.0, help="seconds between checks for new requests")
     for name in ("approve", "deny"):
         p = sub.add_parser(name)
         p.add_argument("id")
         p.add_argument("--key", type=Path, help="SSH private key (default: git config user.signingkey)")
+    argv = sys.argv[1:] if argv is None else argv
     a = ap.parse_args(argv)
+    if a.cmd is None:
+        a = ap.parse_args(["shell", *argv])
     ws = core.Workspace()
     try:
         if a.cmd == "list":
@@ -163,6 +214,15 @@ def main(argv=None):
             return 0
         if not sys.stdin.isatty():
             raise core.Rejected("run this command in an interactive terminal outside the agent session")
+        if a.cmd == "shell":
+            key = a.key or _default_key()
+            if not key:
+                raise core.Rejected("no signing key: pass --key or set git config user.signingkey")
+            try:
+                return run_shell(ws, key, poll=a.poll)
+            except (KeyboardInterrupt, EOFError):
+                print()
+                return 0
         req = _load(ws, a.id)
         print(f"Request {req['id']}:\n  {req['message']}")
         key = a.key or _default_key()

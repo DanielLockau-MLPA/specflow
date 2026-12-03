@@ -11,6 +11,7 @@
   uv run python tools/specflow.py impact SR-004 [--json]
   uv run python tools/specflow.py audit G3 approvals|waivers|changes|test-evidence|integrity|bundle
   uv run python tools/specflow.py id check SR-100
+  uv run python tools/specflow.py ingest run|inventory [--src docs/sources]   (needs: uv sync --group ingest)
   uv run python tools/specflow.py approve|roles|status|waive ...   (human actions, see tools/approve.py)
 
 The exit code is non-zero on errors, trace gaps, failing scenarios and closed gates.
@@ -23,7 +24,7 @@ import exectrace  # noqa: F401  (starts the railguard function trace when SPECFL
 
 TOOLS = Path(__file__).resolve().parent
 COMMANDS = {"validate": "validate_model.py", "trace": "tracecheck.py", "run": "specrun.py", "coverage": "coverage_report.py",
-            "gate": "gate.py", "impact": "impact.py", "audit": "audit.py", "id": "ids.py",
+            "gate": "gate.py", "impact": "impact.py", "audit": "audit.py", "id": "ids.py", "ingest": "ingest.py",
             "approve": "approve.py", "roles": "approve.py", "status": "approve.py", "waive": "approve.py"}
 
 

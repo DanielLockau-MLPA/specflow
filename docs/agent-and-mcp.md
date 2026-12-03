@@ -73,11 +73,27 @@ Any MCP client works: configure a stdio server with the same command, arguments 
 | spec | `run()` | execute the specs |
 | spec | `coverage(format)` | coverage report |
 | both | `read_document(path)` | read an input document, labelled untrusted |
-| both | `list_decisions()`, `record_decision(...)` | decision log |
-| both | `propose_edit(path, content, branch, message)` | commit to a `proposal/*` branch |
+| both | `list_decisions(stage, only)`, `get_decision(request_key)`, `record_decision(..., supersedes, status, request_key)` | decision log; `only` is `all`, `current` (hides superseded) or `open`; `record_decision` is idempotent per request key (default: content hash), so a retry after a timeout returns the existing DL ID without a new confirmation |
+| both | `propose_edit(path, content, branch, message)` | commit a whole file to a `proposal/*` branch |
+| both | `propose_patch(edits, branch, message)` | exact search/replace edits (`path`, `search`, `replace`; `search` must match exactly once) across several files as one commit and one confirmation; all or nothing. The patched tree is validated before the commit: model errors abort it, trace violations are returned in `validation` |
+| model | `edit_element(element_id, search, replace, branch, message)` | search/replace confined to the declaration of one element, so nothing else can change; validated like `propose_patch` |
 | both | `approval_status()` | read-only status of approvals and gates |
 
 There is intentionally no tool to approve, tag, waive or edit `approvals/`.
+
+## Copilot CLI quick setup
+
+Copilot CLI cannot answer MCP elicitation, and `ask_user` is often unavailable in autopilot, so the human confirms out-of-band. Per server entry in `.mcp.json` or `.github/mcp.json`:
+
+```json
+"env": {"SPECFLOW_ROOT": "/path/to/workspace", "SPECFLOW_CONFIRM_MODE": "oob", "SPECFLOW_CONFIRM_TIMEOUT": "300"},
+"timeout": 360000
+```
+
+1. Set `SPECFLOW_ROOT` (absolute path; with direnv, make sure it is exported), `SPECFLOW_CONFIRM_MODE=oob` and a client `timeout` above the confirmation wait.
+2. Run `uv run python tools/smoke.py` (or `specflow`-style from another project: `uv run --project /path/to/specflow python /path/to/specflow/tools/smoke.py --workspace .`). It starts both servers as configured, checks the tools, and proves that `record_decision` reports errors, without writing anything or asking you.
+3. Open a second terminal and run `confirm_oob.py` (the shell) before the agent calls a state-changing tool.
+4. `./setup.sh` reports the configuration under *agent setup* when a registration file exists.
 
 ## Prompts
 
@@ -114,19 +130,22 @@ All prompts share the rules: ask first, one topic at a time; do not draft before
 Out-of-band flow:
 
 1. The agent calls the tool. The server stores a pending request in `.specflow/pending/` and waits (`SPECFLOW_CONFIRM_TIMEOUT` seconds, default 300 out-of-band). It tells the agent the request ID.
-2. In a **separate terminal**, outside the agent session, list and decide:
+2. In a **separate terminal**, outside the agent session, start the confirmation shell and leave it running:
 
    ```bash
-   uv run python tools/confirm_oob.py list
-   uv run python tools/confirm_oob.py approve <id> [--key ~/.ssh/id_ed25519]   # or: deny <id>
+   uv run python tools/confirm_oob.py            # same as: confirm_oob.py shell [--key ~/.ssh/id_ed25519] [--poll 2]
    ```
 
-   The command shows the request text and signs the decision with your SSH key (`--key`, else `git config user.signingkey`). It refuses to run without an interactive terminal.
+   The shell polls `.specflow/pending/`, rings the terminal bell and shows each new request in arrival order with its full text and the time left. Answer `a` (approve), `d` (deny), `s` (skip, the request stays pending for the agent's timeout) or `q` (quit). It signs each decision with your SSH key (`--key`, else `git config user.signingkey`) and never decides on its own. It refuses to run without an interactive terminal. For scripts and one-off use, `confirm_oob.py list`, `approve <id>` and `deny <id>` write the same signed answers.
 3. The server verifies the signature against `approvals/keys/<principal>.pub`; the principal must hold a role in `approvals/roles.json`. The signed text contains the request ID and the SHA-256 of the exact request message, so a signature cannot be reused for another request or another message. An invalid, unknown or missing signature, a denial or a timeout aborts the call.
 
-Client timeout: the MCP client aborts a tool call after its own timeout (Copilot CLI: the `timeout` field of a server entry, in milliseconds, or `copilot mcp add --timeout <ms>`), which can be shorter than the server's wait. If a confirmation call fails with `MCP error -32001: Request timed out`, set `"timeout"` on both servers above `SPECFLOW_CONFIRM_TIMEOUT` (for example `"timeout": 360000`) and run `confirm_oob.py list` in the second terminal as soon as the agent starts the call.
+Client timeout: the MCP client aborts a tool call after its own timeout (Copilot CLI: the `timeout` field of a server entry, in milliseconds, or `copilot mcp add --timeout <ms>`), which can be shorter than the server's wait. If a confirmation call fails with `MCP error -32001: Request timed out`, set `"timeout"` on both servers above `SPECFLOW_CONFIRM_TIMEOUT` (for example `"timeout": 360000`) and run `confirm_oob.py` (the shell) in the second terminal before the agent starts the call.
 
 Security notes: a signature needs your private key, so keep it passphrase-protected and do not load it into an `ssh-agent` that the agent session can reach. The agent can read pending requests and could run the command, but cannot sign. As with approvals, the boundary is your key, not the terminal. Do not leave `oob` or `auto` configured in a shared `.github/mcp.json` unless every approver keeps the key discipline.
+
+## Direct edits and the gate
+
+Edit gated files (`model/`, `specs/`) through `propose_patch` / `edit_element` / `propose_edit`, or as a human on a branch. Uncommitted changes in a gate's scope (for example an agent editing the working tree directly) keep the gate closed: `specflow gate` reports `uncommitted changes in the gate scope`. Commit them (review, then re-approve) or discard them. AI-authored commits since the last approval are reported separately.
 
 ## Unlocking a proposal branch
 

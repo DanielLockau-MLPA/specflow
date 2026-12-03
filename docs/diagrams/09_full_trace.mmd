@@ -1,0 +1,268 @@
+flowchart LR
+  subgraph STK["Stakeholders"]
+    STK001["STK-001"]
+    STK005["STK-005"]
+    STK006["STK-006"]
+  end
+  subgraph SRC["Sources"]
+    SRC001["SRC-001"]
+    SRC002["SRC-002"]
+    SRC003["SRC-003"]
+    SRC004["SRC-004"]
+  end
+  subgraph N["Needs"]
+    N001["N-001"]
+    N002["N-002"]
+    N003["N-003"]
+    N004["N-004"]
+    N005["N-005"]
+    N006["N-006"]
+    N007["N-007"]
+    N008["N-008"]
+    N009["N-009"]
+    N010["N-010"]
+  end
+  subgraph UC["Use cases"]
+    UC01["UC-01"]
+    UC02["UC-02"]
+    UC03["UC-03"]
+    UC04["UC-04"]
+    UC05["UC-05"]
+    UC06["UC-06"]
+    UC07["UC-07"]
+    UC08["UC-08"]
+    UC09["UC-09"]
+    UC10["UC-10"]
+    UC11["UC-11"]
+  end
+  subgraph SR["L1 system requirements"]
+    SR001["SR-001"]
+    SR002["SR-002"]
+    SR003["SR-003"]
+    SR004["SR-004"]
+    SR005["SR-005"]
+    SR006["SR-006"]
+    SR007["SR-007"]
+    SR008["SR-008"]
+    SR009["SR-009"]
+    SR010["SR-010"]
+    SR011["SR-011"]
+    SR012["SR-012"]
+    SR013["SR-013"]
+    SR014["SR-014"]
+    SR015["SR-015"]
+    SR016["SR-016"]
+    SR017["SR-017"]
+    SR018["SR-018"]
+    SR020["SR-020"]
+    SR021["SR-021"]
+    SR022["SR-022"]
+    SR030["SR-030"]
+    SR031["SR-031"]
+    SR032["SR-032"]
+    SR040["SR-040"]
+    SR041["SR-041"]
+    SR042["SR-042"]
+    SR043["SR-043"]
+    SR044["SR-044"]
+    SR045["SR-045"]
+  end
+  subgraph DR["L2 design requirements"]
+    DR001["DR-001"]
+    DR002["DR-002"]
+    DR003["DR-003"]
+    DR004["DR-004"]
+    DR005["DR-005"]
+    DR006["DR-006"]
+    DR007["DR-007"]
+    DR008["DR-008"]
+    DR009["DR-009"]
+    DR010["DR-010"]
+    DR011["DR-011"]
+    DR012["DR-012"]
+    DR013["DR-013"]
+    DR014["DR-014"]
+    DR015["DR-015"]
+    DR016["DR-016"]
+    DR017["DR-017"]
+    DR018["DR-018"]
+    DR019["DR-019"]
+    DR020["DR-020"]
+    DR021["DR-021"]
+    DR022["DR-022"]
+    DR023["DR-023"]
+    DR024["DR-024"]
+    DR025["DR-025"]
+    DR026["DR-026"]
+    DR027["DR-027"]
+    DR028["DR-028"]
+    DR029["DR-029"]
+    DR030["DR-030"]
+    DR031["DR-031"]
+    DR032["DR-032"]
+    DR033["DR-033"]
+    DR034["DR-034"]
+    DR035["DR-035"]
+    DR036["DR-036"]
+    DR037["DR-037"]
+  end
+  DR001 -->|derives| SR004
+  DR001 -->|derives| SR011
+  DR002 -->|derives| SR004
+  DR003 -->|derives| SR002
+  DR003 -->|derives| SR040
+  DR004 -->|derives| SR045
+  DR005 -->|derives| SR003
+  DR005 -->|derives| SR011
+  DR006 -->|derives| SR003
+  DR006 -->|derives| SR014
+  DR007 -->|derives| SR006
+  DR007 -->|derives| SR021
+  DR008 -->|derives| SR016
+  DR008 -->|derives| SR021
+  DR009 -->|derives| SR013
+  DR009 -->|derives| SR014
+  DR010 -->|derives| SR016
+  DR011 -->|derives| SR005
+  DR011 -->|derives| SR021
+  DR012 -->|derives| SR008
+  DR012 -->|derives| SR030
+  DR013 -->|derives| SR031
+  DR014 -->|derives| SR008
+  DR014 -->|derives| SR015
+  DR015 -->|derives| SR015
+  DR015 -->|derives| SR030
+  DR016 -->|derives| SR012
+  DR017 -->|derives| SR010
+  DR018 -->|derives| SR030
+  DR018 -->|derives| SR041
+  DR019 -->|derives| SR041
+  DR020 -->|derives| SR032
+  DR021 -->|derives| SR007
+  DR021 -->|derives| SR030
+  DR022 -->|derives| SR001
+  DR022 -->|derives| SR007
+  DR023 -->|derives| SR042
+  DR024 -->|derives| SR043
+  DR025 -->|derives| SR044
+  DR026 -->|derives| SR040
+  DR027 -->|derives| SR009
+  DR028 -->|derives| SR022
+  DR029 -->|derives| SR020
+  DR030 -->|derives| SR021
+  DR031 -->|derives| SR030
+  DR031 -->|derives| SR032
+  DR032 -->|derives| SR043
+  DR032 -->|derives| SR045
+  DR033 -->|derives| SR017
+  DR034 -->|derives| SR017
+  DR035 -->|derives| SR040
+  DR035 -->|derives| SR044
+  DR036 -->|derives| SR018
+  DR036 -->|derives| SR021
+  DR037 -->|derives| SR015
+  DR037 -->|derives| SR018
+  N001 -->|cites| SRC001
+  N002 -->|cites| SRC001
+  N003 -->|cites| SRC001
+  N004 -->|cites| SRC001
+  N005 -->|cites| SRC001
+  N005 -->|cites| SRC003
+  N006 -->|cites| SRC001
+  N007 -->|cites| SRC001
+  N007 -->|cites| SRC004
+  N008 -->|cites| SRC001
+  N008 -->|cites| SRC002
+  N008 -->|cites| SRC003
+  N008 -->|cites| SRC004
+  N009 -->|cites| SRC001
+  N010 -->|cites| SRC001
+  SR001 -->|derives| N001
+  SR002 -->|derives| N001
+  SR003 -->|derives| N004
+  SR004 -->|derives| N010
+  SR005 -->|derives| N005
+  SR006 -->|derives| N004
+  SR007 -->|derives| N005
+  SR008 -->|derives| N002
+  SR009 -->|derives| N006
+  SR010 -->|derives| N005
+  SR011 -->|derives| N009
+  SR012 -->|derives| N002
+  SR013 -->|derives| N005
+  SR014 -->|derives| N005
+  SR015 -->|derives| N002
+  SR016 -->|derives| N005
+  SR017 -->|derives| N005
+  SR017 -->|derives| N008
+  SR018 -->|derives| N004
+  SR018 -->|derives| N010
+  SR020 -->|derives| N009
+  SR021 -->|derives| N010
+  SR022 -->|derives| N005
+  SR030 -->|derives| N008
+  SR031 -->|derives| N007
+  SR031 -->|derives| N008
+  SR032 -->|derives| N008
+  SR040 -->|derives| N007
+  SR041 -->|derives| N008
+  SR042 -->|derives| N008
+  SR043 -->|derives| N007
+  SR044 -->|derives| N008
+  SR045 -->|derives| N007
+  SRC001 -->|raisedBy| STK001
+  SRC002 -->|raisedBy| STK006
+  SRC003 -->|raisedBy| STK005
+  SRC004 -->|raisedBy| STK006
+  UC01 -->|covers| N001
+  UC01 -->|exercises| SR001
+  UC01 -->|exercises| SR007
+  UC01 -->|exercises| SR043
+  UC02 -->|covers| N001
+  UC02 -->|covers| N006
+  UC02 -->|covers| N009
+  UC02 -->|exercises| SR002
+  UC02 -->|exercises| SR004
+  UC02 -->|exercises| SR040
+  UC03 -->|covers| N002
+  UC03 -->|covers| N003
+  UC03 -->|exercises| SR005
+  UC03 -->|exercises| SR008
+  UC03 -->|exercises| SR009
+  UC03 -->|exercises| SR015
+  UC03 -->|exercises| SR031
+  UC04 -->|covers| N002
+  UC04 -->|exercises| SR001
+  UC04 -->|exercises| SR007
+  UC05 -->|covers| N004
+  UC05 -->|exercises| SR003
+  UC05 -->|exercises| SR006
+  UC05 -->|exercises| SR045
+  UC06 -->|covers| N004
+  UC06 -->|exercises| SR006
+  UC06 -->|exercises| SR008
+  UC06 -->|exercises| SR015
+  UC06 -->|exercises| SR031
+  UC07 -->|covers| N005
+  UC07 -->|covers| N010
+  UC07 -->|exercises| SR004
+  UC07 -->|exercises| SR005
+  UC07 -->|exercises| SR021
+  UC08 -->|covers| N007
+  UC08 -->|exercises| SR010
+  UC08 -->|exercises| SR012
+  UC08 -->|exercises| SR030
+  UC08 -->|exercises| SR040
+  UC09 -->|covers| N003
+  UC09 -->|exercises| SR005
+  UC10 -->|covers| N008
+  UC10 -->|exercises| SR030
+  UC10 -->|exercises| SR032
+  UC10 -->|exercises| SR041
+  UC11 -->|covers| N005
+  UC11 -->|exercises| SR013
+  UC11 -->|exercises| SR014
+  UC11 -->|exercises| SR015
+  UC11 -->|exercises| SR016
+  UC11 -->|exercises| SR017
+  UC11 -->|exercises| SR031

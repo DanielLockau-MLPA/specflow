@@ -70,8 +70,8 @@ def evaluate(gate, ws=None, run_specs=False):
         return {**report, "open": False, "problems": problems, "trace": None, "scenarios": None, "ai_unreviewed": []}
 
     stages = tuple(cfg.get("trace", ()))
-    trace = tracecheck.evaluate(stages) if stages else {"violations": [], "waived": [], "waivers": [], "invalid_waivers": []}
-    report["trace"] = {"stages": list(stages), **{k: trace[k] for k in ("violations", "waived", "waivers", "invalid_waivers")}}
+    trace = tracecheck.evaluate(stages) if stages else {"violations": [], "waived": [], "waivers": [], "invalid_waivers": [], "scoped_out": []}
+    report["trace"] = {"stages": list(stages), **{k: trace[k] for k in ("violations", "waived", "waivers", "invalid_waivers", "scoped_out")}}
     for v in trace["violations"]:
         problems.append(f"trace gap [{v['stage']}] {v['rule']} {v['element']}: {v['message']}")
 
@@ -104,6 +104,12 @@ def evaluate(gate, ws=None, run_specs=False):
         names = sorted({e for u in unreviewed for e in u["elements"]})
         problems.append("unreviewed AI-authored content in the gate scope"
                         + (f": {', '.join(names)}" if names else f" (commits {', '.join(u['commit'] for u in unreviewed)})"))
+    changed = core.git("diff", "--name-only", "HEAD", "--", *cfg["scope"], cwd=ws.root, check=False).split("\n")
+    new = core.git("ls-files", "--others", "--exclude-standard", "--", *cfg["scope"], cwd=ws.root, check=False).split("\n")
+    dirty = sorted({n for n in changed + new if n})
+    report["uncommitted"] = dirty
+    if dirty:
+        problems.append(f"uncommitted changes in the gate scope ({', '.join(dirty[:5])}); commit them (review, then re-approve) or discard them")
     report["problems"] = problems
     report["open"] = not problems
     return report

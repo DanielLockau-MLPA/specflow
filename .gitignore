@@ -12,3 +12,5 @@ docs/diagrams.html
 .specflow/exclusion.log
 /.mcp.json
 .specflow/pending/
+.specflow/decisions.lock
+.specflow/ingest/

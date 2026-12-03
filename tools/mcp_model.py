@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 
 import arch
 import mcp_shared
@@ -46,6 +46,18 @@ def read_element(element_id: str) -> dict:
 
 
 @mcp.tool()
+async def edit_element(element_id: str, search: str, replace: str, branch: str, message: str, ctx: Context) -> dict:
+    """Search/replace inside the declaration of ONE element (need, use case, requirement, ...), as a proposal commit.
+
+    `search` must occur exactly once within that element, so nothing else in the file can change. The patched model is
+    validated before the commit. Needs human confirmation; same baseline and branch rules as propose_edit."""
+    ws = core.Workspace()
+    await core.confirm(ctx, f"Edit element {element_id} on branch {branch}: {message}")
+    commit, report = core.propose_element_edit(element_id, search, replace, branch, message, ws)
+    return {"branch": branch, "commit": commit, "status": "DRAFT", "validation": report}
+
+
+@mcp.tool()
 def search(query: str) -> list[dict]:
     """Search element names and texts (case-insensitive)."""
     q = query.lower()
@@ -63,6 +75,13 @@ def trace(element_id: str) -> dict:
             "upstream": sorted(f"{verb} {b}" for a, verb, b in links if a == element_id),
             "downstream": sorted(f"{a} {verb}" for a, verb, b in links if b == element_id),
             "allocated": element_id in allocated, "scenarios": sorted(scenarios)}
+
+
+@mcp.tool()
+def orphans() -> list[dict]:
+    """Elements with no trace link at all (not connected in any trace view)."""
+    id_info, links, allocated = tracecheck.load_model()
+    return [{"id": i, "name": id_info[i][0]} for i in arch.orphans(id_info, links, allocated)]
 
 
 @mcp.tool()

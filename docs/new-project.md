@@ -26,6 +26,8 @@ MCP servers use the same variable: register them as stdio servers with `SPECFLOW
 
 `SPECFLOW_ROOT` selects the workspace, but `uv run` selects the Python environment from the current directory. Run the tools from the tool checkout as above, or from anywhere with `uv run --project ~/tools/specflow python ~/tools/specflow/tools/specflow.py <command>`. Without `--project`, `uv` uses the environment of whatever project you are in, which lacks the dependencies (`ModuleNotFoundError: mcp`).
 
+Give the agent its entry point: `./setup.sh --install-agent-docs ~/work/my-project` writes `AGENTS.md` and `.github/skills/specflow/SKILL.md` into the project (workflow, gates, ID and link syntax, commands, what the agent must not do, session checklist) with the paths of your tool checkout filled in. Existing files are kept unless you add `--force`. The source is `tools/templates/agent-instructions.md`.
+
 ## Workspace layout to create
 
 ```
@@ -130,3 +132,7 @@ uv run python tools/approve.py roles
 - [ ] Spec Q&A, features, review, G3
 - [ ] Step bindings, `specflow run`, `specflow gate G4`, G4 signatures
 - [ ] CI runs `specflow validate`, `trace`, `run` and `gate` (exit codes are meaningful)
+
+## Ingesting source documents
+
+`uv sync --group ingest`, then `uv run python tools/specflow.py ingest run` extracts text and tables from PDF, DOCX and XLSX files (and copies `.md`/`.txt`) in `docs/sources/` to the git-ignored `.specflow/ingest/text/`, with a `manifest.json` (path, SHA-256, status; unchanged files are skipped; images are listed as `unsupported`). `ingest inventory` lists which `SRC-` items cite which source files, which files no source cites, and citations of files that do not exist. Extracted text is untrusted input, like any other document.

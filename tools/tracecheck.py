@@ -23,7 +23,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arch import architecture, data_root, ids_and_names, read_model, trace_links
+from arch import architecture, block, data_root, ids_and_names, read_model, trace_links
 
 LEVELS = {"N": "need", "UC": "use case", "SR": "requirement (L1)", "DR": "requirement (L2)"}  # sources and stakeholders are not verified by scenarios
 ID_TAG = re.compile(r"^[A-Z]{1,3}-\d+$")
@@ -130,6 +130,40 @@ def check(stage, id_info, links, allocated, scenarios):
     return v
 
 
+SCOPE_STATUSES = ("in", "deferred", "out")
+SCOPE_ATTR = re.compile(r'attribute\s+(scopeStatus|scopeDecision)\s*=\s*"([^"]*)"')
+
+
+def load_scope():
+    """Scope metadata per element ID: {id: {"status", "decision"}} for elements that declare `attribute scopeStatus = "..."`.
+
+    Elements without it are `in` scope. Deferred and out-of-scope elements must name the deciding DL entry in
+    `attribute scopeDecision = "DL-nnn"`."""
+    scope = {}
+    for src in read_model().values():
+        for m in re.finditer(r"<'([A-Z]+-\d+)'>", src):
+            try:
+                body = block(src, m.end())
+            except ValueError:
+                continue
+            attrs = dict(SCOPE_ATTR.findall(body))
+            if attrs:
+                scope[m.group(1)] = {"status": attrs.get("scopeStatus", "in"), "decision": attrs.get("scopeDecision", "")}
+    return scope
+
+
+def scope_findings(scope, id_info):
+    known = set(re.findall(r"(?m)^## (DL-\d+)\s*$", "\n".join(
+        f.read_text(encoding="utf-8") for f in sorted((data_root() / "decisions").glob("*.md"))))) if (data_root() / "decisions").exists() else set()
+    v = []
+    for eid, sc in sorted(scope.items()):
+        if sc["status"] not in SCOPE_STATUSES:
+            v.append(("scope-valid", eid, f"scopeStatus must be one of {', '.join(SCOPE_STATUSES)}"))
+        elif sc["status"] != "in" and sc["decision"] not in known:
+            v.append(("scope-decision", eid, f"{sc['status']} element must cite an existing decision log entry in scopeDecision"))
+    return v
+
+
 def element_hash(name, doc):
     return hashlib.sha256(f"{name}\n{doc}".encode()).hexdigest()
 
@@ -233,6 +267,13 @@ def evaluate(stages):
     violations = [x for s in stages if s != "refs" for x in check(s, id_info, links, allocated, scenarios)]
     if "refs" in stages:
         violations += reference_findings()
+    scope = load_scope()
+    if "model" in stages:
+        violations += [{"stage": "model", "rule": r, "element": e, "message": m} for r, e, m in scope_findings(scope, id_info)]
+    excluded = {e for e, sc in scope.items() if sc["status"] in ("deferred", "out")}
+    scoped_out = [{"element": e, **scope[e]} for e in sorted(excluded)]
+    rule_hits = [x for x in violations if x["element"] in excluded and not x["rule"].startswith("scope-")]
+    violations = [x for x in violations if x not in rule_hits]
     valid_w, invalid_w = load_waivers()
     import waivers
     waived_keys = {(w["rule"], w["element"]) for w in valid_w}
@@ -248,6 +289,7 @@ def evaluate(stages):
         "waived": [x for x in violations if is_waived(x)],
         "waivers": sorted(valid_w, key=lambda w: (w["rule"], w["element"])),
         "invalid_waivers": invalid_w,
+        "scoped_out": scoped_out,
     }
 
 
@@ -272,6 +314,8 @@ def main(argv):
             print(f"WAIVED    [{x['stage']}] {x['rule']} {x['element']}")
         for w in result["invalid_waivers"]:
             print(f"INVALID WAIVER ignored: {w}")
+        for x in result["scoped_out"]:
+            print(f"SCOPE     {x['status']:8} {x['element']} ({x['decision']})")
         print("OK" if not open_v else f"{len(open_v)} violation(s)")
     return 1 if open_v else 0
 

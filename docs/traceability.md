@@ -55,13 +55,29 @@ Violations are reported per stage by `uv run python tools/specflow.py trace --st
 | spec | `scenario-tagged` | a scenario has no ID tag |
 | spec | `tag-valid` | a tag names an unknown ID |
 | spec | `requirement-verified` | an SR or DR has no scenario |
+| model | `scope-valid`, `scope-decision` | `scopeStatus` is not `in`/`deferred`/`out`, or a deferred/out element cites no existing DL entry |
 | refs | `link-dangling`, `link-stale` | a link target is missing, or changed since the gate approval (not part of `all`) |
 
 A gate evaluates the stages in its configuration. A violation can be waived by a human with a signed, time-limited waiver ([waivers](waivers.md)); it then stays visible in reports.
+
+## Scope status
+
+An element in phased scope declares it inside its declaration:
+
+```sysml
+requirement <'N-012'> LongRangeRadio : Need {
+    attribute scopeStatus = "deferred";   // in (default) | deferred | out
+    attribute scopeDecision = "DL-019";   // the decision log entry that decided it
+    doc /* ... */
+}
+```
+
+Deferred and out-of-scope elements are excluded from the coverage and trace rules, and are listed in the output (`SCOPE ...` lines, `scoped_out` in JSON and in the gate report), so the exclusion stays visible. Their deciding DL entry must exist. Use a [waiver](waivers.md) instead when an element stays in scope but a gap is accepted for a limited time.
 
 ## Queries and reports
 
 - `uv run python tools/specflow.py coverage --format markdown` shows per level how many elements are covered, plus scenario counts.
 - `uv run python tools/specflow.py impact SR-004` lists upstream and downstream elements, scenarios and gates whose approvals would become stale.
 - The MCP tool `trace(element_id)` (model server) answers "what does this element trace to?" in both directions, and prefix targets work (`DR-002` → `SRC`, `SRC-002` → `STK`).
-- `docs/diagrams.md` contains generated views of the chain (need → UC, need → L1, UC → L1, L1 → L2, allocation).
+- `uv run python tools/arch.py orphans` (MCP `orphans`) lists elements that have no trace link at all.
+- `docs/diagrams.md` contains generated views of the chain (need → UC, need → L1, UC → L1, L1 → L2, allocation, and `09_full_trace` with every link).

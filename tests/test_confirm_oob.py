@@ -116,3 +116,24 @@ async def test_invalid_mode_is_refused(ws, monkeypatch):
     monkeypatch.setenv("SPECFLOW_CONFIRM_MODE", "tty")
     with pytest.raises(core.Rejected, match="invalid SPECFLOW_CONFIRM_MODE"):
         await core.confirm(NoElicit(), "Commit x")
+
+
+def test_shell_signs_each_request_and_skip_leaves_it_pending(ws):
+    first = confirm_oob.create_request(ws, "Commit a", 60)
+    second = confirm_oob.create_request(ws, "Commit b", 60)
+    third = confirm_oob.create_request(ws, "Commit c", 60)
+    answers = iter(["a", "s", "d", "q"])
+    shown = []
+    confirm_oob.run_shell(ws, ws.key, ask=lambda _p: next(answers), sleep=lambda _s: None, out=shown.append, max_polls=10)
+    d = confirm_oob.pending_dir(ws)
+    assert confirm_oob.verify(ws, first, "Commit a", "approve", (d / f"{first}.approve.sig").read_text())
+    assert confirm_oob.verify(ws, third, "Commit c", "deny", (d / f"{third}.deny.sig").read_text())
+    assert not list(d.glob(f"{second}.*.sig"))
+    assert any("Commit b" in str(s) for s in shown)
+
+
+def test_shell_waits_without_deciding_and_ignores_expired(ws):
+    confirm_oob.create_request(ws, "Commit old", -1)
+    sleeps = []
+    confirm_oob.run_shell(ws, ws.key, ask=lambda _p: pytest.fail("asked about nothing"), sleep=sleeps.append, out=lambda *_: None, max_polls=3)
+    assert len(sleeps) == 3 and not list(confirm_oob.pending_dir(ws).glob("*.sig"))
