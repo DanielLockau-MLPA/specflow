@@ -118,7 +118,12 @@ def calls_every_tool(context):
             for tool in list_tools(server):
                 props = (tool.input_schema or {}).get("properties", {})
                 needs_confirmation = "Needs human confirmation" in (tool.description or "")
-                if "path" in props:
+                if tool.name == "propose_patch":
+                    args = {"edits": [{"path": "inputs/brief.txt", "search": "data", "replace": "x"}],
+                            "branch": "proposal/guard", "message": "m"}
+                elif tool.name == "edit_element":
+                    args = {"element_id": "N-001", "search": "a", "replace": "b", "branch": "proposal/guard", "message": "m"}
+                elif "path" in props:
                     args = {"path": "inputs/brief.txt", **({"content": "x", "branch": "proposal/guard", "message": "m"}
                                                         if needs_confirmation else {})}
                 elif needs_confirmation:
@@ -140,14 +145,16 @@ def calls_every_tool(context):
 @then("the call is routed through the input guard")
 def routed_through_guard(context):
     guarded = {k: v for k, v in context.guard.items() if isinstance(v, dict)}
-    assert {n for _s, n in guarded} == {"read_document", "propose_edit", "record_decision"}, guarded
+    assert {n for _s, n in guarded} == {"read_document", "propose_edit", "propose_patch", "edit_element", "record_decision"}, guarded
     assert {s for s, _n in guarded} == {"model", "spec"}
     for (_s, name), seen in guarded.items():
         if name == "read_document":
             assert seen["resolve"] and seen["filter"], seen
         else:
             assert seen["confirm"], seen
-        if name != "record_decision":
+        if name == "propose_patch":
+            assert seen["resolve"], seen
+        elif name not in ("record_decision", "edit_element"):
             assert seen["resolve"] and seen["escape"][0] and "outside workspace" in seen["escape"][1], seen
     # all other tools take no path and change no state
     assert all(v == "no input document or state" for k, v in context.guard.items() if k not in guarded)
