@@ -64,3 +64,17 @@ def test_partial_model_without_later_stage_files_loads(tmp_path, monkeypatch):
     monkeypatch.setenv("SPECFLOW_ROOT", str(tmp_path))
     info, _links, allocated = load_model()
     assert any(i.startswith("N-") for i in info) and not allocated
+
+
+def test_generated_docs_go_to_the_workspace_not_the_code_checkout(tmp_path):
+    import subprocess
+
+    root = Path(__file__).resolve().parent.parent
+    (tmp_path / "specs/features").mkdir(parents=True)
+    (tmp_path / "specs/features/a.feature").write_text("Feature: x\n  Scenario: y\n    Given a thing\n", encoding="utf-8")
+    before = (root / "docs/step_vocabulary.md").read_bytes()
+    env = {**__import__("os").environ, "SPECFLOW_ROOT": str(tmp_path)}
+    r = subprocess.run([sys.executable, str(root / "tools/steps_vocab.py")], cwd=tmp_path, env=env, capture_output=True, text=True, check=False)
+    assert r.returncode == 0, r.stderr
+    assert "a thing" in (tmp_path / "docs/step_vocabulary.md").read_text(encoding="utf-8")
+    assert (root / "docs/step_vocabulary.md").read_bytes() == before

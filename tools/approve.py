@@ -39,6 +39,7 @@ def main():
     w.add_argument("--rationale", required=True)
     w.add_argument("--expiry", required=True, help="YYYY-MM-DD")
     a = ap.parse_args()
+    print(core.root_notice(), file=sys.stderr)
     if a.cmd == "waive":
         import waivers
         try:

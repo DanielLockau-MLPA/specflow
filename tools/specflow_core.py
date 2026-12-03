@@ -22,6 +22,20 @@ import exectrace  # noqa: F401  (starts the railguard function trace when SPECFL
 
 CODE_ROOT = Path(__file__).resolve().parent.parent
 ROOT = Path(os.environ.get("SPECFLOW_ROOT", Path(__file__).resolve().parent.parent)).resolve()
+
+
+def root_notice():
+    """One line naming the workspace in use; warns when SPECFLOW_ROOT is unset and the tools sit inside another repository."""
+    if "SPECFLOW_ROOT" in os.environ:
+        return f"workspace: {ROOT} (SPECFLOW_ROOT)"
+    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=Path.cwd(), capture_output=True, text=True, check=False)
+    top = Path(r.stdout.strip()).resolve() if r.returncode == 0 and r.stdout.strip() else None
+    note = f"workspace: {ROOT} (SPECFLOW_ROOT unset: defaulting to the tool checkout)"
+    if top and top != ROOT:
+        note += f"\nWARNING: the current directory belongs to {top}; set SPECFLOW_ROOT={top} to operate on that project instead"
+    return note
+
+
 PROTECTED = (".git", ".approvals", "approvals")
 STAGES = ("model", "spec")
 BASELINES = {"requirements": "G1", "model": "G2", "spec": "G3"}

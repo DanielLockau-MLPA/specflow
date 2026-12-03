@@ -31,7 +31,7 @@ def data_root():
     return Path(os.environ.get("SPECFLOW_ROOT", ROOT)).resolve()
 
 
-OUT_DIR = ROOT / "docs/diagrams"
+OUT_DIR = data_root() / "docs/diagrams"
 MMDC = ROOT / "tools/node/node_modules/.bin/mmdc"
 MMDC_CONFIG = ROOT / "tools/node/mermaid-config.json"
 PUPPETEER_CONFIG = ROOT / "tools/node/puppeteer.json"
@@ -395,7 +395,7 @@ def diagrams(do_render):
                    f"Source: [`{slug}.mmd`](diagrams/{slug}.mmd) · [PNG](diagrams/{slug}.png)", ""]
         else:
             md += [f"_Not rendered. Source: [`{slug}.mmd`](diagrams/{slug}.mmd)_", ""]
-    (ROOT / "docs/diagrams.md").write_text("\n".join(md), encoding="utf-8")
+    (data_root() / "docs/diagrams.md").write_text("\n".join(md), encoding="utf-8")
     print(f"wrote {len(items)} .mmd files, rendered {rendered}, docs/diagrams.md")
     return 0 if (not do_render or rendered == len(items)) else 1
 

@@ -140,7 +140,7 @@ def sign_decision(ws, request_id, decision, key):
 
 
 def _default_key():
-    r = subprocess.run(["git", "config", "user.signingkey"], capture_output=True, text=True, check=False)
+    r = subprocess.run(["git", "config", "user.signingkey"], capture_output=True, text=True, check=False, cwd=core.ROOT)
     return Path(r.stdout.strip()).expanduser() if r.stdout.strip() else None
 
 

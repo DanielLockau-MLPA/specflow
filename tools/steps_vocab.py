@@ -13,8 +13,9 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arch import ROOT
+from arch import data_root
 
+ROOT = data_root()
 FEATURES = ROOT / "specs/features"
 OUT = ROOT / "docs/step_vocabulary.md"
 
@@ -36,6 +37,7 @@ def main():
         items = sorted(t for (k, t) in phrases if k == kind)
         lines += [f"## {kind.capitalize()} ({len(items)})", ""]
         lines += [f"- {t}" for t in items] + [""]
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}: {len(phrases)} phrases")
 

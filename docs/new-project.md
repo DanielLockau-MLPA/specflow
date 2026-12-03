@@ -24,6 +24,8 @@ uv run python tools/specflow.py validate
 
 MCP servers use the same variable: register them as stdio servers with `SPECFLOW_ROOT` set in the client configuration; see [Registration](agent-and-mcp.md#registration) for a ready-to-use Copilot CLI configuration.
 
+`SPECFLOW_ROOT` selects the workspace, but `uv run` selects the Python environment from the current directory. Run the tools from the tool checkout as above, or from anywhere with `uv run --project ~/tools/specflow python ~/tools/specflow/tools/specflow.py <command>`. Without `--project`, `uv` uses the environment of whatever project you are in, which lacks the dependencies (`ModuleNotFoundError: mcp`).
+
 ## Workspace layout to create
 
 ```
