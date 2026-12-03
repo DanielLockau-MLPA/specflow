@@ -140,6 +140,10 @@ def calls_every_tool(context):
                 if "path" in props:
                     err, text = call(server, tool.name, {**args, "path": "../../etc/passwd"}, answer_cb)
                     context.guard[(sname, tool.name)]["escape"] = (err, text)
+                elif tool.name == "propose_patch":
+                    escaping = {**args, "edits": [{**args["edits"][0], "path": "../../etc/passwd"}]}
+                    err, text = call(server, tool.name, escaping, answer_cb)
+                    context.guard[(sname, tool.name)]["escape"] = (err, text)
 
 
 @then("the call is routed through the input guard")
@@ -152,9 +156,7 @@ def routed_through_guard(context):
             assert seen["resolve"] and seen["filter"], seen
         else:
             assert seen["confirm"], seen
-        if name == "propose_patch":
-            assert seen["resolve"], seen
-        elif name not in ("record_decision", "edit_element"):
+        if name not in ("record_decision", "edit_element"):
             assert seen["resolve"] and seen["escape"][0] and "outside workspace" in seen["escape"][1], seen
     # all other tools take no path and change no state
     assert all(v == "no input document or state" for k, v in context.guard.items() if k not in guarded)
