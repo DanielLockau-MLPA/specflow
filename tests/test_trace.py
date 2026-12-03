@@ -175,3 +175,13 @@ def test_smoke_flags_unsuitable_confirmation_settings():
     assert smoke.confirm_settings(good) == []
     short = {"env": {"SPECFLOW_ROOT": "/w", "SPECFLOW_CONFIRM_MODE": "oob"}, "timeout": 120000}
     assert [lvl for lvl, _m in smoke.confirm_settings(short)] == ["fail"]
+
+
+def test_installed_skill_front_matter_quotes_the_description(tmp_path):
+    import install_agent_docs as iad
+
+    iad.install(tmp_path)
+    head = (tmp_path / ".github/skills/specflow/SKILL.md").read_text(encoding="utf-8").split("---")[1]
+    desc = next(ln for ln in head.splitlines() if ln.startswith("description:")).removeprefix("description: ")
+    # a plain YAML scalar must not contain ': '; the value is double-quoted instead
+    assert desc.startswith('"') and desc.endswith('"') and '"' not in desc[1:-1]

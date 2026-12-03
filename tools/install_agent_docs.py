@@ -17,7 +17,7 @@ CODE_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = CODE_ROOT / "tools/templates/agent-instructions.md"
 SKILL_HEADER = """---
 name: specflow
-description: Work in a specflow project (needs, SysML v2 model, Gherkin spec, gates G1-G4): Q&A, drafting through the MCP servers, validation, traceability and what the agent must never do. Use when editing model/, specs/ or decisions/, or when the user mentions gates, approvals, requirements, SysML or scenarios.
+description: "Work in a specflow project (needs, SysML v2 model, Gherkin spec, gates G1-G4): Q&A, drafting through the MCP servers, validation, traceability and what the agent must never do. Use when editing model/, specs/ or decisions/, or when the user mentions gates, approvals, requirements, SysML or scenarios."
 ---
 
 """
