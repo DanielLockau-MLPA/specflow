@@ -60,7 +60,7 @@ lists it with a reason:
 ```
 
 The allowlist lies in the gated `specs/` scope, so the approvers review every exception. Entries without a reason are ignored,
-entries for functions that no longer exist are reported as stale. Functions entered only by `pytest` do not count.
+entries for functions that no longer exist are reported as stale. An allowlisted function that a scenario did execute is an **error** (DR-037): remove the entry, so the book-keeping stays exact. Functions entered only by `pytest` do not count.
 Enable the check with `"railguard": true` in the G4 entry of `approvals/gates.json`. Report on a trace directory:
 `uv run python tools/exectrace.py report DIR [--json]`.
 
@@ -101,6 +101,8 @@ A waiver is a signed tag `waiver/<rule>/<element>.<n>` that accepts one trace ga
 ## Enforcement outside the tooling
 
 Tags are mutable in a local clone. On the git host install `tools/hooks/pre-receive` (bare repository, `hooks/pre-receive`) with a trust-anchor key directory (`SPECFLOW_KEYS_DIR`): `approval/*` and `waiver/*` tags can then only be created as annotated tags with a valid signature from a trusted key, and never moved or deleted. The hook does not yet check the signer's role; the gate evaluation does. The agent identity must have no credentials for these refs.
+
+GitHub cannot run this hook. There, protect `approval/*` and `waiver/*` with a tag ruleset and run the gates in CI with `SPECFLOW_TRUST_REF=<base revision>`, so keys, roles and gate definitions come from the target branch and not from the change under review. See [ci.md](ci.md).
 
 ## Audit
 

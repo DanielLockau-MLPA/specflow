@@ -6,6 +6,9 @@
 The model and specs describe this toolchain itself. This document lists what worked, what did not, and the
 candidates for iteration 2. It is input for the next planning round, not a decision.
 
+> Historical document: the table below is the state at the end of iteration 1. Approvals, gates, step bindings and
+> audit (findings 1, 6, 7, 10) have since been implemented; see [CHANGELOG.md](../CHANGELOG.md) for later releases.
+
 ## State at the end of iteration 1
 
 | Item | Result |

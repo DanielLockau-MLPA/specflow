@@ -36,6 +36,9 @@ flowchart LR
   DR035["DR-035<br/>OperatorControlledSettings"]
   DR036["DR-036<br/>FunctionExecutionTrace"]
   DR037["DR-037<br/>UnexecutedFunctionGate"]
+  DR038["DR-038<br/>RailguardProviderContract"]
+  DR039["DR-039<br/>CiTrustAnchorFromBase"]
+  DR040["DR-040<br/>CiMergeGate"]
   SR001["SR-001<br/>QAndABeforeDrafting"]
   SR002["SR-002<br/>DraftModelFromBaseline"]
   SR003["SR-003<br/>DraftSpecFromModel"]
@@ -120,5 +123,11 @@ flowchart LR
   DR036 -->|derives| SR021
   DR037 -->|derives| SR018
   DR037 -->|derives| SR015
+  DR038 -->|derives| SR018
+  DR038 -->|derives| SR021
+  DR039 -->|derives| SR041
+  DR039 -->|derives| SR031
+  DR040 -->|derives| SR021
+  DR040 -->|derives| SR015
   DR031 -->|derives| SR032
   DR031 -->|derives| SR030

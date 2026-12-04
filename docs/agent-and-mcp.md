@@ -65,6 +65,7 @@ Any MCP client works: configure a stdio server with the same command, arguments 
 | model | `read_element(id)` | element text and kind |
 | model | `search(query)` | find elements by text |
 | model | `trace(id)` | trace relations in both directions |
+| model | `orphans()` | elements with no trace link at all |
 | model | `validate()` | parser findings with file, line, severity and element ID |
 | model | `render(view?)` | Mermaid views of the model |
 | model | `request_model_draft()` | starts drafting; refused without a G1 baseline and a recorded Q&A |

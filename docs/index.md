@@ -12,6 +12,8 @@ Hand-written guides:
 | [traceability.md](traceability.md) | ID scheme, link vocabulary, trace rules, queries |
 | [gates-and-approvals.md](gates-and-approvals.md) | Signed approvals, gate evaluation, revisions, audit |
 | [agent-and-mcp.md](agent-and-mcp.md) | MCP servers, tools, prompts, guards |
+| [ci.md](ci.md) | GitHub merge gate: `tools/ci.py`, workflow, rulesets, trust anchor |
+| [../CHANGELOG.md](../CHANGELOG.md) | Release history; update it on every version bump |
 | [waivers.md](waivers.md) | Accepting a trace gap with a signed, time-limited waiver |
 | [retrospective.md](retrospective.md) | Findings from dogfooding the workflow |
 | [tooling-comparison.md](tooling-comparison.md) | Feature comparison with existing tools (build versus reuse, DL-025) |

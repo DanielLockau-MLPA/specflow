@@ -9,7 +9,8 @@
 
 Tooling for a human-gated, AI-assisted workflow:
 needs → SysML v2 model → executable specification → implementation gate, with traceability throughout.
-The repository dogfoods itself: `model/` and `specs/` describe this toolchain. Status: **draft, thin slice**.
+The repository dogfoods itself: `model/` and `specs/` describe this toolchain. Current version: see [CHANGELOG.md](CHANGELOG.md).
+Documentation: [docs/index.md](docs/index.md).
 
 ## License
 
@@ -21,15 +22,20 @@ documents and the append-only decision logs) are covered by `REUSE.toml`. New fi
 
 | Path | Content |
 |---|---|
-| `model/` | SysML v2 text model: needs, use cases, L1 system requirements, L2 design requirements, architecture |
+| `model/` | SysML v2 text model: needs, sources, use cases, L1 system requirements, L2 design requirements, architecture |
 | `specs/features/` | Gherkin scenarios tagged with model IDs (`@SR-004 @DR-002`) |
-| `specs/steps/` | Step bindings (currently a pending stub; real steps come at G4) |
-| `tools/` | Setup, validation, architecture/diagram generation, trace check |
-| `docs/` | Generated diagrams (`diagrams.md`, `diagrams/`) and step vocabulary |
+| `specs/steps/`, `specs/environment.py` | Step bindings that exercise the real tooling in throwaway git workspaces |
+| `specs/railguard_allowlist.json`, `specs/railguard.json` | Railguard exceptions with reasons; optional external providers (gated) |
+| `approvals/` | Gate definitions, roles and approver public keys (the trust anchor; hidden from agents) |
+| `decisions/` | Append-only decision logs (`model.md`, `spec.md`) |
+| `tools/` | The toolchain: `specflow` CLI, validation, trace, gates, approvals, railguard, MCP servers, CI entry point, setup helpers |
+| `docs/` | Guides ([index](docs/index.md)), generated diagrams and step vocabulary |
 | `tests/` | Tests of the tooling |
+| `.github/` | CI workflow, CODEOWNERS and the Copilot CLI MCP configuration |
+| `.specflow/results/last_run.json` | Recorded spec run, the G4 evidence (committed) |
 
 Trace chain: Need → Use case → L1 requirement (`SR-`) → L2 requirement (`DR-`) → design element (`satisfy`) → scenario (tag).
-Trace links in the model are `dependency 'X derives|covers|exercises Y'` statements.
+Trace links in the model are `dependency 'X derives|covers|exercises|cites|raisedBy Y'` statements.
 
 ## Setup
 
@@ -52,9 +58,12 @@ uv run python tools/coverage_report.py                # coverage report per leve
 uv run behave specs/features --dry-run         # parse the specs and bind steps
 uv run behave specs/features                   # run all scenarios against the real tooling (~1 min)
 uv run python tools/specflow.py run            # run the specs and record .specflow/results/last_run.json (G4 evidence; commit it)
-uv run python tools/specflow.py gate G4        # evaluate a gate: approvals, trace stages, spec run, unreviewed AI commits
+uv run python tools/specflow.py gate G4        # evaluate a gate: approvals, trace stages, spec run, railguard, unreviewed AI commits
 uv run python tools/specflow.py impact SR-004  # upstream/downstream elements, scenarios and gates needing re-approval
 uv run python tools/specflow.py audit G4 approvals|waivers|changes|test-evidence|integrity|bundle
+uv run python tools/ci.py verify               # what CI runs for every pull request (ruff, pytest, validate, trace, fresh spec run)
+uv run python tools/ci.py gates --base origin/main   # G1-G4 with the trust anchor read from the base revision
+uv run python tools/specflow.py ingest run     # extract text from docs/sources (needs: uv sync --group ingest)
 uv run python tools/steps_vocab.py             # regenerate docs/step_vocabulary.md
 uv run pytest tests                            # tests of the tooling
 uv run ruff check .                            # coding conventions and basic static analysis (default linter; --fix for safe fixes)
@@ -90,22 +99,25 @@ The `.sysml` files in git remain the source of truth.
 
 ## Conventions
 
-- IDs are SysML short names: `SRC-` requirement source, N-` need, `UC-` use case, `SR-` L1 requirement, `DR-` L2 requirement.
+- IDs are SysML short names: `SRC-` requirement source, `STK-` stakeholder, `N-` need, `UC-` use case, `SR-` L1 requirement, `DR-` L2 requirement.
   They must never be reused.
 - Agents propose changes on `proposal/*` branches only; commits made with AI assistance carry a `Co-authored-by` trailer.
 - Generated files (`docs/diagrams*`, `docs/step_vocabulary.md`) are not edited by hand.
+- Releases: tag `vMAJOR.MINOR.PATCH` and update [CHANGELOG.md](CHANGELOG.md) and `version` in `pyproject.toml` together (see the top of the changelog).
 
 ## MCP servers (stdio)
 
-- `uv run python tools/mcp_model.py`: `list_elements`, `read_element`, `search`, `trace`, `validate`, `render`, `request_model_draft`.
-- `uv run python tools/mcp_spec.py`: `list_specs`, `draft_scenarios`, `run`, `coverage`.
-- Both also offer prompts `model-qa`, `spec-qa`, `review` (ask first, log outcomes, never claim approval), and `read_document` (content labelled untrusted), `list_decisions`, `record_decision` and `propose_edit`.
+- `model-mcp` (`tools/mcp_model.py`): `list_elements`, `read_element`, `search`, `trace`, `orphans`, `validate`, `render`, `request_model_draft`, `edit_element`.
+- `spec-mcp` (`tools/mcp_spec.py`): `list_specs`, `draft_scenarios`, `run`, `coverage`.
+- Both: `read_document` (content labelled untrusted), `list_decisions`, `get_decision`, `record_decision`, `propose_edit`, `propose_patch`, `approval_status`, and the prompts `model-qa`, `spec-qa`, `review`.
 
-Register them in any MCP client as stdio commands, with the repository as working directory. Guards:
-paths are confined to the workspace (`.git` is protected), `propose_edit` writes only to `proposal/*` branches and
-never to files in the scope of a gate that has approval tags, and `record_decision` / `propose_edit` need a human "approve" through the
-client's elicitation prompt. If the client cannot elicit, the call is refused. Decisions are appended to
-`decisions/<stage>.md`. Set `SPECFLOW_ROOT` to use another workspace.
+Register them in any MCP client as stdio commands, with `SPECFLOW_ROOT` pointing at the workspace. Guards:
+paths are confined to the workspace (`.git` and `approvals/` are protected), edits go only to `proposal/*` branches and
+never to files in the scope of a gate that has approval tags (unless the operator unlocks the branch), and `record_decision`, `propose_edit` and `propose_patch` need a human
+confirmation, either through the client's elicitation prompt or, for clients that cannot elicit such as Copilot CLI, out-of-band in a
+second terminal with a signed answer (`tools/confirm_oob.py`). Decisions are appended to `decisions/<stage>.md`.
+Registration, tool details and confirmation modes: [docs/agent-and-mcp.md](docs/agent-and-mcp.md). To give an agent its entry point in a project, run
+`./setup.sh --install-agent-docs <workspace>` (writes `AGENTS.md` and a `SKILL.md`).
 
 ## Approvals and gates
 
@@ -113,7 +125,7 @@ Gates are opened by stakeholders, not by one owner. Each required role signs its
 with an SSH key whose public half is in `approvals/keys/<principal>.pub`. Protected configuration (agents cannot read
 or write `approvals/`):
 
-- `approvals/gates.json`: per gate (G1 needs, G2 model, G3 specs, G4 implementation release: also requires a fresh spec run in which every scenario passed, except `@manual` ones that the approvers attest) the scope paths and required roles; `allow_single_person`
+- `approvals/gates.json`: per gate (G1 needs, G2 model, G3 specs, G4 implementation release: also requires a fresh spec run in which every scenario passed, except `@manual` ones that the approvers attest, and the railguard check) the scope paths and required roles; `allow_single_person`
   permits one person to hold all roles (prototype only; status reports `single_person`).
 - `approvals/roles.json`: principal (key file name) to roles.
 
@@ -125,17 +137,23 @@ content, all are on the same commit, and the scope has not changed since. If an 
   `git config gpg.format ssh` and `user.signingkey`; scope changes must be committed first).
 - `uv run python tools/approve.py status` shows per-role verification, problems and drift (exit 1 if any gate is not open).
 
-Tags are mutable locally; install `tools/hooks/pre-receive` on the git host (with `SPECFLOW_KEYS_DIR`) so that only validly signed `approval/*` and `waiver/*` tags can be created and none can be moved or deleted.
+Tags are mutable locally. On a self-hosted git server install `tools/hooks/pre-receive` (with `SPECFLOW_KEYS_DIR`) so that only validly signed `approval/*` and `waiver/*` tags can be created and none can be moved or deleted; on GitHub use a tag ruleset instead ([docs/ci.md](docs/ci.md)).
 
-Agents only have the read-only `approval_status` tool. Files in an approved scope cannot be changed by `propose_edit`.
+Agents only have the read-only `approval_status` tool. Files in an approved scope cannot be changed by the agent's edit tools.
+
+## Railguard
+
+At G4, functions of the implementation that no scenario executed keep the gate closed unless `specs/railguard_allowlist.json` lists them with a reason; an allowlisted function that a scenario did execute is an error. The function inventory and the trace come from providers: built-in for Python, configurable commands in `specs/railguard.json` for other languages and targets. See [docs/gates-and-approvals.md](docs/gates-and-approvals.md#railguard-functions-no-scenario-executed-g4).
+
+## Continuous integration
+
+`tools/ci.py` is the single entry point of the GitHub workflow: job `verify` for every pull request, job `gates` (G1 to G4, trust anchor read from the base commit) for pull requests into `main`. Only merge commits are used. Setup of the rulesets and CODEOWNERS: [docs/ci.md](docs/ci.md).
 
 ## Step bindings
 
 `specs/environment.py` and `specs/steps/world.py` give every scenario a throwaway git workspace with test keys (alice holds all roles,
 bob only `reviewer`, agent-1 none, mallory is unregistered). Steps live in `specs/steps/<letter>_*.py`. The SysON scenario is `@manual`.
 
-## Not yet built
+## Known gaps
 
-Copilot CLI setup (confirmation mode, timeouts, smoke test): [docs/agent-and-mcp.md](docs/agent-and-mcp.md#copilot-cli-quick-setup).
-
-Host-side enforcement beyond the pre-receive hook (role check), SysON import automation. See `docs/retrospective.md` for findings.
+The pre-receive hook does not check the signer's role (the gate evaluation does), only `read_document` applies the confidentiality filter, SysON import is manual, and the SysML v2 trace links and requirement kinds are project conventions that are not yet standard relations (WR-003). See `docs/retrospective.md` for the findings of the first iterations.

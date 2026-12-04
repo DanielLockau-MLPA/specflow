@@ -123,7 +123,8 @@ Exit codes are non-zero on errors, trace gaps, failing scenarios and closed gate
 
 - The agent writes only to `proposal/*` branches. Commits made through `propose_edit` carry `Status: DRAFT` and an `AI-Authored-By:` trailer; commits made with AI assistance carry a `Co-authored-by` trailer.
 - AI-authored commits touching a gate scope that are not covered by a valid approval keep the gate closed ("unreviewed AI-authored content"): a human must review and sign at or after them.
-- Merge a proposal to the main line only after the corresponding gate is approved.
+- Merge a proposal to the main line only after the corresponding gate is approved. On GitHub, the CI merge gate enforces this for pull requests into `main` ([ci.md](ci.md)); use merge commits only.
+- A release is a `vMAJOR.MINOR.PATCH` tag; update [CHANGELOG.md](../CHANGELOG.md) and `version` in `pyproject.toml` with every bump.
 
 ## Decision log
 
