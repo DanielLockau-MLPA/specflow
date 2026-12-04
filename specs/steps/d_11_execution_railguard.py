@@ -83,6 +83,12 @@ def lists_allowlisted(context, fn):
     assert fn in context.report["allowlisted"], context.report
 
 
+@then('the report names "{fn}" as allowlisted although a scenario executed it')
+def names_covered_allowlisted(context, fn):
+    assert fn in context.report["covered_allowlisted"] and fn not in context.report["allowlisted"], context.report
+    assert any(fn in p and "remove the allowlist entry" in p for p in context.report["problems"]), context.report["problems"]
+
+
 @then("the report contains a problem about an entry without a reason")
 def problem_no_reason(context):
     assert any("without a reason" in p for p in context.report["problems"]), context.report["problems"]

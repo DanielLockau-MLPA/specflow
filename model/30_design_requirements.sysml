@@ -147,7 +147,7 @@ package DesignRequirements {
         attribute :>> kind = Kind::quality;
     }
     requirement <'DR-037'> UnexecutedFunctionGate : DesignRequirement {
-        doc /* The gate evaluator shall compare the functions found by static analysis of the implementation with the functions recorded in the spec run, and keep the implementation gate closed for each function that was not entered and is not listed in the allowlist; an allowlist entry needs a reason, entries without a reason are ignored, and the allowlist lies in the gated specification scope. */
+        doc /* The gate evaluator shall compare the functions found by static analysis of the implementation with the functions recorded in the spec run, and keep the implementation gate closed for each function that was not entered and is not listed in the allowlist, and for each function that is listed in the allowlist although it was entered (the allowlist shall contain only functions that no scenario executes, so that its book-keeping stays exact); an allowlist entry needs a reason, entries without a reason are ignored, and the allowlist lies in the gated specification scope. */
         attribute :>> kind = Kind::security;
     }
 

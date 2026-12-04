@@ -22,6 +22,17 @@ Feature: Execution railguard
     And the report lists "tools/a.py:g" as allowlisted
 
   @SR-018 @DR-037
+  Scenario: An allowlisted function that a scenario executes is an error
+    Given an implementation with the functions "tools/a.py:f" and "tools/a.py:g"
+    And an execution trace that entered only "tools/a.py:f"
+    And an allowlist entry for "tools/a.py:f" with the reason "operator tool, verified manually"
+    And an allowlist entry for "tools/a.py:g" with the reason "operator tool, verified manually"
+    When the railguard check is evaluated
+    Then the check fails
+    And the report names "tools/a.py:f" as allowlisted although a scenario executed it
+    And the report lists "tools/a.py:g" as allowlisted
+
+  @SR-018 @DR-037
   Scenario: An allowlist entry without a reason is refused
     Given an implementation with the functions "tools/a.py:f" and "tools/a.py:g"
     And an execution trace that entered only "tools/a.py:f"
