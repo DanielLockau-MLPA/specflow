@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import approvals
 import exectrace
+import railguard
 import specflow_core as core
 import specrun
 import tracecheck
@@ -90,7 +91,11 @@ def evaluate(gate, ws=None, run_specs=False):
             if bad:
                 problems.append(f"{len(bad)} scenario(s) did not pass; first: {bad[0]['location']} ({bad[0]['status']})")
             if cfg.get("railguard"):
-                guard = exectrace.report(payload.get("executed_functions"), ws.root)
+                try:
+                    guard = exectrace.report(payload.get("executed_functions"), ws.root, railguard.inventory(ws.root),
+                                             payload.get("trace_complete", True))
+                except railguard.ProviderError as e:
+                    guard = {"problems": [str(e)]}
                 report["railguard"] = {k: v for k, v in guard.items() if k != "problems"}
                 problems += guard["problems"]
 

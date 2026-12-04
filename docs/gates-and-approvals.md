@@ -64,6 +64,26 @@ entries for functions that no longer exist are reported as stale. Functions ente
 Enable the check with `"railguard": true` in the G4 entry of `approvals/gates.json`. Report on a trace directory:
 `uv run python tools/exectrace.py report DIR [--json]`.
 
+### Pluggable providers (other languages, embedded targets)
+
+The railguard core only compares two lists of opaque function keys: the functions that exist (inventory) and the functions the
+run executed (trace). Without configuration, the Python providers above are used. For another language or a hardware target,
+configure external commands in `specs/railguard.json` (gated, because the gate evaluator executes them):
+
+```json
+{"inventory": ["python3", "tools/elf_provider.py", "inventory", "build/app.elf"],
+ "trace": ["python3", "tools/elf_provider.py", "trace", "build/app.elf", "build/pc_trace.txt"]}
+```
+
+Both are argv lists (no shell) that run in the workspace root with `SPECFLOW_ROOT` set; the trace command runs after the
+scenarios and also gets `SPECFLOW_TRACE_DIR` (an empty directory it may use). Each prints one JSON object on stdout:
+`{"schema": 1, "functions": ["<key>", ...]}`, the trace additionally `"complete": true|false`. The inventory is evaluated when
+the gate is checked, the trace when `specflow run` records the evidence. The providers and the allowlist must use the same keys
+(for example symbol names). `complete: false` (partial or sampled program-counter traces, inlined code) is stored in
+`last_run.json` and noted in the G4 report; the rules stay the same, a function that was not seen needs a scenario that
+shows it or an allowlist entry with a reason. A failing provider keeps G4 closed. A worked ELF/PC-trace example (nm based) is
+in `docs/examples/railguard/elf_provider.py`.
+
 ## Revisions and commits
 
 - If approvers sign different commits, the gate stays closed: "approvals are on different commits; the newest revision X still needs: …". An approval on a later commit starts a new revision that every role must sign again.

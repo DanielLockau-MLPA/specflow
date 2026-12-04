@@ -96,8 +96,10 @@ def load_allowlist(root):
     return entries, problems
 
 
-def report(executed, root, functions=None):
-    """Compare the implementation inventory with the executed functions (None = nothing was traced)."""
+def report(executed, root, functions=None, complete=True):
+    """Compare the implementation inventory with the executed functions (None = nothing was traced).
+
+    `functions` come from the inventory provider; `complete` is False for traces that may miss functions that ran."""
     functions = inventory() if functions is None else set(functions)
     allowed, problems = load_allowlist(root)
     if executed is None:
@@ -109,7 +111,7 @@ def report(executed, root, functions=None):
     covered = sorted(set(allowed) & functions & done)
     problems += [f"allowlisted function was executed by a scenario; remove the allowlist entry: {k}" for k in covered]
     skipped = sorted(set(allowed) & functions - done)
-    return {"traced": True, "functions": len(functions), "executed": len(functions & done),
+    return {"traced": True, "trace_complete": complete, "functions": len(functions), "executed": len(functions & done),
             "unexecuted": unexecuted, "allowlisted": skipped, "covered_allowlisted": covered,
             "allowlist_reasons": {k: allowed[k] for k in skipped},
             "stale_allowlist": sorted(set(allowed) - functions), "problems": problems}
@@ -121,6 +123,8 @@ def describe(rep):
         return []
     lines = [(f"railguard: {rep['executed']} of {rep['functions']} functions executed, "
               f"{len(rep['allowlisted'])} allowlisted")]
+    if not rep.get("trace_complete", True):
+        lines.append("  note: the trace is incomplete, functions that ran may be missing from it")
     lines += [f"  allowlisted {k}: {v}" for k, v in rep["allowlist_reasons"].items()]
     lines += [f"  stale allowlist entry: {k}" for k in rep["stale_allowlist"]]
     return lines
