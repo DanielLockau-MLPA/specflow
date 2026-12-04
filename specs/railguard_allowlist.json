@@ -8,7 +8,6 @@
     {"function": "tools/arch.py:diagrams", "reason": "Diagram regeneration run manually, not by a scenario (follow-up)"},
     {"function": "tools/arch.py:render", "reason": "Diagram rendering run manually, not by a scenario (follow-up)"},
     {"function": "tools/confirm_oob.py:_default_key", "reason": "Out-of-band confirmation helper covered by tests/test_confirm_oob.py only (follow-up: scenario)"},
-    {"function": "tools/exectrace.py:describe", "reason": "Railguard inventory covered by tests/test_exectrace.py only (follow-up: scenario)"},
     {"function": "tools/exectrace.py:main", "reason": "Railguard report CLI covered by tests/test_exectrace.py only (follow-up: scenario)"},
     {"function": "tools/mcp_model.py:list_elements", "reason": "MCP tool without a scenario that invokes it (follow-up)"},
     {"function": "tools/mcp_model.py:render", "reason": "MCP tool without a scenario that invokes it (follow-up)"},
