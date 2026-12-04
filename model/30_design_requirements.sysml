@@ -143,12 +143,17 @@ package DesignRequirements {
         attribute :>> kind = Kind::security;
     }
     requirement <'DR-036'> FunctionExecutionTrace : DesignRequirement {
-        doc /* Spec runs shall record every function of the implementation that is entered, in the spec runner process and in every subprocess it starts, using only the Python standard library (sys.monitoring); the recorded functions shall be stored with the run result, and a run without a trace shall not count as evidence for the railguard check. */
+        doc /* Spec runs shall record every function of the implementation that is entered, in the spec runner process and in every subprocess it starts; the built-in provider for Python code shall use only the Python standard library (sys.monitoring). The recorded functions, and whether the trace is complete, shall be stored with the run result, and a run without a trace shall not count as evidence for the railguard check. */
         attribute :>> kind = Kind::quality;
     }
     requirement <'DR-037'> UnexecutedFunctionGate : DesignRequirement {
         doc /* The gate evaluator shall compare the functions found by static analysis of the implementation with the functions recorded in the spec run, and keep the implementation gate closed for each function that was not entered and is not listed in the allowlist, and for each function that is listed in the allowlist although it was entered (the allowlist shall contain only functions that no scenario executes, so that its book-keeping stays exact); an allowlist entry needs a reason, entries without a reason are ignored, and the allowlist lies in the gated specification scope. */
         attribute :>> kind = Kind::security;
+    }
+
+    requirement <'DR-038'> RailguardProviderContract : DesignRequirement {
+        doc /* The function inventory and the function trace of the railguard check shall come from providers that are language independent: without configuration the built-in Python providers are used; otherwise the commands named in the gated file specs/railguard.json are executed without a shell in the workspace root and shall print a JSON object with schema version 1 and a list of opaque function keys, the trace provider additionally stating whether its trace is complete. A provider that fails or prints an invalid answer shall keep the implementation gate closed, and an incomplete trace shall be recorded with the run result and be visible in the gate report. */
+        attribute :>> kind = Kind::functional;
     }
 
     // Quality and format
@@ -228,6 +233,8 @@ package DesignRequirements {
     dependency 'DR-036 derives SR-021' from FunctionExecutionTrace to CiReproducible;
     dependency 'DR-037 derives SR-018' from UnexecutedFunctionGate to NoUnexecutedImplementation;
     dependency 'DR-037 derives SR-015' from UnexecutedFunctionGate to TraceGateEnforcement;
+    dependency 'DR-038 derives SR-018' from RailguardProviderContract to NoUnexecutedImplementation;
+    dependency 'DR-038 derives SR-021' from RailguardProviderContract to CiReproducible;
     dependency 'DR-031 derives SR-032' from AuditQuery to RequirementsToTestEvidence;
     dependency 'DR-031 derives SR-030' from AuditQuery to ChangeRecords;
 }

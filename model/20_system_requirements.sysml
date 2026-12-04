@@ -85,7 +85,7 @@ package SystemRequirements {
         attribute :>> kind = Kind::functional;
     }
     requirement <'SR-018'> NoUnexecutedImplementation : SystemRequirement {
-        doc /* The system shall report every function of the implementation that no executed scenario entered, and the implementation gate shall stay closed while such functions exist, unless each is listed with a reason in an allowlist that is part of the approved specification. */
+        doc /* The system shall report every function of the implementation, in any programming language, that no executed scenario entered, and the implementation gate shall stay closed while such functions exist, unless each is listed with a reason in an allowlist that is part of the approved specification. */
         attribute :>> kind = Kind::functional;
     }
 

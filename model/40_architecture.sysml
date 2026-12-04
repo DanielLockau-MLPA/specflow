@@ -215,6 +215,7 @@ package Architecture {
     satisfy ScenarioIdTags by context.toolchain.specMcp;
     satisfy HeadlessSpecRun by context.toolchain.specRunner;
     satisfy FunctionExecutionTrace by context.toolchain.executionTracer;
+    satisfy RailguardProviderContract by context.toolchain.executionTracer;
     satisfy TraceIndex by context.toolchain.traceService;
     satisfy TraceRules by context.toolchain.traceService;
     satisfy StaleReferenceDetection by context.toolchain.traceService;
