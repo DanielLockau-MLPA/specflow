@@ -9,9 +9,14 @@ approvals/gates.json lists the gate scopes and required roles; approvals/roles.j
 A gate is open when every required role has a valid tag signed by a principal holding that role, all tags cover the
 same scope content on the same commit (a gate revision), and the working tree has not drifted from it. There is no separate "gate open" tag: the state
 is derived. Tags are created by humans (tools/approve.py); agents can only read status.
+
+With SPECFLOW_TRUST_REF set to a git revision (CI sets the base commit of a pull request), the trust anchor files
+approvals/gates.json, approvals/roles.json and approvals/keys/ are read from that revision instead of the working tree, so
+that a change under review cannot add a key, a role or a weaker gate for itself (DR-039).
 """
 import hashlib
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -28,7 +33,24 @@ class Verification:
     reason: str = ""
 
 
+TRUST_REF_ENV = "SPECFLOW_TRUST_REF"
+
+
+def trust_ref():
+    """Git revision that supplies the trust anchor files, or '' for the working tree."""
+    return os.environ.get(TRUST_REF_ENV, "").strip()
+
+
+def _trusted_show(ws, ref, rel):
+    r = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=ws.root, capture_output=True, text=True, check=False)
+    return r.stdout if r.returncode == 0 else None
+
+
 def _json(ws, name):
+    ref = trust_ref()
+    if ref:
+        text = _trusted_show(ws, ref, f"approvals/{name}")
+        return json.loads(text) if text else {}
     f = ws.root / "approvals" / name
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
@@ -37,12 +59,22 @@ def gates(ws):
     return _json(ws, "gates.json").get("gates", {})
 
 
+def _trusted_keys(ws):
+    """[(principal, public key text)] of the trust anchor."""
+    ref = trust_ref()
+    if ref:
+        out = core.git("ls-tree", "--name-only", ref, "approvals/keys/", cwd=ws.root, check=False)
+        names = [n for n in out.split("\n") if n.endswith(".pub")]
+        return [(Path(n).stem, _trusted_show(ws, ref, n) or "") for n in sorted(names)]
+    return [(k.stem, k.read_text(encoding="utf-8")) for k in sorted((ws.root / "approvals/keys").glob("*.pub"))]
+
+
 def _signers(ws):
     lines = []
-    for k in sorted((ws.root / "approvals/keys").glob("*.pub")):
-        parts = k.read_text(encoding="utf-8").split()
+    for principal, text in _trusted_keys(ws):
+        parts = text.split()
         if len(parts) >= 2:
-            lines.append(f'{k.stem} namespaces="git" {parts[0]} {parts[1]}')
+            lines.append(f'{principal} namespaces="git" {parts[0]} {parts[1]}')
     return lines
 
 

@@ -1,0 +1,6 @@
+# Trust anchor and CI definition: changes need review by a code owner (see docs/ci.md).
+/approvals/ @DanielLockau-MLPA
+/.github/ @DanielLockau-MLPA
+/tools/ci.py @DanielLockau-MLPA
+/tools/approvals.py @DanielLockau-MLPA
+/tools/gate.py @DanielLockau-MLPA
