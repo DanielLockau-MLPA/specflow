@@ -49,7 +49,8 @@ First tagged release: needs, SysML v2 model, Gherkin specification and implement
 - Agent instructions: `AGENTS.md` and `SKILL.md` installed by `setup.sh --install-agent-docs`; `smoke.py` setup check.
 - Use in external workspaces through `SPECFLOW_ROOT`; MIT license with SPDX headers.
 
-[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DanielLockau-MLPA/specflow/releases/tag/v1.0.0
