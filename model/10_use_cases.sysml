@@ -3,6 +3,7 @@
 
 package ProjectUseCases {
     doc /* Use cases covering the needs. */
+    private import TraceMetadata::*;
     private import ProjectNeeds::*;
     private import SystemRequirements::*;
 
@@ -86,16 +87,16 @@ package ProjectUseCases {
         }
     }
 
-    dependency 'UC-01 exercises SR-001' from ElicitRequirements to SystemRequirements::QAndABeforeDrafting;
-    dependency 'UC-01 exercises SR-007' from ElicitRequirements to SystemRequirements::DecisionLog;
-    dependency 'UC-01 exercises SR-043' from ElicitRequirements to SystemRequirements::UntrustedInputHandling;
-    dependency 'UC-02 exercises SR-002' from DraftModel to SystemRequirements::DraftModelFromBaseline;
-    dependency 'UC-02 exercises SR-004' from DraftModel to SystemRequirements::ValidateModel;
-    dependency 'UC-02 exercises SR-040' from DraftModel to SystemRequirements::NoAgentWriteToBaseline;
-    dependency 'UC-03 exercises SR-005' from ReviewAndApproveModel to SystemRequirements::CoverageReport;
-    dependency 'UC-03 exercises SR-008' from ReviewAndApproveModel to SystemRequirements::ApprovalGates;
-    dependency 'UC-03 exercises SR-009' from ReviewAndApproveModel to SystemRequirements::RenderViews;
-    dependency 'UC-03 exercises SR-031' from ReviewAndApproveModel to SystemRequirements::SegregationOfDuties;
+    #Exercises dependency 'UC-01 exercises SR-001' from ElicitRequirements to SystemRequirements::QAndABeforeDrafting;
+    #Exercises dependency 'UC-01 exercises SR-007' from ElicitRequirements to SystemRequirements::DecisionLog;
+    #Exercises dependency 'UC-01 exercises SR-043' from ElicitRequirements to SystemRequirements::UntrustedInputHandling;
+    #Exercises dependency 'UC-02 exercises SR-002' from DraftModel to SystemRequirements::DraftModelFromBaseline;
+    #Exercises dependency 'UC-02 exercises SR-004' from DraftModel to SystemRequirements::ValidateModel;
+    #Exercises dependency 'UC-02 exercises SR-040' from DraftModel to SystemRequirements::NoAgentWriteToBaseline;
+    #Exercises dependency 'UC-03 exercises SR-005' from ReviewAndApproveModel to SystemRequirements::CoverageReport;
+    #Exercises dependency 'UC-03 exercises SR-008' from ReviewAndApproveModel to SystemRequirements::ApprovalGates;
+    #Exercises dependency 'UC-03 exercises SR-009' from ReviewAndApproveModel to SystemRequirements::RenderViews;
+    #Exercises dependency 'UC-03 exercises SR-031' from ReviewAndApproveModel to SystemRequirements::SegregationOfDuties;
 
     use case <'UC-04'> ReviewModelWithAgent {
         doc /* Engineers and agent run a Q&A on the approved model to reach shared understanding. */
@@ -246,48 +247,48 @@ package ProjectUseCases {
         action altWaiverInvalid { doc /* A waiver lacks a human approver or rationale, or is attributed to the AI agent; it is rejected. */ }
     }
 
-    dependency 'UC-01 covers N-001' from ElicitRequirements to TurnRequirementsIntoDesign;
-    dependency 'UC-02 covers N-001' from DraftModel to TurnRequirementsIntoDesign;
-    dependency 'UC-03 covers N-002' from ReviewAndApproveModel to AgreeOnDesign;
-    dependency 'UC-03 covers N-003' from ReviewAndApproveModel to DesignIncludesAllRequirementKinds;
-    dependency 'UC-04 covers N-002' from ReviewModelWithAgent to AgreeOnDesign;
-    dependency 'UC-05 covers N-004' from DraftSpecification to PreciselyTestableSpecification;
-    dependency 'UC-06 covers N-004' from ReviewAndApproveSpecification to PreciselyTestableSpecification;
-    dependency 'UC-07 covers N-005' from CheckCoverage to EndToEndTraceability;
-    dependency 'UC-07 covers N-010' from CheckCoverage to ReproducibleChecks;
-    dependency 'UC-08 covers N-007' from ChangeApprovedBaseline to HumanControlOfAi;
-    dependency 'UC-09 covers N-003' from ReviewSecurityConstraints to DesignIncludesAllRequirementKinds;
-    dependency 'UC-11 covers N-005' from VerifyTraceability to EndToEndTraceability;
-    dependency 'UC-10 covers N-008' from AuditHistory to CertifiableWorkflow;
-    dependency 'UC-02 covers N-006' from DraftModel to VisualAndTextualModel;
-    dependency 'UC-02 covers N-009' from DraftModel to ToolAndLlmIndependence;
+    #Covers dependency 'UC-01 covers N-001' from ElicitRequirements to TurnRequirementsIntoDesign;
+    #Covers dependency 'UC-02 covers N-001' from DraftModel to TurnRequirementsIntoDesign;
+    #Covers dependency 'UC-03 covers N-002' from ReviewAndApproveModel to AgreeOnDesign;
+    #Covers dependency 'UC-03 covers N-003' from ReviewAndApproveModel to DesignIncludesAllRequirementKinds;
+    #Covers dependency 'UC-04 covers N-002' from ReviewModelWithAgent to AgreeOnDesign;
+    #Covers dependency 'UC-05 covers N-004' from DraftSpecification to PreciselyTestableSpecification;
+    #Covers dependency 'UC-06 covers N-004' from ReviewAndApproveSpecification to PreciselyTestableSpecification;
+    #Covers dependency 'UC-07 covers N-005' from CheckCoverage to EndToEndTraceability;
+    #Covers dependency 'UC-07 covers N-010' from CheckCoverage to ReproducibleChecks;
+    #Covers dependency 'UC-08 covers N-007' from ChangeApprovedBaseline to HumanControlOfAi;
+    #Covers dependency 'UC-09 covers N-003' from ReviewSecurityConstraints to DesignIncludesAllRequirementKinds;
+    #Covers dependency 'UC-11 covers N-005' from VerifyTraceability to EndToEndTraceability;
+    #Covers dependency 'UC-10 covers N-008' from AuditHistory to CertifiableWorkflow;
+    #Covers dependency 'UC-02 covers N-006' from DraftModel to VisualAndTextualModel;
+    #Covers dependency 'UC-02 covers N-009' from DraftModel to ToolAndLlmIndependence;
 
-    dependency 'UC-04 exercises SR-001' from ReviewModelWithAgent to SystemRequirements::QAndABeforeDrafting;
-    dependency 'UC-04 exercises SR-007' from ReviewModelWithAgent to SystemRequirements::DecisionLog;
-    dependency 'UC-05 exercises SR-003' from DraftSpecification to SystemRequirements::DraftSpecFromModel;
-    dependency 'UC-05 exercises SR-006' from DraftSpecification to SystemRequirements::ExecuteSpecs;
-    dependency 'UC-05 exercises SR-045' from DraftSpecification to SystemRequirements::AiContributionMarked;
-    dependency 'UC-06 exercises SR-006' from ReviewAndApproveSpecification to SystemRequirements::ExecuteSpecs;
-    dependency 'UC-06 exercises SR-008' from ReviewAndApproveSpecification to SystemRequirements::ApprovalGates;
-    dependency 'UC-06 exercises SR-031' from ReviewAndApproveSpecification to SystemRequirements::SegregationOfDuties;
-    dependency 'UC-07 exercises SR-004' from CheckCoverage to SystemRequirements::ValidateModel;
-    dependency 'UC-07 exercises SR-005' from CheckCoverage to SystemRequirements::CoverageReport;
-    dependency 'UC-03 exercises SR-015' from ReviewAndApproveModel to SystemRequirements::TraceGateEnforcement;
-    dependency 'UC-06 exercises SR-015' from ReviewAndApproveSpecification to SystemRequirements::TraceGateEnforcement;
-    dependency 'UC-07 exercises SR-021' from CheckCoverage to SystemRequirements::CiReproducible;
-    dependency 'UC-08 exercises SR-010' from ChangeApprovedBaseline to SystemRequirements::ChangeImpactAnalysis;
-    dependency 'UC-08 exercises SR-012' from ChangeApprovedBaseline to SystemRequirements::ApprovalReset;
-    dependency 'UC-08 exercises SR-030' from ChangeApprovedBaseline to SystemRequirements::ChangeRecords;
-    dependency 'UC-08 exercises SR-040' from ChangeApprovedBaseline to SystemRequirements::NoAgentWriteToBaseline;
-    dependency 'UC-09 exercises SR-005' from ReviewSecurityConstraints to SystemRequirements::CoverageReport;
-    dependency 'UC-10 exercises SR-030' from AuditHistory to SystemRequirements::ChangeRecords;
-    dependency 'UC-10 exercises SR-032' from AuditHistory to SystemRequirements::RequirementsToTestEvidence;
-    dependency 'UC-10 exercises SR-041' from AuditHistory to SystemRequirements::TamperEvidentBaselines;
+    #Exercises dependency 'UC-04 exercises SR-001' from ReviewModelWithAgent to SystemRequirements::QAndABeforeDrafting;
+    #Exercises dependency 'UC-04 exercises SR-007' from ReviewModelWithAgent to SystemRequirements::DecisionLog;
+    #Exercises dependency 'UC-05 exercises SR-003' from DraftSpecification to SystemRequirements::DraftSpecFromModel;
+    #Exercises dependency 'UC-05 exercises SR-006' from DraftSpecification to SystemRequirements::ExecuteSpecs;
+    #Exercises dependency 'UC-05 exercises SR-045' from DraftSpecification to SystemRequirements::AiContributionMarked;
+    #Exercises dependency 'UC-06 exercises SR-006' from ReviewAndApproveSpecification to SystemRequirements::ExecuteSpecs;
+    #Exercises dependency 'UC-06 exercises SR-008' from ReviewAndApproveSpecification to SystemRequirements::ApprovalGates;
+    #Exercises dependency 'UC-06 exercises SR-031' from ReviewAndApproveSpecification to SystemRequirements::SegregationOfDuties;
+    #Exercises dependency 'UC-07 exercises SR-004' from CheckCoverage to SystemRequirements::ValidateModel;
+    #Exercises dependency 'UC-07 exercises SR-005' from CheckCoverage to SystemRequirements::CoverageReport;
+    #Exercises dependency 'UC-03 exercises SR-015' from ReviewAndApproveModel to SystemRequirements::TraceGateEnforcement;
+    #Exercises dependency 'UC-06 exercises SR-015' from ReviewAndApproveSpecification to SystemRequirements::TraceGateEnforcement;
+    #Exercises dependency 'UC-07 exercises SR-021' from CheckCoverage to SystemRequirements::CiReproducible;
+    #Exercises dependency 'UC-08 exercises SR-010' from ChangeApprovedBaseline to SystemRequirements::ChangeImpactAnalysis;
+    #Exercises dependency 'UC-08 exercises SR-012' from ChangeApprovedBaseline to SystemRequirements::ApprovalReset;
+    #Exercises dependency 'UC-08 exercises SR-030' from ChangeApprovedBaseline to SystemRequirements::ChangeRecords;
+    #Exercises dependency 'UC-08 exercises SR-040' from ChangeApprovedBaseline to SystemRequirements::NoAgentWriteToBaseline;
+    #Exercises dependency 'UC-09 exercises SR-005' from ReviewSecurityConstraints to SystemRequirements::CoverageReport;
+    #Exercises dependency 'UC-10 exercises SR-030' from AuditHistory to SystemRequirements::ChangeRecords;
+    #Exercises dependency 'UC-10 exercises SR-032' from AuditHistory to SystemRequirements::RequirementsToTestEvidence;
+    #Exercises dependency 'UC-10 exercises SR-041' from AuditHistory to SystemRequirements::TamperEvidentBaselines;
 
-    dependency 'UC-11 exercises SR-013' from VerifyTraceability to SystemRequirements::ModelTraceCompleteness;
-    dependency 'UC-11 exercises SR-014' from VerifyTraceability to SystemRequirements::SpecTraceCompleteness;
-    dependency 'UC-11 exercises SR-015' from VerifyTraceability to SystemRequirements::TraceGateEnforcement;
-    dependency 'UC-11 exercises SR-016' from VerifyTraceability to SystemRequirements::TraceQuery;
-    dependency 'UC-11 exercises SR-017' from VerifyTraceability to SystemRequirements::RequirementSourceTraceability;
-    dependency 'UC-11 exercises SR-031' from VerifyTraceability to SystemRequirements::SegregationOfDuties;
+    #Exercises dependency 'UC-11 exercises SR-013' from VerifyTraceability to SystemRequirements::ModelTraceCompleteness;
+    #Exercises dependency 'UC-11 exercises SR-014' from VerifyTraceability to SystemRequirements::SpecTraceCompleteness;
+    #Exercises dependency 'UC-11 exercises SR-015' from VerifyTraceability to SystemRequirements::TraceGateEnforcement;
+    #Exercises dependency 'UC-11 exercises SR-016' from VerifyTraceability to SystemRequirements::TraceQuery;
+    #Exercises dependency 'UC-11 exercises SR-017' from VerifyTraceability to SystemRequirements::RequirementSourceTraceability;
+    #Exercises dependency 'UC-11 exercises SR-031' from VerifyTraceability to SystemRequirements::SegregationOfDuties;
 }
