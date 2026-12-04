@@ -41,8 +41,12 @@ def feature_files(world):
 
 
 def drop_dependencies(world, label_regex):
-    """Remove every `dependency '<label>' ...;` statement whose label matches."""
-    pattern = re.compile(rf"^[ \t]*dependency '{label_regex}'[^;]*;\n", re.MULTILINE)
+    """Remove every trace link statement whose label matches, in both notations:
+    `[#Verb] dependency '<label>' ...;` and `#derivation connection '<label>' { ... }`."""
+    pattern = re.compile(
+        rf"^[ \t]*(?:(?:#\w+ )?dependency '{label_regex}'[^;]*;|#derivation connection '{label_regex}' \{{[^}}]*\}})[ \t]*\n",
+        re.MULTILINE,
+    )
     return rewrite(model_files(world), lambda t: pattern.sub("", t))
 
 
