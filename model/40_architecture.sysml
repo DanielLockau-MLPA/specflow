@@ -216,6 +216,8 @@ package Architecture {
     satisfy HeadlessSpecRun by context.toolchain.specRunner;
     satisfy FunctionExecutionTrace by context.toolchain.executionTracer;
     satisfy RailguardProviderContract by context.toolchain.executionTracer;
+    satisfy CiTrustAnchorFromBase by context.toolchain.approvalService;
+    satisfy CiMergeGate by context.toolchain.reviewCli;
     satisfy TraceIndex by context.toolchain.traceService;
     satisfy TraceRules by context.toolchain.traceService;
     satisfy StaleReferenceDetection by context.toolchain.traceService;

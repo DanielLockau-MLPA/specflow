@@ -156,6 +156,15 @@ package DesignRequirements {
         attribute :>> kind = Kind::functional;
     }
 
+    requirement <'DR-039'> CiTrustAnchorFromBase : DesignRequirement {
+        doc /* When gates are evaluated for a change under review, the approver keys, the role assignments and the gate definitions (approvals/keys, approvals/roles.json, approvals/gates.json) shall be read from the revision the change is merged into and not from the change itself, so that a change cannot add a key, a role or a weaker gate for its own approval; a missing revision shall be an error. Approvals shall stay valid across a merge commit that leaves the scope of the gate unchanged. */
+        attribute :>> kind = Kind::security;
+    }
+    requirement <'DR-040'> CiMergeGate : DesignRequirement {
+        doc /* The repository shall provide one CI entry point that every hosted pipeline only calls: for every change it shall run linting, unit tests, model validation, the trace check and a fresh spec run (not the stored run result) and report every failing step; for changes into a protected branch it shall additionally evaluate the gates G1 to G4, G4 including a spec run. The hosted pipeline shall run with read-only repository permissions, shall not run code of untrusted changes with write access or secrets, and shall be documented together with the required branch and tag protection and the merge method (merge commits only). */
+        attribute :>> kind = Kind::quality;
+    }
+
     // Quality and format
     requirement <'DR-027'> ViewExport : DesignRequirement {
         doc /* The system shall export diagrams as Mermaid text and provide model files loadable in SysON for graphical review. */
@@ -235,6 +244,10 @@ package DesignRequirements {
     dependency 'DR-037 derives SR-015' from UnexecutedFunctionGate to TraceGateEnforcement;
     dependency 'DR-038 derives SR-018' from RailguardProviderContract to NoUnexecutedImplementation;
     dependency 'DR-038 derives SR-021' from RailguardProviderContract to CiReproducible;
+    dependency 'DR-039 derives SR-041' from CiTrustAnchorFromBase to TamperEvidentBaselines;
+    dependency 'DR-039 derives SR-031' from CiTrustAnchorFromBase to SegregationOfDuties;
+    dependency 'DR-040 derives SR-021' from CiMergeGate to CiReproducible;
+    dependency 'DR-040 derives SR-015' from CiMergeGate to TraceGateEnforcement;
     dependency 'DR-031 derives SR-032' from AuditQuery to RequirementsToTestEvidence;
     dependency 'DR-031 derives SR-030' from AuditQuery to ChangeRecords;
 }
