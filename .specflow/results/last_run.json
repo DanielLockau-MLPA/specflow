@@ -208,12 +208,12 @@
     "tools/waivers.py:element_key",
     "tools/waivers.py:load"
   ],
-  "fingerprint": "fda3986b8393ccec3307f39263ced338cc732a85ec6594e27679727232a7ad36",
-  "head": "138753638d39ec103eccd338659732e060c3991f",
+  "fingerprint": "f214db56e2c867939d523260af21e7adbc585bba5bbda789d5585f7c3f476ff2",
+  "head": "f9b8faff254ef1802a1063ba87823d37c550b057",
   "scenarios": [
     {
       "detail": "",
-      "duration": 0.012491,
+      "duration": 0.008544,
       "location": "specs/features/01_workflow_qa.feature:20",
       "manual": false,
       "scenario": "Q&A prompts instruct the agent to ask first -- @1.1 ",
@@ -225,7 +225,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002173,
+      "duration": 0.002311,
       "location": "specs/features/01_workflow_qa.feature:21",
       "manual": false,
       "scenario": "Q&A prompts instruct the agent to ask first -- @1.2 ",
@@ -237,7 +237,7 @@
     },
     {
       "detail": "",
-      "duration": 0.01316,
+      "duration": 0.012634,
       "location": "specs/features/01_workflow_qa.feature:31",
       "manual": false,
       "scenario": "Drafting is refused without a recorded Q&A for the stage -- @1.1 ",
@@ -248,7 +248,7 @@
     },
     {
       "detail": "",
-      "duration": 0.011886,
+      "duration": 0.011994,
       "location": "specs/features/01_workflow_qa.feature:32",
       "manual": false,
       "scenario": "Drafting is refused without a recorded Q&A for the stage -- @1.2 ",
@@ -259,7 +259,7 @@
     },
     {
       "detail": "",
-      "duration": 0.005261,
+      "duration": 0.004243,
       "location": "specs/features/01_workflow_qa.feature:35",
       "manual": false,
       "scenario": "A decision entry carries all mandatory fields",
@@ -271,7 +271,7 @@
     },
     {
       "detail": "",
-      "duration": 0.02531,
+      "duration": 0.025834,
       "location": "specs/features/01_workflow_qa.feature:41",
       "manual": false,
       "scenario": "The decision log is append-only",
@@ -283,7 +283,7 @@
     },
     {
       "detail": "",
-      "duration": 0.001943,
+      "duration": 0.001997,
       "location": "specs/features/01_workflow_qa.feature:48",
       "manual": false,
       "scenario": "A decision cannot reference an unknown element",
@@ -295,7 +295,7 @@
     },
     {
       "detail": "",
-      "duration": 2.882429,
+      "duration": 3.269041,
       "location": "specs/features/02_model_validation.feature:19",
       "manual": false,
       "scenario": "Findings carry location, element and severity -- @1.1 ",
@@ -307,7 +307,7 @@
     },
     {
       "detail": "",
-      "duration": 2.875854,
+      "duration": 2.882019,
       "location": "specs/features/02_model_validation.feature:20",
       "manual": false,
       "scenario": "Findings carry location, element and severity -- @1.2 ",
@@ -319,7 +319,7 @@
     },
     {
       "detail": "",
-      "duration": 3.396379,
+      "duration": 3.425822,
       "location": "specs/features/02_model_validation.feature:23",
       "manual": false,
       "scenario": "A valid model validates without errors",
@@ -330,7 +330,7 @@
     },
     {
       "detail": "",
-      "duration": 2.93488,
+      "duration": 2.930625,
       "location": "specs/features/02_model_validation.feature:29",
       "manual": false,
       "scenario": "The parser backend can be replaced",
@@ -341,7 +341,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002359,
+      "duration": 0.002474,
       "location": "specs/features/02_model_validation.feature:35",
       "manual": false,
       "scenario": "The model server exposes the documented tools",
@@ -353,7 +353,7 @@
     },
     {
       "detail": "",
-      "duration": 0.544461,
+      "duration": 0.586585,
       "location": "specs/features/02_model_validation.feature:40",
       "manual": false,
       "scenario": "Reading and searching elements by ID",
@@ -364,7 +364,7 @@
     },
     {
       "detail": "",
-      "duration": 0.014863,
+      "duration": 0.015031,
       "location": "specs/features/03_drafting.feature:11",
       "manual": false,
       "scenario": "Model drafting requires an approved requirement baseline",
@@ -375,7 +375,7 @@
     },
     {
       "detail": "",
-      "duration": 0.227077,
+      "duration": 0.229976,
       "location": "specs/features/03_drafting.feature:17",
       "manual": false,
       "scenario": "A model draft is delivered as a proposal",
@@ -387,7 +387,7 @@
     },
     {
       "detail": "",
-      "duration": 0.014885,
+      "duration": 0.015285,
       "location": "specs/features/03_drafting.feature:25",
       "manual": false,
       "scenario": "Specification drafting requires an approved model",
@@ -398,7 +398,7 @@
     },
     {
       "detail": "",
-      "duration": 0.285467,
+      "duration": 0.288558,
       "location": "specs/features/03_drafting.feature:31",
       "manual": false,
       "scenario": "Drafted scenarios reference the model elements they verify",
@@ -411,7 +411,7 @@
     },
     {
       "detail": "",
-      "duration": 0.468084,
+      "duration": 0.47173,
       "location": "specs/features/03_drafting.feature:39",
       "manual": false,
       "scenario": "A scenario without a valid ID tag is invalid",
@@ -422,7 +422,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002103,
+      "duration": 0.002021,
       "location": "specs/features/03_drafting.feature:45",
       "manual": false,
       "scenario": "The spec server exposes the documented tools",
@@ -433,7 +433,7 @@
     },
     {
       "detail": "",
-      "duration": 0.019807,
+      "duration": 0.019884,
       "location": "specs/features/03_drafting.feature:56",
       "manual": false,
       "scenario": "Proposals are only accepted on proposal branches -- @1.1 ",
@@ -445,7 +445,7 @@
     },
     {
       "detail": "",
-      "duration": 0.00608,
+      "duration": 0.005602,
       "location": "specs/features/03_drafting.feature:57",
       "manual": false,
       "scenario": "Proposals are only accepted on proposal branches -- @1.2 ",
@@ -457,7 +457,7 @@
     },
     {
       "detail": "",
-      "duration": 0.005684,
+      "duration": 0.005256,
       "location": "specs/features/03_drafting.feature:58",
       "manual": false,
       "scenario": "Proposals are only accepted on proposal branches -- @1.3 ",
@@ -469,7 +469,7 @@
     },
     {
       "detail": "",
-      "duration": 0.21568,
+      "duration": 0.217747,
       "location": "specs/features/03_drafting.feature:61",
       "manual": false,
       "scenario": "Files of an approved baseline cannot be changed by a proposal",
@@ -481,7 +481,7 @@
     },
     {
       "detail": "",
-      "duration": 0.239102,
+      "duration": 0.238891,
       "location": "specs/features/03_drafting.feature:67",
       "manual": false,
       "scenario": "An operator-unlocked proposal branch accepts a change to a baseline file",
@@ -494,7 +494,7 @@
     },
     {
       "detail": "",
-      "duration": 0.218102,
+      "duration": 0.222549,
       "location": "specs/features/03_drafting.feature:75",
       "manual": false,
       "scenario": "An unlock of another proposal branch does not open this one",
@@ -507,7 +507,7 @@
     },
     {
       "detail": "",
-      "duration": 9.591176,
+      "duration": 9.582214,
       "location": "specs/features/04_trace.feature:106",
       "manual": false,
       "scenario": "Invalid waivers are not accepted -- @1.1 ",
@@ -519,7 +519,7 @@
     },
     {
       "detail": "",
-      "duration": 8.961878,
+      "duration": 9.171392,
       "location": "specs/features/04_trace.feature:107",
       "manual": false,
       "scenario": "Invalid waivers are not accepted -- @1.2 ",
@@ -531,7 +531,7 @@
     },
     {
       "detail": "",
-      "duration": 8.677294,
+      "duration": 9.163672,
       "location": "specs/features/04_trace.feature:108",
       "manual": false,
       "scenario": "Invalid waivers are not accepted -- @1.3 ",
@@ -543,7 +543,7 @@
     },
     {
       "detail": "",
-      "duration": 0.480926,
+      "duration": 0.483717,
       "location": "specs/features/04_trace.feature:111",
       "manual": false,
       "scenario": "Sources and stakeholders are declared as identified model elements",
@@ -555,7 +555,7 @@
     },
     {
       "detail": "",
-      "duration": 0.500077,
+      "duration": 0.527914,
       "location": "specs/features/04_trace.feature:125",
       "manual": false,
       "scenario": "Trace queries work in both directions -- @1.1 ",
@@ -567,7 +567,7 @@
     },
     {
       "detail": "",
-      "duration": 0.507302,
+      "duration": 0.507001,
       "location": "specs/features/04_trace.feature:126",
       "manual": false,
       "scenario": "Trace queries work in both directions -- @1.2 ",
@@ -579,7 +579,7 @@
     },
     {
       "detail": "",
-      "duration": 0.505871,
+      "duration": 0.514414,
       "location": "specs/features/04_trace.feature:127",
       "manual": false,
       "scenario": "Trace queries work in both directions -- @1.3 ",
@@ -591,7 +591,7 @@
     },
     {
       "detail": "",
-      "duration": 0.522743,
+      "duration": 0.524575,
       "location": "specs/features/04_trace.feature:128",
       "manual": false,
       "scenario": "Trace queries work in both directions -- @1.4 ",
@@ -603,7 +603,7 @@
     },
     {
       "detail": "",
-      "duration": 0.492709,
+      "duration": 0.505556,
       "location": "specs/features/04_trace.feature:129",
       "manual": false,
       "scenario": "Trace queries work in both directions -- @1.5 ",
@@ -615,7 +615,7 @@
     },
     {
       "detail": "",
-      "duration": 0.492915,
+      "duration": 0.504595,
       "location": "specs/features/04_trace.feature:130",
       "manual": false,
       "scenario": "Trace queries work in both directions -- @1.6 ",
@@ -627,7 +627,7 @@
     },
     {
       "detail": "",
-      "duration": 0.49351,
+      "duration": 0.520681,
       "location": "specs/features/04_trace.feature:131",
       "manual": false,
       "scenario": "Trace queries work in both directions -- @1.7 ",
@@ -639,7 +639,7 @@
     },
     {
       "detail": "",
-      "duration": 0.361183,
+      "duration": 0.365591,
       "location": "specs/features/04_trace.feature:134",
       "manual": false,
       "scenario": "A reference to a removed element is reported as dangling",
@@ -651,7 +651,7 @@
     },
     {
       "detail": "",
-      "duration": 0.363749,
+      "duration": 0.3853,
       "location": "specs/features/04_trace.feature:140",
       "manual": false,
       "scenario": "A link whose target changed since approval is reported as stale",
@@ -663,7 +663,7 @@
     },
     {
       "detail": "",
-      "duration": 0.633653,
+      "duration": 0.714365,
       "location": "specs/features/04_trace.feature:146",
       "manual": false,
       "scenario": "The trace graph is deterministic",
@@ -675,7 +675,7 @@
     },
     {
       "detail": "",
-      "duration": 0.016511,
+      "duration": 0.017001,
       "location": "specs/features/04_trace.feature:18",
       "manual": false,
       "scenario": "Model trace rules report orphans and gaps -- @1.1 ",
@@ -687,7 +687,7 @@
     },
     {
       "detail": "",
-      "duration": 0.015456,
+      "duration": 0.016434,
       "location": "specs/features/04_trace.feature:19",
       "manual": false,
       "scenario": "Model trace rules report orphans and gaps -- @1.2 ",
@@ -699,7 +699,7 @@
     },
     {
       "detail": "",
-      "duration": 0.015726,
+      "duration": 0.016603,
       "location": "specs/features/04_trace.feature:20",
       "manual": false,
       "scenario": "Model trace rules report orphans and gaps -- @1.3 ",
@@ -711,7 +711,7 @@
     },
     {
       "detail": "",
-      "duration": 0.016444,
+      "duration": 0.016303,
       "location": "specs/features/04_trace.feature:21",
       "manual": false,
       "scenario": "Model trace rules report orphans and gaps -- @1.4 ",
@@ -723,7 +723,7 @@
     },
     {
       "detail": "",
-      "duration": 0.014399,
+      "duration": 0.014023,
       "location": "specs/features/04_trace.feature:24",
       "manual": false,
       "scenario": "A need without a use case is reported at the needs stage",
@@ -735,7 +735,7 @@
     },
     {
       "detail": "",
-      "duration": 0.014652,
+      "duration": 0.015514,
       "location": "specs/features/04_trace.feature:37",
       "manual": false,
       "scenario": "Source rules report needs without sources and sources without stakeholders -- @1.1 ",
@@ -747,7 +747,7 @@
     },
     {
       "detail": "",
-      "duration": 0.013984,
+      "duration": 0.015524,
       "location": "specs/features/04_trace.feature:38",
       "manual": false,
       "scenario": "Source rules report needs without sources and sources without stakeholders -- @1.2 ",
@@ -759,7 +759,7 @@
     },
     {
       "detail": "",
-      "duration": 0.014506,
+      "duration": 0.013754,
       "location": "specs/features/04_trace.feature:39",
       "manual": false,
       "scenario": "Source rules report needs without sources and sources without stakeholders -- @1.3 ",
@@ -771,7 +771,7 @@
     },
     {
       "detail": "",
-      "duration": 0.017064,
+      "duration": 0.01753,
       "location": "specs/features/04_trace.feature:49",
       "manual": false,
       "scenario": "Use cases and requirements must reach a source through their trace chain -- @1.1 ",
@@ -783,7 +783,7 @@
     },
     {
       "detail": "",
-      "duration": 0.015339,
+      "duration": 0.016105,
       "location": "specs/features/04_trace.feature:50",
       "manual": false,
       "scenario": "Use cases and requirements must reach a source through their trace chain -- @1.2 ",
@@ -795,7 +795,7 @@
     },
     {
       "detail": "",
-      "duration": 0.030471,
+      "duration": 0.03059,
       "location": "specs/features/04_trace.feature:51",
       "manual": false,
       "scenario": "Use cases and requirements must reach a source through their trace chain -- @1.3 ",
@@ -807,7 +807,7 @@
     },
     {
       "detail": "",
-      "duration": 0.479928,
+      "duration": 0.477161,
       "location": "specs/features/04_trace.feature:54",
       "manual": false,
       "scenario": "A complete set of needs and sources has no violations",
@@ -819,7 +819,7 @@
     },
     {
       "detail": "",
-      "duration": 0.511965,
+      "duration": 0.488588,
       "location": "specs/features/04_trace.feature:60",
       "manual": false,
       "scenario": "A complete model has no trace violations",
@@ -831,7 +831,7 @@
     },
     {
       "detail": "",
-      "duration": 0.013514,
+      "duration": 0.01443,
       "location": "specs/features/04_trace.feature:73",
       "manual": false,
       "scenario": "Spec trace rules report unverified requirements and bad references -- @1.1 ",
@@ -843,7 +843,7 @@
     },
     {
       "detail": "",
-      "duration": 0.015671,
+      "duration": 0.015584,
       "location": "specs/features/04_trace.feature:74",
       "manual": false,
       "scenario": "Spec trace rules report unverified requirements and bad references -- @1.2 ",
@@ -855,7 +855,7 @@
     },
     {
       "detail": "",
-      "duration": 0.013376,
+      "duration": 0.014326,
       "location": "specs/features/04_trace.feature:75",
       "manual": false,
       "scenario": "Spec trace rules report unverified requirements and bad references -- @1.3 ",
@@ -867,7 +867,7 @@
     },
     {
       "detail": "",
-      "duration": 10.048246,
+      "duration": 9.404204,
       "location": "specs/features/04_trace.feature:87",
       "manual": false,
       "scenario": "Trace gaps keep the gate closed -- @1.1 ",
@@ -879,7 +879,7 @@
     },
     {
       "detail": "",
-      "duration": 0.507299,
+      "duration": 0.516321,
       "location": "specs/features/04_trace.feature:88",
       "manual": false,
       "scenario": "Trace gaps keep the gate closed -- @1.2 ",
@@ -891,7 +891,7 @@
     },
     {
       "detail": "",
-      "duration": 9.741417,
+      "duration": 9.472911,
       "location": "specs/features/04_trace.feature:91",
       "manual": false,
       "scenario": "A waiver lets the gate open and stays visible",
@@ -903,7 +903,7 @@
     },
     {
       "detail": "",
-      "duration": 0.068345,
+      "duration": 0.078934,
       "location": "specs/features/05_coverage_and_run.feature:11",
       "manual": false,
       "scenario": "The coverage report covers every level and lists gaps",
@@ -915,7 +915,7 @@
     },
     {
       "detail": "",
-      "duration": 1.624848,
+      "duration": 1.616318,
       "location": "specs/features/05_coverage_and_run.feature:26",
       "manual": false,
       "scenario": "The coverage report exists as JSON and Markdown -- @1.1 ",
@@ -927,7 +927,7 @@
     },
     {
       "detail": "",
-      "duration": 1.601429,
+      "duration": 1.6605,
       "location": "specs/features/05_coverage_and_run.feature:27",
       "manual": false,
       "scenario": "The coverage report exists as JSON and Markdown -- @1.2 ",
@@ -939,7 +939,7 @@
     },
     {
       "detail": "",
-      "duration": 0.071376,
+      "duration": 0.078404,
       "location": "specs/features/05_coverage_and_run.feature:30",
       "manual": false,
       "scenario": "Each scenario result carries its ID tags, status and duration",
@@ -951,7 +951,7 @@
     },
     {
       "detail": "",
-      "duration": 0.075932,
+      "duration": 0.071233,
       "location": "specs/features/05_coverage_and_run.feature:37",
       "manual": false,
       "scenario": "A failing scenario is reported with its requirement IDs",
@@ -962,7 +962,7 @@
     },
     {
       "detail": "",
-      "duration": 2.934827,
+      "duration": 2.97665,
       "location": "specs/features/05_coverage_and_run.feature:50",
       "manual": false,
       "scenario": "CLI commands return non-zero exit codes on failure -- @1.1 ",
@@ -974,7 +974,7 @@
     },
     {
       "detail": "",
-      "duration": 0.486192,
+      "duration": 0.485423,
       "location": "specs/features/05_coverage_and_run.feature:51",
       "manual": false,
       "scenario": "CLI commands return non-zero exit codes on failure -- @1.2 ",
@@ -986,7 +986,7 @@
     },
     {
       "detail": "",
-      "duration": 0.554239,
+      "duration": 0.557129,
       "location": "specs/features/05_coverage_and_run.feature:52",
       "manual": false,
       "scenario": "CLI commands return non-zero exit codes on failure -- @1.3 ",
@@ -998,7 +998,7 @@
     },
     {
       "detail": "",
-      "duration": 9.54174,
+      "duration": 9.619635,
       "location": "specs/features/05_coverage_and_run.feature:53",
       "manual": false,
       "scenario": "CLI commands return non-zero exit codes on failure -- @1.4 ",
@@ -1010,7 +1010,7 @@
     },
     {
       "detail": "",
-      "duration": 8.42892,
+      "duration": 8.520176,
       "location": "specs/features/05_coverage_and_run.feature:56",
       "manual": false,
       "scenario": "Identical inputs give identical results",
@@ -1021,7 +1021,7 @@
     },
     {
       "detail": "",
-      "duration": 4.60831,
+      "duration": 4.428524,
       "location": "specs/features/05_coverage_and_run.feature:62",
       "manual": false,
       "scenario": "The commands need no agent and no network",
@@ -1033,7 +1033,7 @@
     },
     {
       "detail": "",
-      "duration": 0.017079,
+      "duration": 0.016605,
       "location": "specs/features/06_approvals_gates.feature:106",
       "manual": false,
       "scenario": "Only registered human keys with the role can approve -- @1.1 ",
@@ -1045,7 +1045,7 @@
     },
     {
       "detail": "",
-      "duration": 0.017777,
+      "duration": 0.018045,
       "location": "specs/features/06_approvals_gates.feature:107",
       "manual": false,
       "scenario": "Only registered human keys with the role can approve -- @1.2 ",
@@ -1057,7 +1057,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002787,
+      "duration": 0.002923,
       "location": "specs/features/06_approvals_gates.feature:108",
       "manual": false,
       "scenario": "Only registered human keys with the role can approve -- @1.3 ",
@@ -1069,7 +1069,7 @@
     },
     {
       "detail": "",
-      "duration": 0.051005,
+      "duration": 0.052689,
       "location": "specs/features/06_approvals_gates.feature:11",
       "manual": false,
       "scenario": "An approval is a signed tag carrying the mandatory information",
@@ -1081,7 +1081,7 @@
     },
     {
       "detail": "",
-      "duration": 0.018816,
+      "duration": 0.018044,
       "location": "specs/features/06_approvals_gates.feature:111",
       "manual": false,
       "scenario": "A signer without the role mapping is rejected",
@@ -1093,7 +1093,7 @@
     },
     {
       "detail": "",
-      "duration": 18.101574,
+      "duration": 17.806789,
       "location": "specs/features/06_approvals_gates.feature:117",
       "manual": false,
       "scenario": "Single-person approval opens a gate only when explicitly allowed",
@@ -1105,7 +1105,7 @@
     },
     {
       "detail": "",
-      "duration": 0.337368,
+      "duration": 0.342387,
       "location": "specs/features/06_approvals_gates.feature:126",
       "manual": false,
       "scenario": "Changing approved content makes the approvals of that gate stale",
@@ -1117,7 +1117,7 @@
     },
     {
       "detail": "",
-      "duration": 0.501235,
+      "duration": 0.505789,
       "location": "specs/features/06_approvals_gates.feature:133",
       "manual": false,
       "scenario": "An unrelated gate stays open",
@@ -1129,7 +1129,7 @@
     },
     {
       "detail": "",
-      "duration": 0.056735,
+      "duration": 0.058744,
       "location": "specs/features/06_approvals_gates.feature:19",
       "manual": false,
       "scenario": "A newer approval supersedes an older one and the older one stays in history",
@@ -1141,7 +1141,7 @@
     },
     {
       "detail": "",
-      "duration": 9.618858,
+      "duration": 9.547766,
       "location": "specs/features/06_approvals_gates.feature:26",
       "manual": false,
       "scenario": "All approvals of a gate revision must be on the same commit",
@@ -1153,7 +1153,7 @@
     },
     {
       "detail": "",
-      "duration": 9.351082,
+      "duration": 8.923907,
       "location": "specs/features/06_approvals_gates.feature:36",
       "manual": false,
       "scenario": "A signature on a later commit opens a new gate revision",
@@ -1165,7 +1165,7 @@
     },
     {
       "detail": "",
-      "duration": 9.034555,
+      "duration": 9.335468,
       "location": "specs/features/06_approvals_gates.feature:46",
       "manual": false,
       "scenario": "An approver can sign an earlier commit after the repository moved forward",
@@ -1177,7 +1177,7 @@
     },
     {
       "detail": "",
-      "duration": 9.254649,
+      "duration": 9.140056,
       "location": "specs/features/06_approvals_gates.feature:54",
       "manual": false,
       "scenario": "Signing an earlier commit is allowed when the gate scope changed since, but the gate stays closed",
@@ -1189,7 +1189,7 @@
     },
     {
       "detail": "",
-      "duration": 0.087109,
+      "duration": 0.085542,
       "location": "specs/features/06_approvals_gates.feature:71",
       "manual": false,
       "scenario": "A gate opens only when every required role has approved -- @1.1 ",
@@ -1201,7 +1201,7 @@
     },
     {
       "detail": "",
-      "duration": 0.077798,
+      "duration": 0.079624,
       "location": "specs/features/06_approvals_gates.feature:72",
       "manual": false,
       "scenario": "A gate opens only when every required role has approved -- @1.2 ",
@@ -1213,7 +1213,7 @@
     },
     {
       "detail": "",
-      "duration": 9.196929,
+      "duration": 9.070673,
       "location": "specs/features/06_approvals_gates.feature:73",
       "manual": false,
       "scenario": "A gate opens only when every required role has approved -- @1.3 ",
@@ -1225,7 +1225,7 @@
     },
     {
       "detail": "",
-      "duration": 9.469635,
+      "duration": 9.373871,
       "location": "specs/features/06_approvals_gates.feature:74",
       "manual": false,
       "scenario": "A gate opens only when every required role has approved -- @1.4 ",
@@ -1237,7 +1237,7 @@
     },
     {
       "detail": "",
-      "duration": 0.231469,
+      "duration": 0.238157,
       "location": "specs/features/06_approvals_gates.feature:77",
       "manual": false,
       "scenario": "A gate does not open while a trace gap is unwaived",
@@ -1249,7 +1249,7 @@
     },
     {
       "detail": "",
-      "duration": 8.982995,
+      "duration": 9.312979,
       "location": "specs/features/06_approvals_gates.feature:85",
       "manual": false,
       "scenario": "The implementation gate needs passing scenarios",
@@ -1261,7 +1261,7 @@
     },
     {
       "detail": "",
-      "duration": 9.445507,
+      "duration": 8.653895,
       "location": "specs/features/06_approvals_gates.feature:92",
       "manual": false,
       "scenario": "An approval for outdated content does not count",
@@ -1273,7 +1273,7 @@
     },
     {
       "detail": "",
-      "duration": 0.540221,
+      "duration": 0.492075,
       "location": "specs/features/07_change_control.feature:19",
       "manual": false,
       "scenario": "Impact analysis lists upstream and downstream elements -- @1.1 ",
@@ -1285,7 +1285,7 @@
     },
     {
       "detail": "",
-      "duration": 0.530814,
+      "duration": 0.52814,
       "location": "specs/features/07_change_control.feature:20",
       "manual": false,
       "scenario": "Impact analysis lists upstream and downstream elements -- @1.2 ",
@@ -1297,7 +1297,7 @@
     },
     {
       "detail": "",
-      "duration": 9.486584,
+      "duration": 9.318902,
       "location": "specs/features/07_change_control.feature:23",
       "manual": false,
       "scenario": "A change to approved content requires re-approval",
@@ -1309,7 +1309,7 @@
     },
     {
       "detail": "",
-      "duration": 0.214963,
+      "duration": 0.214735,
       "location": "specs/features/07_change_control.feature:30",
       "manual": false,
       "scenario": "A change to approved content is attributable",
@@ -1320,7 +1320,7 @@
     },
     {
       "detail": "",
-      "duration": 0.204087,
+      "duration": 0.211667,
       "location": "specs/features/07_change_control.feature:37",
       "manual": false,
       "scenario": "A change without reason or approver is incomplete",
@@ -1331,7 +1331,7 @@
     },
     {
       "detail": "",
-      "duration": 0.580393,
+      "duration": 0.57219,
       "location": "specs/features/07_change_control.feature:43",
       "manual": false,
       "scenario": "Evidence per gate links requirements to test results",
@@ -1343,7 +1343,7 @@
     },
     {
       "detail": "",
-      "duration": 1.372299,
+      "duration": 1.300513,
       "location": "specs/features/07_change_control.feature:58",
       "manual": false,
       "scenario": "Audit queries work without the agent -- @1.1 ",
@@ -1355,7 +1355,7 @@
     },
     {
       "detail": "",
-      "duration": 0.927777,
+      "duration": 0.913094,
       "location": "specs/features/07_change_control.feature:59",
       "manual": false,
       "scenario": "Audit queries work without the agent -- @1.2 ",
@@ -1367,7 +1367,7 @@
     },
     {
       "detail": "",
-      "duration": 0.91248,
+      "duration": 0.887985,
       "location": "specs/features/07_change_control.feature:60",
       "manual": false,
       "scenario": "Audit queries work without the agent -- @1.3 ",
@@ -1379,7 +1379,7 @@
     },
     {
       "detail": "",
-      "duration": 0.88553,
+      "duration": 0.94069,
       "location": "specs/features/07_change_control.feature:61",
       "manual": false,
       "scenario": "Audit queries work without the agent -- @1.4 ",
@@ -1391,7 +1391,7 @@
     },
     {
       "detail": "",
-      "duration": 1.454383,
+      "duration": 1.487297,
       "location": "specs/features/07_change_control.feature:62",
       "manual": false,
       "scenario": "Audit queries work without the agent -- @1.5 ",
@@ -1403,7 +1403,7 @@
     },
     {
       "detail": "",
-      "duration": 1.143174,
+      "duration": 1.110846,
       "location": "specs/features/08_approval_integrity.feature:20",
       "manual": false,
       "scenario": "Invalid approval tags are reported -- @1.1 ",
@@ -1415,7 +1415,7 @@
     },
     {
       "detail": "",
-      "duration": 1.207301,
+      "duration": 1.163278,
       "location": "specs/features/08_approval_integrity.feature:21",
       "manual": false,
       "scenario": "Invalid approval tags are reported -- @1.2 ",
@@ -1427,7 +1427,7 @@
     },
     {
       "detail": "",
-      "duration": 0.033161,
+      "duration": 0.0316,
       "location": "specs/features/08_approval_integrity.feature:32",
       "manual": false,
       "scenario": "Waivers must be valid to count -- @1.1 ",
@@ -1439,7 +1439,7 @@
     },
     {
       "detail": "",
-      "duration": 0.03068,
+      "duration": 0.034562,
       "location": "specs/features/08_approval_integrity.feature:33",
       "manual": false,
       "scenario": "Waivers must be valid to count -- @1.2 ",
@@ -1451,7 +1451,7 @@
     },
     {
       "detail": "",
-      "duration": 0.031327,
+      "duration": 0.032717,
       "location": "specs/features/08_approval_integrity.feature:34",
       "manual": false,
       "scenario": "Waivers must be valid to count -- @1.3 ",
@@ -1463,7 +1463,7 @@
     },
     {
       "detail": "",
-      "duration": 0.133219,
+      "duration": 0.132068,
       "location": "specs/features/08_approval_integrity.feature:37",
       "manual": false,
       "scenario": "A valid waiver is listed in every report",
@@ -1475,7 +1475,7 @@
     },
     {
       "detail": "",
-      "duration": 1.206228,
+      "duration": 1.206573,
       "location": "specs/features/08_approval_integrity.feature:51",
       "manual": false,
       "scenario": "Drift from the approved content is detected -- @1.1 ",
@@ -1487,7 +1487,7 @@
     },
     {
       "detail": "",
-      "duration": 1.176664,
+      "duration": 1.192778,
       "location": "specs/features/08_approval_integrity.feature:52",
       "manual": false,
       "scenario": "Drift from the approved content is detected -- @1.2 ",
@@ -1499,7 +1499,7 @@
     },
     {
       "detail": "",
-      "duration": 0.300961,
+      "duration": 0.303409,
       "location": "specs/features/08_approval_integrity.feature:55",
       "manual": false,
       "scenario": "The agent identity has no access to approval refs",
@@ -1511,7 +1511,7 @@
     },
     {
       "detail": "",
-      "duration": 0.054641,
+      "duration": 0.055937,
       "location": "specs/features/08_approval_integrity.feature:62",
       "manual": false,
       "scenario": "No agent-facing tool creates, moves or deletes approval refs",
@@ -1523,7 +1523,7 @@
     },
     {
       "detail": "",
-      "duration": 0.01967,
+      "duration": 0.019764,
       "location": "specs/features/09_agent_security.feature:101",
       "manual": false,
       "scenario": "Agent commits carry the AI-authorship trailer and session identity",
@@ -1535,7 +1535,7 @@
     },
     {
       "detail": "",
-      "duration": 9.437241,
+      "duration": 9.536576,
       "location": "specs/features/09_agent_security.feature:108",
       "manual": false,
       "scenario": "AI-authored changes remain unapproved until a human reviews them",
@@ -1546,7 +1546,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002363,
+      "duration": 0.002245,
       "location": "specs/features/09_agent_security.feature:19",
       "manual": false,
       "scenario": "Paths outside the workspace are rejected -- @1.1 ",
@@ -1558,7 +1558,7 @@
     },
     {
       "detail": "",
-      "duration": 0.001957,
+      "duration": 0.002208,
       "location": "specs/features/09_agent_security.feature:20",
       "manual": false,
       "scenario": "Paths outside the workspace are rejected -- @1.2 ",
@@ -1570,7 +1570,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002287,
+      "duration": 0.002464,
       "location": "specs/features/09_agent_security.feature:21",
       "manual": false,
       "scenario": "Paths outside the workspace are rejected -- @1.3 ",
@@ -1582,7 +1582,7 @@
     },
     {
       "detail": "",
-      "duration": 0.00235,
+      "duration": 0.00227,
       "location": "specs/features/09_agent_security.feature:22",
       "manual": false,
       "scenario": "Paths outside the workspace are rejected -- @1.4 ",
@@ -1594,7 +1594,7 @@
     },
     {
       "detail": "",
-      "duration": 0.00218,
+      "duration": 0.002108,
       "location": "specs/features/09_agent_security.feature:31",
       "manual": false,
       "scenario": "Protected directories are rejected even inside the workspace -- @1.1 ",
@@ -1606,7 +1606,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002222,
+      "duration": 0.002101,
       "location": "specs/features/09_agent_security.feature:32",
       "manual": false,
       "scenario": "Protected directories are rejected even inside the workspace -- @1.2 ",
@@ -1618,7 +1618,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002728,
+      "duration": 0.003259,
       "location": "specs/features/09_agent_security.feature:35",
       "manual": false,
       "scenario": "A path inside the workspace is accepted",
@@ -1630,7 +1630,7 @@
     },
     {
       "detail": "",
-      "duration": 0.006572,
+      "duration": 0.006781,
       "location": "specs/features/09_agent_security.feature:40",
       "manual": false,
       "scenario": "Input document content is labelled as untrusted data",
@@ -1642,7 +1642,7 @@
     },
     {
       "detail": "",
-      "duration": 0.013156,
+      "duration": 0.012981,
       "location": "specs/features/09_agent_security.feature:46",
       "manual": false,
       "scenario": "An instruction inside an input document triggers no action",
@@ -1654,7 +1654,7 @@
     },
     {
       "detail": "",
-      "duration": 0.044439,
+      "duration": 0.041771,
       "location": "specs/features/09_agent_security.feature:53",
       "manual": false,
       "scenario": "All agent-facing traffic passes the input guard",
@@ -1666,7 +1666,7 @@
     },
     {
       "detail": "",
-      "duration": 0.008135,
+      "duration": 0.007954,
       "location": "specs/features/09_agent_security.feature:66",
       "manual": false,
       "scenario": "A state-changing call needs a human answer outside the agent session -- @1.1 ",
@@ -1678,7 +1678,7 @@
     },
     {
       "detail": "",
-      "duration": 0.005406,
+      "duration": 0.004566,
       "location": "specs/features/09_agent_security.feature:67",
       "manual": false,
       "scenario": "A state-changing call needs a human answer outside the agent session -- @1.2 ",
@@ -1690,7 +1690,7 @@
     },
     {
       "detail": "",
-      "duration": 0.310064,
+      "duration": 0.310042,
       "location": "specs/features/09_agent_security.feature:70",
       "manual": false,
       "scenario": "A missing confirmation aborts the call",
@@ -1702,7 +1702,7 @@
     },
     {
       "detail": "",
-      "duration": 0.019799,
+      "duration": 0.020311,
       "location": "specs/features/09_agent_security.feature:76",
       "manual": false,
       "scenario": "The agent cannot answer the confirmation itself",
@@ -1714,7 +1714,7 @@
     },
     {
       "detail": "",
-      "duration": 0.006969,
+      "duration": 0.007496,
       "location": "specs/features/09_agent_security.feature:92",
       "manual": false,
       "scenario": "Excluded content is never returned -- @1.1 ",
@@ -1726,7 +1726,7 @@
     },
     {
       "detail": "",
-      "duration": 0.007956,
+      "duration": 0.007107,
       "location": "specs/features/09_agent_security.feature:93",
       "manual": false,
       "scenario": "Excluded content is never returned -- @1.2 ",
@@ -1738,7 +1738,7 @@
     },
     {
       "detail": "",
-      "duration": 0.00684,
+      "duration": 0.006479,
       "location": "specs/features/09_agent_security.feature:96",
       "manual": false,
       "scenario": "The operator can configure exclusions",
@@ -1750,7 +1750,7 @@
     },
     {
       "detail": "",
-      "duration": 0.001257,
+      "duration": 0.001178,
       "location": "specs/features/10_formats_ids_views.feature:11",
       "manual": false,
       "scenario": "Persistent artifacts use only open text formats",
@@ -1762,7 +1762,7 @@
     },
     {
       "detail": "",
-      "duration": 0.482958,
+      "duration": 0.527066,
       "location": "specs/features/10_formats_ids_views.feature:16",
       "manual": false,
       "scenario": "The model can be read without the toolchain",
@@ -1773,7 +1773,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002333,
+      "duration": 0.00223,
       "location": "specs/features/10_formats_ids_views.feature:28",
       "manual": false,
       "scenario": "IDs follow the scheme and are unique -- @1.1 ",
@@ -1785,7 +1785,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002272,
+      "duration": 0.002059,
       "location": "specs/features/10_formats_ids_views.feature:29",
       "manual": false,
       "scenario": "IDs follow the scheme and are unique -- @1.2 ",
@@ -1797,7 +1797,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002062,
+      "duration": 0.002047,
       "location": "specs/features/10_formats_ids_views.feature:30",
       "manual": false,
       "scenario": "IDs follow the scheme and are unique -- @1.3 ",
@@ -1809,7 +1809,7 @@
     },
     {
       "detail": "",
-      "duration": 0.002223,
+      "duration": 0.002135,
       "location": "specs/features/10_formats_ids_views.feature:31",
       "manual": false,
       "scenario": "IDs follow the scheme and are unique -- @1.4 ",
@@ -1821,7 +1821,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000147,
+      "duration": 0.000163,
       "location": "specs/features/10_formats_ids_views.feature:32",
       "manual": false,
       "scenario": "IDs follow the scheme and are unique -- @1.5 ",
@@ -1833,7 +1833,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000147,
+      "duration": 0.000182,
       "location": "specs/features/10_formats_ids_views.feature:33",
       "manual": false,
       "scenario": "IDs follow the scheme and are unique -- @1.6 ",
@@ -1845,7 +1845,7 @@
     },
     {
       "detail": "",
-      "duration": 0.021622,
+      "duration": 0.021469,
       "location": "specs/features/10_formats_ids_views.feature:36",
       "manual": false,
       "scenario": "IDs survive renaming and are never reused",
@@ -1857,7 +1857,7 @@
     },
     {
       "detail": "",
-      "duration": 0.01253,
+      "duration": 0.013717,
       "location": "specs/features/10_formats_ids_views.feature:51",
       "manual": false,
       "scenario": "The ID of a deleted element is never reused, also for the last element of a level -- @1.1 ",
@@ -1869,7 +1869,7 @@
     },
     {
       "detail": "",
-      "duration": 0.012932,
+      "duration": 0.012072,
       "location": "specs/features/10_formats_ids_views.feature:52",
       "manual": false,
       "scenario": "The ID of a deleted element is never reused, also for the last element of a level -- @1.2 ",
@@ -1881,7 +1881,7 @@
     },
     {
       "detail": "",
-      "duration": 0.013072,
+      "duration": 0.01441,
       "location": "specs/features/10_formats_ids_views.feature:53",
       "manual": false,
       "scenario": "The ID of a deleted element is never reused, also for the last element of a level -- @1.3 ",
@@ -1893,7 +1893,7 @@
     },
     {
       "detail": "",
-      "duration": 0.012938,
+      "duration": 0.012731,
       "location": "specs/features/10_formats_ids_views.feature:54",
       "manual": false,
       "scenario": "The ID of a deleted element is never reused, also for the last element of a level -- @1.4 ",
@@ -1905,7 +1905,7 @@
     },
     {
       "detail": "",
-      "duration": 10.817032,
+      "duration": 11.152525,
       "location": "specs/features/10_formats_ids_views.feature:57",
       "manual": false,
       "scenario": "Diagrams are exported as Mermaid text",
@@ -1917,7 +1917,7 @@
     },
     {
       "detail": "",
-      "duration": 5.52187,
+      "duration": 5.522669,
       "location": "specs/features/10_formats_ids_views.feature:64",
       "manual": true,
       "scenario": "The model is loadable in a graphical modeling tool",
@@ -1929,7 +1929,7 @@
     },
     {
       "detail": "",
-      "duration": 0.466387,
+      "duration": 0.472039,
       "location": "specs/features/10_formats_ids_views.feature:70",
       "manual": false,
       "scenario": "Model changes are diff-able",
@@ -1940,7 +1940,7 @@
     },
     {
       "detail": "",
-      "duration": 0.456552,
+      "duration": 0.476922,
       "location": "specs/features/10_formats_ids_views.feature:82",
       "manual": false,
       "scenario": "Any compliant MCP client can use the servers -- @1.1 ",
@@ -1951,7 +1951,7 @@
     },
     {
       "detail": "",
-      "duration": 0.447778,
+      "duration": 0.469776,
       "location": "specs/features/10_formats_ids_views.feature:83",
       "manual": false,
       "scenario": "Any compliant MCP client can use the servers -- @1.2 ",
@@ -1962,7 +1962,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000426,
+      "duration": 0.000347,
       "location": "specs/features/11_execution_railguard.feature:16",
       "manual": false,
       "scenario": "An allowlisted function with a reason does not fail the check",
@@ -1974,7 +1974,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000435,
+      "duration": 0.000399,
       "location": "specs/features/11_execution_railguard.feature:25",
       "manual": false,
       "scenario": "An allowlisted function that a scenario executes is an error",
@@ -1986,7 +1986,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000366,
+      "duration": 0.0004,
       "location": "specs/features/11_execution_railguard.feature:36",
       "manual": false,
       "scenario": "An allowlist entry without a reason is refused",
@@ -1998,7 +1998,7 @@
     },
     {
       "detail": "",
-      "duration": 0.023777,
+      "duration": 0.023385,
       "location": "specs/features/11_execution_railguard.feature:46",
       "manual": false,
       "scenario": "Functions entered in a subprocess are recorded",
@@ -2010,7 +2010,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000324,
+      "duration": 0.000344,
       "location": "specs/features/11_execution_railguard.feature:52",
       "manual": false,
       "scenario": "A run without an execution trace is not evidence",
@@ -2023,7 +2023,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000432,
+      "duration": 0.000365,
       "location": "specs/features/11_execution_railguard.feature:8",
       "manual": false,
       "scenario": "A function that no scenario executes is reported",
@@ -2035,7 +2035,7 @@
     },
     {
       "detail": "",
-      "duration": 0.513121,
+      "duration": 0.519015,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:100",
       "manual": false,
       "scenario": "Without a client confirmation channel the confirmation mode decides -- @1.2 ",
@@ -2048,7 +2048,7 @@
     },
     {
       "detail": "",
-      "duration": 0.00069,
+      "duration": 0.000697,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:101",
       "manual": false,
       "scenario": "Without a client confirmation channel the confirmation mode decides -- @1.3 ",
@@ -2061,7 +2061,7 @@
     },
     {
       "detail": "",
-      "duration": 0.017102,
+      "duration": 0.016811,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:104",
       "manual": false,
       "scenario": "The confirmation shell signs the decisions the human takes and leaves skipped requests pending",
@@ -2073,7 +2073,7 @@
     },
     {
       "detail": "",
-      "duration": 3.519621,
+      "duration": 3.558738,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:11",
       "manual": false,
       "scenario": "A patch proposal commits exact edits of several files as one draft commit",
@@ -2086,7 +2086,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000499,
+      "duration": 0.000515,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:111",
       "manual": false,
       "scenario": "The confirmation shell never decides on its own and ignores expired requests",
@@ -2098,7 +2098,7 @@
     },
     {
       "detail": "",
-      "duration": 0.001636,
+      "duration": 0.0017,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:117",
       "manual": false,
       "scenario": "The confirmation command refuses to run inside an agent session",
@@ -2110,7 +2110,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000717,
+      "duration": 0.002496,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:124",
       "manual": false,
       "scenario": "Agent instructions are installed for a project and the skill header is valid",
@@ -2122,7 +2122,7 @@
     },
     {
       "detail": "",
-      "duration": 0.001282,
+      "duration": 0.001184,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:131",
       "manual": false,
       "scenario": "The installer command reports what it wrote and needs a workspace",
@@ -2134,7 +2134,7 @@
     },
     {
       "detail": "",
-      "duration": 0.00282,
+      "duration": 0.002707,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:138",
       "manual": false,
       "scenario": "The workspace in use is named and a missing root is warned about",
@@ -2146,7 +2146,7 @@
     },
     {
       "detail": "",
-      "duration": 0.012889,
+      "duration": 0.012933,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:25",
       "manual": false,
       "scenario": "A patch proposal that cannot be applied exactly changes nothing -- @1.1 ",
@@ -2158,7 +2158,7 @@
     },
     {
       "detail": "",
-      "duration": 0.012604,
+      "duration": 0.013305,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:26",
       "manual": false,
       "scenario": "A patch proposal that cannot be applied exactly changes nothing -- @1.2 ",
@@ -2170,7 +2170,7 @@
     },
     {
       "detail": "",
-      "duration": 3.450189,
+      "duration": 3.527401,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:27",
       "manual": false,
       "scenario": "A patch proposal that cannot be applied exactly changes nothing -- @1.3 ",
@@ -2182,7 +2182,7 @@
     },
     {
       "detail": "",
-      "duration": 3.389023,
+      "duration": 3.336536,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:30",
       "manual": false,
       "scenario": "A patch proposal reports trace violations it introduces",
@@ -2194,7 +2194,7 @@
     },
     {
       "detail": "",
-      "duration": 0.207515,
+      "duration": 0.201592,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:44",
       "manual": false,
       "scenario": "Approved baseline files can be patched only on an operator-unlocked branch -- @1.1 ",
@@ -2207,7 +2207,7 @@
     },
     {
       "detail": "",
-      "duration": 3.552633,
+      "duration": 3.644271,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:45",
       "manual": false,
       "scenario": "Approved baseline files can be patched only on an operator-unlocked branch -- @1.2 ",
@@ -2220,7 +2220,7 @@
     },
     {
       "detail": "",
-      "duration": 3.533056,
+      "duration": 3.466513,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:48",
       "manual": false,
       "scenario": "An element edit is confined to the declaration of one element",
@@ -2232,7 +2232,7 @@
     },
     {
       "detail": "",
-      "duration": 0.04238,
+      "duration": 0.037747,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:56",
       "manual": false,
       "scenario": "Elements without any trace link are reported as orphans",
@@ -2244,7 +2244,7 @@
     },
     {
       "detail": "",
-      "duration": 0.02018,
+      "duration": 0.017813,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:62",
       "manual": false,
       "scenario": "A recorded decision can be fetched by its request key",
@@ -2256,7 +2256,7 @@
     },
     {
       "detail": "",
-      "duration": 0.024768,
+      "duration": 0.023011,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:68",
       "manual": false,
       "scenario": "A decision that supersedes an open question closes it",
@@ -2268,7 +2268,7 @@
     },
     {
       "detail": "",
-      "duration": 0.507676,
+      "duration": 0.513011,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:81",
       "manual": false,
       "scenario": "The human decides a request with a signed answer -- @1.1 ",
@@ -2281,7 +2281,7 @@
     },
     {
       "detail": "",
-      "duration": 0.514137,
+      "duration": 0.511587,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:82",
       "manual": false,
       "scenario": "The human decides a request with a signed answer -- @1.2 ",
@@ -2294,7 +2294,7 @@
     },
     {
       "detail": "",
-      "duration": 1.523862,
+      "duration": 1.521142,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:83",
       "manual": false,
       "scenario": "The human decides a request with a signed answer -- @1.3 ",
@@ -2307,7 +2307,7 @@
     },
     {
       "detail": "",
-      "duration": 0.536122,
+      "duration": 0.534306,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:86",
       "manual": false,
       "scenario": "A signed answer cannot be reused for another request or message",
@@ -2319,7 +2319,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000727,
+      "duration": 0.000864,
       "location": "specs/features/12_patch_proposals_and_confirmation.feature:99",
       "manual": false,
       "scenario": "Without a client confirmation channel the confirmation mode decides -- @1.1 ",
@@ -2332,7 +2332,7 @@
     },
     {
       "detail": "",
-      "duration": 0.025058,
+      "duration": 0.025272,
       "location": "specs/features/13_pluggable_railguard.feature:14",
       "manual": false,
       "scenario": "Configured providers supply the inventory and an incomplete trace",
@@ -2345,7 +2345,7 @@
     },
     {
       "detail": "",
-      "duration": 0.012456,
+      "duration": 0.012483,
       "location": "specs/features/13_pluggable_railguard.feature:31",
       "manual": false,
       "scenario": "A provider that fails or answers wrongly is an error -- @1.1 ",
@@ -2357,7 +2357,7 @@
     },
     {
       "detail": "",
-      "duration": 0.012424,
+      "duration": 0.011992,
       "location": "specs/features/13_pluggable_railguard.feature:32",
       "manual": false,
       "scenario": "A provider that fails or answers wrongly is an error -- @1.2 ",
@@ -2369,7 +2369,7 @@
     },
     {
       "detail": "",
-      "duration": 0.012199,
+      "duration": 0.013525,
       "location": "specs/features/13_pluggable_railguard.feature:33",
       "manual": false,
       "scenario": "A provider that fails or answers wrongly is an error -- @1.3 ",
@@ -2381,7 +2381,7 @@
     },
     {
       "detail": "",
-      "duration": 0.012637,
+      "duration": 0.012091,
       "location": "specs/features/13_pluggable_railguard.feature:34",
       "manual": false,
       "scenario": "A provider that fails or answers wrongly is an error -- @1.4 ",
@@ -2393,7 +2393,7 @@
     },
     {
       "detail": "",
-      "duration": 0.070193,
+      "duration": 0.090353,
       "location": "specs/features/13_pluggable_railguard.feature:35",
       "manual": false,
       "scenario": "A provider that fails or answers wrongly is an error -- @1.5 ",
@@ -2405,7 +2405,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000248,
+      "duration": 0.000258,
       "location": "specs/features/13_pluggable_railguard.feature:38",
       "manual": false,
       "scenario": "A configuration that is not an argument list is refused",
@@ -2417,7 +2417,7 @@
     },
     {
       "detail": "",
-      "duration": 9.028548,
+      "duration": 8.446915,
       "location": "specs/features/13_pluggable_railguard.feature:44",
       "manual": false,
       "scenario": "A failing provider keeps the implementation gate closed",
@@ -2430,7 +2430,7 @@
     },
     {
       "detail": "",
-      "duration": 0.169229,
+      "duration": 0.158251,
       "location": "specs/features/13_pluggable_railguard.feature:8",
       "manual": false,
       "scenario": "Without configuration the built-in Python providers are used",
@@ -2442,7 +2442,7 @@
     },
     {
       "detail": "",
-      "duration": 0.03408,
+      "duration": 0.033107,
       "location": "specs/features/14_ci_merge_gate.feature:15",
       "manual": false,
       "scenario": "A change cannot weaken the gates it is evaluated by -- @1.1 ",
@@ -2455,7 +2455,7 @@
     },
     {
       "detail": "",
-      "duration": 0.022536,
+      "duration": 0.019656,
       "location": "specs/features/14_ci_merge_gate.feature:16",
       "manual": false,
       "scenario": "A change cannot weaken the gates it is evaluated by -- @1.2 ",
@@ -2468,7 +2468,7 @@
     },
     {
       "detail": "",
-      "duration": 0.220285,
+      "duration": 0.222654,
       "location": "specs/features/14_ci_merge_gate.feature:27",
       "manual": false,
       "scenario": "A change cannot register the key that approves it -- @1.1 ",
@@ -2481,7 +2481,7 @@
     },
     {
       "detail": "",
-      "duration": 0.223255,
+      "duration": 0.222825,
       "location": "specs/features/14_ci_merge_gate.feature:28",
       "manual": false,
       "scenario": "A change cannot register the key that approves it -- @1.2 ",
@@ -2494,7 +2494,7 @@
     },
     {
       "detail": "",
-      "duration": 0.001633,
+      "duration": 0.001609,
       "location": "specs/features/14_ci_merge_gate.feature:31",
       "manual": false,
       "scenario": "Gate evaluation against a revision that does not exist is an error",
@@ -2506,7 +2506,7 @@
     },
     {
       "detail": "",
-      "duration": 0.332682,
+      "duration": 0.315638,
       "location": "specs/features/14_ci_merge_gate.feature:45",
       "manual": false,
       "scenario": "Approvals stay valid across a merge commit -- @1.1 ",
@@ -2518,7 +2518,7 @@
     },
     {
       "detail": "",
-      "duration": 0.322921,
+      "duration": 0.320236,
       "location": "specs/features/14_ci_merge_gate.feature:46",
       "manual": false,
       "scenario": "Approvals stay valid across a merge commit -- @1.2 ",
@@ -2530,7 +2530,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000635,
+      "duration": 0.00071,
       "location": "specs/features/14_ci_merge_gate.feature:55",
       "manual": false,
       "scenario": "Gates are required only for changes into a protected branch -- @1.1 ",
@@ -2543,7 +2543,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000483,
+      "duration": 0.000597,
       "location": "specs/features/14_ci_merge_gate.feature:56",
       "manual": false,
       "scenario": "Gates are required only for changes into a protected branch -- @1.2 ",
@@ -2556,7 +2556,7 @@
     },
     {
       "detail": "",
-      "duration": 0.0003,
+      "duration": 0.000463,
       "location": "specs/features/14_ci_merge_gate.feature:59",
       "manual": false,
       "scenario": "The verify job re-runs everything and the gates job runs the implementation gate with a spec run",
@@ -2568,7 +2568,7 @@
     },
     {
       "detail": "",
-      "duration": 0.024945,
+      "duration": 0.025158,
       "location": "specs/features/14_ci_merge_gate.feature:67",
       "manual": false,
       "scenario": "Every failing step is reported",
@@ -2580,7 +2580,7 @@
     },
     {
       "detail": "",
-      "duration": 0.007421,
+      "duration": 0.007224,
       "location": "specs/features/14_ci_merge_gate.feature:74",
       "manual": false,
       "scenario": "The hosted pipeline is a thin wrapper with least privilege",
@@ -2593,7 +2593,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000206,
+      "duration": 0.000525,
       "location": "specs/features/14_ci_merge_gate.feature:82",
       "manual": false,
       "scenario": "The branch and tag protection that the pipeline relies on is documented",
@@ -2605,7 +2605,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000147,
+      "duration": 0.000251,
       "location": "specs/features/15_standard_trace_notation.feature:14",
       "manual": false,
       "scenario": "A link has the same meaning in both notations -- @1.1 ",
@@ -2618,7 +2618,7 @@
     },
     {
       "detail": "",
-      "duration": 8.4e-05,
+      "duration": 9.1e-05,
       "location": "specs/features/15_standard_trace_notation.feature:15",
       "manual": false,
       "scenario": "A link has the same meaning in both notations -- @1.2 ",
@@ -2631,7 +2631,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000106,
+      "duration": 0.000103,
       "location": "specs/features/15_standard_trace_notation.feature:16",
       "manual": false,
       "scenario": "A link has the same meaning in both notations -- @1.3 ",
@@ -2644,7 +2644,7 @@
     },
     {
       "detail": "",
-      "duration": 8.5e-05,
+      "duration": 8.9e-05,
       "location": "specs/features/15_standard_trace_notation.feature:17",
       "manual": false,
       "scenario": "A link has the same meaning in both notations -- @1.4 ",
@@ -2657,7 +2657,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000493,
+      "duration": 0.000463,
       "location": "specs/features/15_standard_trace_notation.feature:20",
       "manual": false,
       "scenario": "Migration keeps every link and is repeatable",
@@ -2670,7 +2670,7 @@
     },
     {
       "detail": "",
-      "duration": 0.001419,
+      "duration": 0.001253,
       "location": "specs/features/15_standard_trace_notation.feature:29",
       "manual": false,
       "scenario": "The project model needs no migration",
@@ -2682,7 +2682,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000181,
+      "duration": 0.000153,
       "location": "specs/features/15_standard_trace_notation.feature:35",
       "manual": false,
       "scenario": "Findings of the reference validator are mapped to file and line",
@@ -2694,7 +2694,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000321,
+      "duration": 0.000339,
       "location": "specs/features/15_standard_trace_notation.feature:41",
       "manual": false,
       "scenario": "A kernel download with a wrong checksum is rejected",
@@ -2706,7 +2706,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000211,
+      "duration": 0.000194,
       "location": "specs/features/15_standard_trace_notation.feature:55",
       "manual": false,
       "scenario": "A gate with the pilot option fails closed -- @1.1 ",
@@ -2719,7 +2719,7 @@
     },
     {
       "detail": "",
-      "duration": 0.00039,
+      "duration": 0.00042,
       "location": "specs/features/15_standard_trace_notation.feature:56",
       "manual": false,
       "scenario": "A gate with the pilot option fails closed -- @1.2 ",
@@ -2732,7 +2732,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000431,
+      "duration": 0.000358,
       "location": "specs/features/15_standard_trace_notation.feature:57",
       "manual": false,
       "scenario": "A gate with the pilot option fails closed -- @1.3 ",
@@ -2745,7 +2745,7 @@
     },
     {
       "detail": "",
-      "duration": 0.000146,
+      "duration": 0.000184,
       "location": "specs/features/15_standard_trace_notation.feature:60",
       "manual": false,
       "scenario": "The CI validates the model with the reference validator",
