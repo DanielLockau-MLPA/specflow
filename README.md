@@ -1,13 +1,6 @@
 <!-- SPDX-FileCopyrightText: (C) 2026 ML!PA Consulting GmbH -->
 <!-- SPDX-License-Identifier: MIT -->
 
-> [!WARNING]
-> This project is at a prototype stage. It has been created as an attempt of a requirements
-> driven and acceptance test guarded workflow for AI-coded projects.
->
-> The project has been intentionally vibe-coded to test the workflow on its code-base during development.
-> Until now, tooling and workflow have only been evaluated on the project itself.
-
 # System model to executable specification
 
 > [!NOTE]
