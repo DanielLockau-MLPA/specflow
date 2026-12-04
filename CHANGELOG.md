@@ -1,0 +1,55 @@
+<!-- SPDX-FileCopyrightText: (C) 2026 ML!PA Consulting GmbH -->
+<!-- SPDX-License-Identifier: MIT -->
+
+# Changelog
+
+All notable changes are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.toml`.
+
+**On every version bump:** move the entries of *Unreleased* under a new `## [x.y.z] - date` heading, set `version` in
+`pyproject.toml` (then `uv lock`), tag `vx.y.z` after the gates are signed, and add the compare link at the end of this file.
+`tests/test_changelog.py` fails if the version in `pyproject.toml` has no heading here.
+
+## [Unreleased]
+
+### Changed
+- README and `docs/` aligned with the implementation (MCP tools, railguard rules, CI, repository layout).
+
+### Added
+- This changelog.
+
+## [1.2.0] - 2026-12-04
+
+### Added
+- CI merge gate for GitHub (DR-039, DR-040, `docs/ci.md`): `tools/ci.py` with the jobs `verify` (ruff, pytest, model validation, trace check, fresh scenario run) and `gates` (G1 to G4, G4 with a spec run) for changes into `main`; thin workflow `.github/workflows/ci.yml` (`pull_request` only, read-only permissions, SHA-pinned actions); `.github/CODEOWNERS` for the trust anchor.
+- Trust anchor from the base revision: with `SPECFLOW_TRUST_REF` set, `approvals/keys`, `roles.json` and `gates.json` are read from that revision, so a change under review cannot register its own key, role or weaker gate.
+- Feature 14 (13 scenarios), including approvals that stay valid across a merge commit.
+- Decision DL-026: pluggable railguard design.
+
+### Notes
+- The pipeline has not run on GitHub yet. Rulesets (merge method *Merge* only, required checks, protected `approval/*` and `waiver/*` tags) must be configured by hand, see `docs/ci.md`.
+- Not included: diagram rendering and the Java cross-check in CI, an Azure DevOps pipeline.
+
+## [1.1.0] - 2026-12-04
+
+### Added
+- Pluggable railguard providers (SR-018, DR-036, DR-038): the function inventory and the execution trace come from providers. The built-in Python providers are the default; other languages and targets configure argv commands in the gated `specs/railguard.json` (JSON with `schema`, `functions`, `complete`). Incomplete traces, such as sampled program-counter traces, are stored and reported. `tools/railguard.py`, `docs/examples/railguard/elf_provider.py` (nm-based example).
+- Feature 13 (9 scenarios) and `tests/test_railguard_providers.py`.
+
+## [1.0.0] - 2026-12-04
+
+First tagged release: needs, SysML v2 model, Gherkin specification and implementation gate with signed approvals, MCP servers and the `specflow` CLI, all describing the toolchain itself.
+
+### Added
+- Gates G1 to G4 derived from SSH-signed approval tags, trace stages, a fresh spec run (G4) and unreviewed-AI-commit detection; waivers, audit queries, evidence bundle, impact analysis, pre-receive hook.
+- Railguard (SR-018, DR-036, DR-037): functions that no scenario executed keep G4 closed unless allowlisted with a reason; an allowlisted function that a scenario executed is an error.
+- MCP servers `model-mcp` and `spec-mcp` with workspace guard, input guard, confidentiality filter and human confirmation; `propose_patch` and `edit_element` for incremental edits, `get_decision` and idempotent `record_decision`, `orphans`, `approval_status`.
+- Out-of-band confirmation with an interactive shell (`confirm_oob.py`).
+- Source documents: `SRC-`/`STK-` model, `ingest` command, scope status (`in`, `deferred`, `out`).
+- Agent instructions: `AGENTS.md` and `SKILL.md` installed by `setup.sh --install-agent-docs`; `smoke.py` setup check.
+- Use in external workspaces through `SPECFLOW_ROOT`; MIT license with SPDX headers.
+
+[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/DanielLockau-MLPA/specflow/releases/tag/v1.0.0
