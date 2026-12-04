@@ -39,6 +39,9 @@ flowchart LR
   DR038["DR-038<br/>RailguardProviderContract"]
   DR039["DR-039<br/>CiTrustAnchorFromBase"]
   DR040["DR-040<br/>CiMergeGate"]
+  DR041["DR-041<br/>ReferenceValidatorBackend"]
+  DR042["DR-042<br/>ReferenceValidatorRequired"]
+  DR043["DR-043<br/>StandardTraceNotation"]
   SR001["SR-001<br/>QAndABeforeDrafting"]
   SR002["SR-002<br/>DraftModelFromBaseline"]
   SR003["SR-003<br/>DraftSpecFromModel"]
@@ -131,3 +134,8 @@ flowchart LR
   DR040 -->|derives| SR015
   DR031 -->|derives| SR032
   DR031 -->|derives| SR030
+  DR041 -->|derives| SR004
+  DR042 -->|derives| SR015
+  DR042 -->|derives| SR021
+  DR043 -->|derives| SR013
+  DR043 -->|derives| SR016
