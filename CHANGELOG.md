@@ -10,7 +10,7 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 `pyproject.toml` (then `uv lock`), tag `vx.y.z` after the gates are signed, and add the compare link at the end of this file.
 `tests/test_changelog.py` fails if the version in `pyproject.toml` has no heading here.
 
-## [Unreleased]
+## [1.2.1] - 2026-12-04
 
 ### Changed
 - README and `docs/` aligned with the implementation (MCP tools, railguard rules, CI, repository layout).
