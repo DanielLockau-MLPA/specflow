@@ -14,6 +14,11 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 nothing here
 
+## [1.3.1] - 2026-12-04
+
+### Changed
+- update allowlist to open gate G4: two entries removed that are now covered
+
 ## [1.3.0] - 2026-12-04
 
 ### Added
@@ -67,7 +72,8 @@ First tagged release: needs, SysML v2 model, Gherkin specification and implement
 - Agent instructions: `AGENTS.md` and `SKILL.md` installed by `setup.sh --install-agent-docs`; `smoke.py` setup check.
 - Use in external workspaces through `SPECFLOW_ROOT`; MIT license with SPDX headers.
 
-[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.1...v1.3.0
 [1.3.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.1.0...v1.2.0
