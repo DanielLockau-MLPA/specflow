@@ -16,7 +16,7 @@ def test_inventory_lists_nested_and_method_functions():
     inv = exectrace.inventory()
     assert "tools/exectrace.py:inventory" in inv
     assert "tools/exectrace.py:start.<locals>.on_start" in inv
-    assert "tools/specflow_core.py:Workspace.read_text" in inv
+    assert "tools/specflow_core.py:Workspace.resolve" in inv
 
 
 def test_subprocess_records_functions_it_entered(tmp_path):
@@ -43,6 +43,15 @@ def test_report_flags_unexecuted_functions_and_honours_reasoned_allowlist(tmp_pa
     assert rep["unexecuted"] == ["tools/a.py:h"]
     assert rep["stale_allowlist"] == ["tools/gone.py:x"]
     assert any("without a reason" in p for p in rep["problems"])
+
+
+def test_allowlisted_function_that_was_executed_is_an_error(tmp_path):
+    (tmp_path / "specs").mkdir()
+    (tmp_path / exectrace.ALLOWLIST).write_text(
+        '{"entries":[{"function":"tools/a.py:f","reason":"manual only"}]}', encoding="utf-8")
+    rep = exectrace.report(["tools/a.py:f"], tmp_path, {"tools/a.py:f"})
+    assert rep["covered_allowlisted"] == ["tools/a.py:f"] and rep["allowlisted"] == []
+    assert any("remove the allowlist entry: tools/a.py:f" in p for p in rep["problems"])
 
 
 def test_report_without_trace_is_not_evidence(tmp_path):

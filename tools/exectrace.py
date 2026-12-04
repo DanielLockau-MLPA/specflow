@@ -101,14 +101,16 @@ def report(executed, root, functions=None):
     functions = inventory() if functions is None else set(functions)
     allowed, problems = load_allowlist(root)
     if executed is None:
-        return {"traced": False, "unexecuted": [], "allowlisted": [], "stale_allowlist": [], "problems":
+        return {"traced": False, "unexecuted": [], "allowlisted": [], "covered_allowlisted": [], "stale_allowlist": [], "problems":
                 ["no execution trace recorded; run the specification with tracing enabled", *problems]}
     done = set(executed)
     unexecuted = sorted(functions - done - set(allowed))
     problems += [f"function never executed by a scenario: {k}" for k in unexecuted]
+    covered = sorted(set(allowed) & functions & done)
+    problems += [f"allowlisted function was executed by a scenario; remove the allowlist entry: {k}" for k in covered]
     skipped = sorted(set(allowed) & functions - done)
     return {"traced": True, "functions": len(functions), "executed": len(functions & done),
-            "unexecuted": unexecuted, "allowlisted": skipped,
+            "unexecuted": unexecuted, "allowlisted": skipped, "covered_allowlisted": covered,
             "allowlist_reasons": {k: allowed[k] for k in skipped},
             "stale_allowlist": sorted(set(allowed) - functions), "problems": problems}
 

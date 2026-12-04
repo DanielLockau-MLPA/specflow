@@ -67,9 +67,6 @@ class Workspace:
             raise Rejected(f"protected directory: {rel.parts[0]}")
         return candidate
 
-    def read_text(self, path):
-        return self.resolve(path).read_text(encoding="utf-8")
-
 
 def _exclusions(ws):
     f = ws.root / ".specflow/exclusions.json"
@@ -263,17 +260,6 @@ def require_preconditions(stage, previous_stage, ws=None):
         problems.append(f"Q&A required: record the Q&A for stage '{stage}' first")
     if problems:
         raise Rejected("; ".join(problems))
-
-
-def require_baseline(stage, ws=None):
-    gate = BASELINES[stage]
-    if not baseline_exists(gate, ws):
-        raise Rejected(f"no approved baseline: gate {gate} is not open (approvals incomplete, invalid or stale)")
-
-
-def require_qa(stage, ws=None):
-    if not qa_recorded(stage, ws):
-        raise Rejected("Q&A required: record the Q&A for this stage first")
 
 
 def _require_append_only(ws, rel, content, branch):
