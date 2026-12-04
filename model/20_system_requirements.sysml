@@ -3,6 +3,7 @@
 
 package SystemRequirements {
     doc /* L1 system requirements. Kinds: functional, quality, normative, security (constraints). */
+    private import RequirementDerivation::*;
     private import ProjectNeeds::*;
     private import ProjectUseCases::*;
 
@@ -144,37 +145,136 @@ package SystemRequirements {
     }
 
     // Derivation: L1 -> Need
-    dependency 'SR-013 derives N-005' from ModelTraceCompleteness to EndToEndTraceability;
-    dependency 'SR-014 derives N-005' from SpecTraceCompleteness to EndToEndTraceability;
-    dependency 'SR-015 derives N-002' from TraceGateEnforcement to AgreeOnDesign;
-    dependency 'SR-016 derives N-005' from TraceQuery to EndToEndTraceability;
-    dependency 'SR-017 derives N-005' from RequirementSourceTraceability to EndToEndTraceability;
-    dependency 'SR-017 derives N-008' from RequirementSourceTraceability to CertifiableWorkflow;
-    dependency 'SR-018 derives N-004' from NoUnexecutedImplementation to PreciselyTestableSpecification;
-    dependency 'SR-018 derives N-010' from NoUnexecutedImplementation to ReproducibleChecks;
-    dependency 'SR-012 derives N-002' from ApprovalReset to AgreeOnDesign;
-    dependency 'SR-001 derives N-001' from QAndABeforeDrafting to TurnRequirementsIntoDesign;
-    dependency 'SR-002 derives N-001' from DraftModelFromBaseline to TurnRequirementsIntoDesign;
-    dependency 'SR-003 derives N-004' from DraftSpecFromModel to PreciselyTestableSpecification;
-    dependency 'SR-004 derives N-010' from ValidateModel to ReproducibleChecks;
-    dependency 'SR-005 derives N-005' from CoverageReport to EndToEndTraceability;
-    dependency 'SR-006 derives N-004' from ExecuteSpecs to PreciselyTestableSpecification;
-    dependency 'SR-007 derives N-005' from DecisionLog to EndToEndTraceability;
-    dependency 'SR-008 derives N-002' from ApprovalGates to AgreeOnDesign;
-    dependency 'SR-009 derives N-006' from RenderViews to VisualAndTextualModel;
-    dependency 'SR-010 derives N-005' from ChangeImpactAnalysis to EndToEndTraceability;
-    dependency 'SR-011 derives N-009' from AgentAccessViaMcp to ToolAndLlmIndependence;
-    dependency 'SR-020 derives N-009' from OpenFormats to ToolAndLlmIndependence;
-    dependency 'SR-021 derives N-010' from CiReproducible to ReproducibleChecks;
-    dependency 'SR-022 derives N-005' from UnambiguousIds to EndToEndTraceability;
-    dependency 'SR-030 derives N-008' from ChangeRecords to CertifiableWorkflow;
-    dependency 'SR-031 derives N-008' from SegregationOfDuties to CertifiableWorkflow;
-    dependency 'SR-031 derives N-007' from SegregationOfDuties to HumanControlOfAi;
-    dependency 'SR-032 derives N-008' from RequirementsToTestEvidence to CertifiableWorkflow;
-    dependency 'SR-040 derives N-007' from NoAgentWriteToBaseline to HumanControlOfAi;
-    dependency 'SR-041 derives N-008' from TamperEvidentBaselines to CertifiableWorkflow;
-    dependency 'SR-042 derives N-008' from RestrictedFileAccess to CertifiableWorkflow;
-    dependency 'SR-043 derives N-007' from UntrustedInputHandling to HumanControlOfAi;
-    dependency 'SR-044 derives N-008' from NoSecretsToLlm to CertifiableWorkflow;
-    dependency 'SR-045 derives N-007' from AiContributionMarked to HumanControlOfAi;
+    #derivation connection 'SR-013 derives N-005' {
+        end #original ::> EndToEndTraceability;
+        end #derive ::> ModelTraceCompleteness;
+    }
+    #derivation connection 'SR-014 derives N-005' {
+        end #original ::> EndToEndTraceability;
+        end #derive ::> SpecTraceCompleteness;
+    }
+    #derivation connection 'SR-015 derives N-002' {
+        end #original ::> AgreeOnDesign;
+        end #derive ::> TraceGateEnforcement;
+    }
+    #derivation connection 'SR-016 derives N-005' {
+        end #original ::> EndToEndTraceability;
+        end #derive ::> TraceQuery;
+    }
+    #derivation connection 'SR-017 derives N-005' {
+        end #original ::> EndToEndTraceability;
+        end #derive ::> RequirementSourceTraceability;
+    }
+    #derivation connection 'SR-017 derives N-008' {
+        end #original ::> CertifiableWorkflow;
+        end #derive ::> RequirementSourceTraceability;
+    }
+    #derivation connection 'SR-018 derives N-004' {
+        end #original ::> PreciselyTestableSpecification;
+        end #derive ::> NoUnexecutedImplementation;
+    }
+    #derivation connection 'SR-018 derives N-010' {
+        end #original ::> ReproducibleChecks;
+        end #derive ::> NoUnexecutedImplementation;
+    }
+    #derivation connection 'SR-012 derives N-002' {
+        end #original ::> AgreeOnDesign;
+        end #derive ::> ApprovalReset;
+    }
+    #derivation connection 'SR-001 derives N-001' {
+        end #original ::> TurnRequirementsIntoDesign;
+        end #derive ::> QAndABeforeDrafting;
+    }
+    #derivation connection 'SR-002 derives N-001' {
+        end #original ::> TurnRequirementsIntoDesign;
+        end #derive ::> DraftModelFromBaseline;
+    }
+    #derivation connection 'SR-003 derives N-004' {
+        end #original ::> PreciselyTestableSpecification;
+        end #derive ::> DraftSpecFromModel;
+    }
+    #derivation connection 'SR-004 derives N-010' {
+        end #original ::> ReproducibleChecks;
+        end #derive ::> ValidateModel;
+    }
+    #derivation connection 'SR-005 derives N-005' {
+        end #original ::> EndToEndTraceability;
+        end #derive ::> CoverageReport;
+    }
+    #derivation connection 'SR-006 derives N-004' {
+        end #original ::> PreciselyTestableSpecification;
+        end #derive ::> ExecuteSpecs;
+    }
+    #derivation connection 'SR-007 derives N-005' {
+        end #original ::> EndToEndTraceability;
+        end #derive ::> DecisionLog;
+    }
+    #derivation connection 'SR-008 derives N-002' {
+        end #original ::> AgreeOnDesign;
+        end #derive ::> ApprovalGates;
+    }
+    #derivation connection 'SR-009 derives N-006' {
+        end #original ::> VisualAndTextualModel;
+        end #derive ::> RenderViews;
+    }
+    #derivation connection 'SR-010 derives N-005' {
+        end #original ::> EndToEndTraceability;
+        end #derive ::> ChangeImpactAnalysis;
+    }
+    #derivation connection 'SR-011 derives N-009' {
+        end #original ::> ToolAndLlmIndependence;
+        end #derive ::> AgentAccessViaMcp;
+    }
+    #derivation connection 'SR-020 derives N-009' {
+        end #original ::> ToolAndLlmIndependence;
+        end #derive ::> OpenFormats;
+    }
+    #derivation connection 'SR-021 derives N-010' {
+        end #original ::> ReproducibleChecks;
+        end #derive ::> CiReproducible;
+    }
+    #derivation connection 'SR-022 derives N-005' {
+        end #original ::> EndToEndTraceability;
+        end #derive ::> UnambiguousIds;
+    }
+    #derivation connection 'SR-030 derives N-008' {
+        end #original ::> CertifiableWorkflow;
+        end #derive ::> ChangeRecords;
+    }
+    #derivation connection 'SR-031 derives N-008' {
+        end #original ::> CertifiableWorkflow;
+        end #derive ::> SegregationOfDuties;
+    }
+    #derivation connection 'SR-031 derives N-007' {
+        end #original ::> HumanControlOfAi;
+        end #derive ::> SegregationOfDuties;
+    }
+    #derivation connection 'SR-032 derives N-008' {
+        end #original ::> CertifiableWorkflow;
+        end #derive ::> RequirementsToTestEvidence;
+    }
+    #derivation connection 'SR-040 derives N-007' {
+        end #original ::> HumanControlOfAi;
+        end #derive ::> NoAgentWriteToBaseline;
+    }
+    #derivation connection 'SR-041 derives N-008' {
+        end #original ::> CertifiableWorkflow;
+        end #derive ::> TamperEvidentBaselines;
+    }
+    #derivation connection 'SR-042 derives N-008' {
+        end #original ::> CertifiableWorkflow;
+        end #derive ::> RestrictedFileAccess;
+    }
+    #derivation connection 'SR-043 derives N-007' {
+        end #original ::> HumanControlOfAi;
+        end #derive ::> UntrustedInputHandling;
+    }
+    #derivation connection 'SR-044 derives N-008' {
+        end #original ::> CertifiableWorkflow;
+        end #derive ::> NoSecretsToLlm;
+    }
+    #derivation connection 'SR-045 derives N-007' {
+        end #original ::> HumanControlOfAi;
+        end #derive ::> AiContributionMarked;
+    }
 }
