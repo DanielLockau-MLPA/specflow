@@ -218,6 +218,9 @@ package Architecture {
     satisfy RailguardProviderContract by context.toolchain.executionTracer;
     satisfy CiTrustAnchorFromBase by context.toolchain.approvalService;
     satisfy CiMergeGate by context.toolchain.reviewCli;
+    satisfy ReferenceValidatorBackend by context.toolchain.modelMcp;
+    satisfy ReferenceValidatorRequired by context.toolchain.reviewCli;
+    satisfy StandardTraceNotation by context.toolchain.traceService;
     satisfy TraceIndex by context.toolchain.traceService;
     satisfy TraceRules by context.toolchain.traceService;
     satisfy StaleReferenceDetection by context.toolchain.traceService;

@@ -165,6 +165,18 @@ package DesignRequirements {
         doc /* The repository shall provide one CI entry point that every hosted pipeline only calls: for every change it shall run linting, unit tests, model validation, the trace check and a fresh spec run (not the stored run result) and report every failing step; for changes into a protected branch it shall additionally evaluate the gates G1 to G4, G4 including a spec run. The hosted pipeline shall run with read-only repository permissions, shall not run code of untrusted changes with write access or secrets, and shall be documented together with the required branch and tag protection and the merge method (merge commits only). */
         attribute :>> kind = Kind::quality;
     }
+    requirement <'DR-041'> ReferenceValidatorBackend : DesignRequirement {
+        doc /* The model validation shall be able to use the SysML v2 reference implementation (OMG Pilot Implementation) as a selectable backend: all model files shall be validated as one unit, findings shall be mapped back to file and line, and the reference implementation shall be installed from a pinned, checksum-verified release only. */
+        attribute :>> kind = Kind::functional;
+    }
+    requirement <'DR-042'> ReferenceValidatorRequired : DesignRequirement {
+        doc /* The CI entry point shall validate the model with the reference implementation and fail when it is missing or reports errors; a gate whose definition enables the pilot option shall stay closed, failing closed, when the reference implementation is missing or reports errors. */
+        attribute :>> kind = Kind::quality;
+    }
+    requirement <'DR-043'> StandardTraceNotation : DesignRequirement {
+        doc /* Trace links shall use standard SysML v2 notation: derives as a derivation connection, covers, exercises, cites and raisedBy as dependencies annotated with the TraceMetadata definitions, with unchanged labels and IDs. The tools shall read the old plain-dependency notation and the new notation until the next major version, and the migration tool shall abort when the set of (label, from, to) links would change. */
+        attribute :>> kind = Kind::functional;
+    }
 
     // Quality and format
     requirement <'DR-027'> ViewExport : DesignRequirement {
@@ -436,5 +448,25 @@ package DesignRequirements {
     #derivation connection 'DR-031 derives SR-030' {
         end #original ::> ChangeRecords;
         end #derive ::> AuditQuery;
+    }
+    #derivation connection 'DR-041 derives SR-004' {
+        end #original ::> ValidateModel;
+        end #derive ::> ReferenceValidatorBackend;
+    }
+    #derivation connection 'DR-042 derives SR-015' {
+        end #original ::> TraceGateEnforcement;
+        end #derive ::> ReferenceValidatorRequired;
+    }
+    #derivation connection 'DR-042 derives SR-021' {
+        end #original ::> CiReproducible;
+        end #derive ::> ReferenceValidatorRequired;
+    }
+    #derivation connection 'DR-043 derives SR-013' {
+        end #original ::> ModelTraceCompleteness;
+        end #derive ::> StandardTraceNotation;
+    }
+    #derivation connection 'DR-043 derives SR-016' {
+        end #original ::> TraceQuery;
+        end #derive ::> StandardTraceNotation;
     }
 }
