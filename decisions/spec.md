@@ -82,3 +82,13 @@ Append-only. Entries are never edited or deleted.
 - decision: No: approvers may sign an earlier commit (stable baseline) even if the scope changed; the gate stays closed at HEAD until approved on the newer content.
 - rationale: Baselines mark stable versions that can be referenced; the derived gate state still protects HEAD. Supersedes the earlier refusal rule.
 - affected: DR-012, SR-008
+
+## DL-026
+- date: 2026-12-04
+- type: review
+- participants: DanielLockau-MLPA, AI agent
+- question: How can the railguard (function inventory and execution trace) be used for projects in other languages and on other targets, for example an MCU project that only gets an incomplete program-counter trace of an optimized binary?
+- decision: Inventory and trace come from pluggable providers (DR-038). Without configuration the built-in Python providers are used (inventory by static analysis, trace via sys.monitoring, standard library only). Otherwise argv commands named in the gated file specs/railguard.json run without a shell in the workspace root and print JSON {"schema":1,"functions":[...],"complete":bool} with opaque function keys; a failing or malformed provider is an error. The trace states whether it is complete, the flag is stored with the run result, and incomplete traces are noted in the report. The allowlist stays mandatory and covers what the trace cannot see; allowlisted functions that were executed remain an error (DR-037). Provider config and allowlist are gated content, so they change only through the proposal flow with human approval.
+- rationale: Keeps the gate language independent (SR-018, DR-036) and lets embedded projects supply their own inventory and profiler data; argv lists avoid shell injection; the complete flag makes the limits of a sampled trace visible instead of silently weakening the gate; config in gated files prevents the agent from loosening the check. An nm-based example provider is in docs/examples/railguard.
+- affected: SR-018, DR-036, DR-037, DR-038
+- request-key: pluggable-railguard-design
