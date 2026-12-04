@@ -10,6 +10,20 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 `pyproject.toml` (then `uv lock`), tag `vx.y.z` after the gates are signed, and add the compare link at the end of this file.
 `tests/test_changelog.py` fails if the version in `pyproject.toml` has no heading here.
 
+## [Unreleased]
+
+### Added
+- OMG Pilot Implementation as validation backend (DR-041, DR-042): `tools/pilot.py` (pinned, SHA-256-checked kernel download; needs a JDK), `specflow validate --pilot` or `SPECFLOW_VALIDATOR=pilot`. CI installs and uses it; gates with `"pilot": true` fail closed without it.
+- `tools/migrate_links.py` converts a model to the standard trace notation and aborts if the set of links would change.
+- `model/01_trace_metadata.sysml` (`TraceMetadata` annotations).
+
+### Changed
+- Trace links use standard SysML v2 relations (DR-043): `derives` as `#derivation connection`, `covers`, `exercises`, `cites` and `raisedBy` as annotated dependencies. The tools read both notations in this release; the plain `dependency` notation is removed in 2.0.0 (breaking). Labels and IDs are unchanged.
+- Decisions DL-027 (deferred: `verification def`/`verify` modelling of scenarios) and DL-028.
+
+### Notes
+- Gated content changed (model, specs, allowlist): G1 to G4 need re-approval. Enable `"pilot": true` for G2 and G4 in `approvals/gates.json`.
+
 ## [1.2.1] - 2026-12-04
 
 ### Changed

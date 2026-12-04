@@ -33,8 +33,22 @@ IDs are SysML short names (`<'SR-004'>`), never reused and never renumbered. `uv
 
 ## Link statements
 
-Links are plain SysML dependencies whose name carries the relation: `dependency 'DR-012 derives SR-008' from <DR name> to <SR name>;`.
-Verbs: `cites`, `raisedBy`, `covers`, `exercises`, `derives`. Allocation uses SysML `satisfy <requirement> by <part path>;`. The validator does not interpret the verbs; the trace service does.
+Links use standard SysML v2 relations. The name of each link carries the relation, so the trace service reads `(label, from, to)`:
+
+```sysml
+// derives: standard derivation connection (import RequirementDerivation::*); original = the higher level, derive = the lower level
+#derivation connection 'DR-012 derives SR-008' { end #original ::> ApprovalGates; end #derive ::> ApprovalRecord; }
+// covers, exercises, cites, raisedBy: dependencies annotated with the metadata of package TraceMetadata (model/01_trace_metadata.sysml)
+#Covers dependency 'UC-01 covers N-001' from UseCaseName to NeedName;
+```
+
+Verbs: `cites`, `raisedBy`, `covers`, `exercises`, `derives`. Allocation uses SysML `satisfy <requirement> by <part path>;`.
+
+**Standard SysML v2 or specflow extension.** Standard: packages, `requirement def`/`requirement`, `doc`, short names, `satisfy`, `use case`, actions, `#derivation connection`, `dependency`, `metadata def`. Specflow extensions: the `kind` and `status` attributes of requirements, `RequirementSource` items, the `TraceMetadata` definitions and the meaning of the link verbs, the `@SR-`/`@DR-` scenario tags.
+
+**Notation history.** Until 1.2.x links were plain `dependency 'label' from A to B;` statements. The tools read both notations in 1.3.x; the plain notation is removed in 2.0.0. `uv run python tools/migrate_links.py [--root DIR] (--out DIR | --in-place)` converts a model and aborts if the set of links would change; it is repeatable. Model changes are gated, so apply the result to a proposal branch and re-approve.
+
+**Validation.** The default validator (`sysml-v2-lsp`) is lenient. The OMG Pilot Implementation (the reference implementation) also rejects dangling references and missing imports; install it with `uv run python tools/pilot.py install` (pinned release, SHA-256 checked, needs a JDK >= 17) and use `specflow validate --pilot` or `SPECFLOW_VALIDATOR=pilot`. CI always uses it; a gate with `"pilot": true` in `approvals/gates.json` stays closed when the Pilot is missing or reports errors.
 
 ## Rules
 

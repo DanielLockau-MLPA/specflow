@@ -72,11 +72,28 @@ def ids_and_names(model):
     return name_to_id, id_info
 
 
+LINK_DEPENDENCY = re.compile(r"dependency\s+'([^']*)'\s+from\s+([\w:]+)\s+to\s+([\w:]+);")
+LINK_DERIVATION = re.compile(r"#derivation\s+connection\s+'([^']*)'\s*\{([^{}]*)\}")
+DERIVATION_END = re.compile(r"end\s+#(original|derive)\s*::>\s*([\w:]+)\s*;")
+
+
+def link_statements(src):
+    """(label, from, to) of every trace link in a model text, in both notations (one release of dual-read, WR-003):
+    `[#Verb] dependency 'label' from A to B;` and `#derivation connection 'label' { end #original ::> B; end #derive ::> A; }`
+    (a derivation with several derived ends yields one link per end)."""
+    found = [m.groups() for m in LINK_DEPENDENCY.finditer(src)]
+    for m in LINK_DERIVATION.finditer(src):
+        ends = DERIVATION_END.findall(m.group(2))
+        original = next((t for role, t in ends if role == "original"), None)
+        if original:
+            found += [(m.group(1), t, original) for role, t in ends if role == "derive"]
+    return found
+
+
 def trace_links(model, name_to_id):
     links = []
     for src in model.values():
-        for m in re.finditer(r"dependency\s+'([^']*)'\s+from\s+([\w:]+)\s+to\s+([\w:]+);", src):
-            label, a, b = m.groups()
+        for label, a, b in link_statements(src):
             verb = label.split()[1]
             a, b = a.split("::")[-1], b.split("::")[-1]
             if a in name_to_id and b in name_to_id:

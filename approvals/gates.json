@@ -9,7 +9,8 @@
     "G2": {
       "scope": ["model/"],
       "roles": ["requirements-owner", "systems-engineer", "reviewer", "agent-operator", "quality-management", "information-security", "implementation-team"],
-      "trace": ["needs", "model"]
+      "trace": ["needs", "model"],
+      "pilot": true
     },
     "G3": {
       "scope": ["specs/features/"],
@@ -21,7 +22,8 @@
       "roles": ["implementation-team", "quality-management", "information-security"],
       "trace": ["needs", "model", "spec"],
       "scenarios": true,
-      "railguard": true
+      "railguard": true,
+      "pilot": true
     }
   }
 }

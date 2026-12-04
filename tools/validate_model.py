@@ -5,8 +5,10 @@
 
 Findings have one structure regardless of the backend: file, line, column, severity (error|warning|info),
 code, message and the nearest preceding element ID. The default backend is sysml-mcp (npm sysml-v2-lsp).
-Another backend is selected with SPECFLOW_PARSER_BACKEND="module:function"; the function takes
-{path: text} and returns a list of finding dicts (file, line, column, severity, code, message).
+The OMG Pilot Implementation (the reference implementation, tools/pilot.py) is selected with --pilot or
+SPECFLOW_VALIDATOR=pilot; CI and gates that require it use it. Another backend is selected with
+SPECFLOW_PARSER_BACKEND="module:function"; the function takes {path: text} and returns a list of finding dicts
+(file, line, column, severity, code, message).
 
 Exit code is non-zero on errors. Warnings about unsatisfied/unverified requirements are expected until the
 design and specs exist; they are summarised, not failed.
@@ -61,6 +63,8 @@ async def sysml_mcp_backend(docs):
 
 def _backend():
     spec = os.environ.get("SPECFLOW_PARSER_BACKEND")
+    if not spec and os.environ.get("SPECFLOW_VALIDATOR") == "pilot":
+        spec = "pilot:backend"
     if not spec:
         return sysml_mcp_backend
     module, _, func = spec.partition(":")
@@ -109,6 +113,8 @@ def collect():
 
 
 def main(argv):
+    if "--pilot" in argv:
+        os.environ["SPECFLOW_VALIDATOR"] = "pilot"
     try:
         findings, files = collect()
     except RuntimeError as e:

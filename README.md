@@ -35,7 +35,7 @@ documents and the append-only decision logs) are covered by `REUSE.toml`. New fi
 | `.specflow/results/last_run.json` | Recorded spec run, the G4 evidence (committed) |
 
 Trace chain: Need → Use case → L1 requirement (`SR-`) → L2 requirement (`DR-`) → design element (`satisfy`) → scenario (tag).
-Trace links in the model are `dependency 'X derives|covers|exercises|cites|raisedBy Y'` statements.
+Trace links in the model use standard SysML v2 relations: `derives` is a `#derivation connection`, `covers`, `exercises`, `cites` and `raisedBy` are `#Verb dependency` statements annotated with `TraceMetadata`. See [traceability](docs/traceability.md). The model is validated with the OMG Pilot Implementation (`uv run python tools/pilot.py install`, then `specflow validate --pilot`; needs a JDK >= 17); CI requires it.
 
 ## Setup
 

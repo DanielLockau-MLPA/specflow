@@ -23,7 +23,15 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from arch import architecture, block, data_root, ids_and_names, read_model, trace_links
+from arch import (
+    architecture,
+    block,
+    data_root,
+    ids_and_names,
+    link_statements,
+    read_model,
+    trace_links,
+)
 
 LEVELS = {"N": "need", "UC": "use case", "SR": "requirement (L1)", "DR": "requirement (L2)"}  # sources and stakeholders are not verified by scenarios
 ID_TAG = re.compile(r"^[A-Z]{1,3}-\d+$")
@@ -177,7 +185,7 @@ def reference_findings(ws=None):
     v = []
     model = read_model()
     _n, id_info = ids_and_names(model)
-    labels = [m for src in model.values() for m in re.findall(r"dependency\s+'([^']*)'", src)]
+    labels = [label for src in model.values() for label, _a, _b in link_statements(src)]
     link_ids = sorted({i for label in labels for i in re.findall(r"\b[A-Z]{1,3}-\d+\b", label)})
     for i in link_ids:
         if i not in id_info:

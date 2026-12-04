@@ -13,6 +13,8 @@ uv run python tools/ci.py gates --base origin/main
 uv run python tools/ci.py plan --target main     # prints: verify gates
 ```
 
+`specflow validate` runs with the OMG Pilot Implementation (`--pilot`). `tools/ci.py` downloads the pinned kernel on first use (`tools/pilot.py install`, SHA-256 checked) and needs a JDK on the runner (the GitHub ubuntu images have one). Gates with `"pilot": true` fail closed when the Pilot is missing.
+
 ## Trust anchor
 `gates` sets `SPECFLOW_TRUST_REF` to the PR base commit. `approvals/keys/`, `approvals/roles.json` and
 `approvals/gates.json` are then read from that commit, so a pull request cannot add its own key, role or weaker gate.

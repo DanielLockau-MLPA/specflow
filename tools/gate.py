@@ -7,6 +7,7 @@ A gate opens only when all of these hold (conditions come from approvals/gates.j
   - every required role has a current valid approval for the unchanged gate scope (approvals.gate_status),
   - the trace rules of the configured stages have no unwaived gap,
   - if "scenarios" is set (G4): the recorded spec run belongs to the current content and every scenario passed,
+  - if "pilot" is set: the model has no error in the OMG Pilot Implementation (it must be installed),
   - no AI-authored commit in the gate scope is newer than the approvals (it has not been reviewed).
 
 Usage: uv run python tools/gate.py G2 [--run] [--json]     Exit code 1 when the gate is closed.
@@ -19,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import approvals
 import exectrace
+import pilot
 import railguard
 import specflow_core as core
 import specrun
@@ -61,6 +63,21 @@ def _changed_elements(ws, sha, scope):
     return sorted(ids)
 
 
+def pilot_problems(ws):
+    """Gate option "pilot": the model must be free of errors in the OMG Pilot Implementation (DR-041). Fails closed when it is not installed."""
+    if not pilot.installed():
+        return ["model validation with the OMG Pilot is required but it is not installed (uv run python tools/pilot.py install)"]
+    docs = {str(p.relative_to(ws.root)): p.read_text(encoding="utf-8") for p in sorted((ws.root / "model").glob("*.sysml"))}
+    try:
+        errors = [f for f in pilot.backend(docs) if f["severity"] == "error"]
+    except RuntimeError as e:
+        return [f"model validation with the OMG Pilot failed to run: {e}"]
+    if errors:
+        first = errors[0]
+        return [f"{len(errors)} model error(s) in the OMG Pilot; first: {first['file']}:{first['line']} {first['message']}"]
+    return []
+
+
 def evaluate(gate, ws=None, run_specs=False):
     ws = ws or core.Workspace()
     cfg = approvals.gates(ws).get(gate)
@@ -75,6 +92,9 @@ def evaluate(gate, ws=None, run_specs=False):
     report["trace"] = {"stages": list(stages), **{k: trace[k] for k in ("violations", "waived", "waivers", "invalid_waivers", "scoped_out")}}
     for v in trace["violations"]:
         problems.append(f"trace gap [{v['stage']}] {v['rule']} {v['element']}: {v['message']}")
+
+    if cfg.get("pilot"):
+        problems += pilot_problems(ws)
 
     report["scenarios"] = None
     if cfg.get("scenarios"):

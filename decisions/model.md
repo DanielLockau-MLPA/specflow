@@ -145,3 +145,23 @@ Append-only. Entries are never edited or deleted.
 - decision: Keep the foundational MBSE-inspired, SysML v2 centred toolchain. Neither Doorstop nor StrictDoc is adopted. A feature comparison is documented in docs/tooling-comparison.md.
 - rationale: Research on 2026-11-03 found no existing tool covering the SysML v2 model with architecture allocation and diagrams, signed per-role gates, agent-safe MCP access or the execution railguard. Doorstop and StrictDoc could replace only the trace checker and would add a second data model plus link conversion; the existing SysML v2 MCP servers need a REST API server, not git text files.
 - affected: SR-020, DR-029
+
+## DL-027
+- date: 2026-12-04
+- type: review
+- participants: DanielLockau-MLPA, agent
+- question: Are scenarios modelled in SysML v2 as verification definitions that verify requirements (WR-003)?
+- decision: Deferred. The SysML-native verification def with objective/verify is not added now; scenario to model traceability stays with the @SR-... and @DR-... scenario tags.
+- rationale: It is a model extension, not a transformation of existing content. Deferring loses no traceability and drops no approved use case; the migration verifies that the set of links is identical before and after. The Pilot already accepts the construct, so it can be added later.
+- affected: SR-014, DR-006
+- request-key: wr-003-verification-def-deferred
+
+## DL-028
+- date: 2026-12-04
+- type: review
+- participants: DanielLockau-MLPA, agent
+- question: How do the trace links become standard SysML v2, and how is conformance validated (WR-003)?
+- decision: derives is a standard derivation connection; covers, exercises, cites and raisedBy are dependencies annotated with the TraceMetadata definitions; labels and IDs are unchanged; kind stays an attribute documented as a specflow extension; refinement is not used. The OMG Pilot Implementation is optional locally (--pilot or SPECFLOW_VALIDATOR=pilot), required in CI, and required by gates with the pilot option, which fail closed when it is missing (DR-041, DR-042). Release 1.3.0 reads both notations (dual-read); removing the plain notation is a breaking change for 2.0.0 (DR-043). A migration tool converts the model and aborts when the set of (label, from, to) links would change. The model and specs are re-approved in one gated change (G1 to G4).
+- rationale: The Pilot is the reference implementation and rejects dangling references and missing imports that the lenient sysml-v2-lsp accepts; standard relations make the trace readable by SysON and other tools; dual-read and a link-preserving migration keep traceability and approved use cases intact; the optional local use avoids forcing a JDK and a 126 MB kernel on every contributor, while CI still enforces conformance.
+- affected: SR-004, SR-013, SR-016
+- request-key: wr-003-standard-trace-notation

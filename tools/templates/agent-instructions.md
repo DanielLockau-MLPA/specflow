@@ -43,16 +43,17 @@ DR --derives--> SR      DR <--satisfy-- part      SRC --raisedBy--> STK
 scenario tag @SR-nnn / @DR-nnn --verifies--> requirement
 ```
 
-Link syntax (a plain SysML `dependency` whose name carries the relation; the validator does not interpret it, the trace service does):
+Link syntax (standard SysML v2 relations whose name carries the relation; the trace service reads the name). Import `TraceMetadata::*` (model/01_trace_metadata.sysml) and `RequirementDerivation::*` in the package:
 
 ```sysml
-dependency 'N-001 cites SRC-001' from NeedName to SourceName;
-dependency 'SRC-001 raisedBy STK-001' from SourceName to StakeholderName;
-dependency 'UC-01 covers N-001' from UseCaseName to NeedName;
-dependency 'SR-013 derives N-005' from RequirementName to NeedName;
-dependency 'DR-001 derives SR-011' from DesignReqName to RequirementName;
+#Cites dependency 'N-001 cites SRC-001' from NeedName to SourceName;
+#RaisedBy dependency 'SRC-001 raisedBy STK-001' from SourceName to StakeholderName;
+#Covers dependency 'UC-01 covers N-001' from UseCaseName to NeedName;
+// derives: original = higher level, derive = lower level
+#derivation connection 'SR-013 derives N-005' { end #original ::> NeedName; end #derive ::> RequirementName; }
+#derivation connection 'DR-001 derives SR-011' { end #original ::> RequirementName; end #derive ::> DesignReqName; }
 // across packages use the qualified name of the target:
-dependency 'UC-01 exercises SR-001' from ElicitRequirements to SystemRequirements::QAndABeforeDrafting;
+#Exercises dependency 'UC-01 exercises SR-001' from ElicitRequirements to SystemRequirements::QAndABeforeDrafting;
 // allocation (L2 to a part), in 40_architecture.sysml:
 satisfy ModelMcpTools by context.toolchain.modelMcp;
 ```

@@ -79,8 +79,8 @@ check_system() {
 
   if have java; then
     v="$(java -version 2>&1 | head -n1 | sed -E 's/.*"([0-9]+(\.[0-9]+)*).*/\1/')"
-    if ver_ge "$v" "$REQ_JAVA"; then ok optional "java >= ${REQ_JAVA}" "$v"; else miss optional "java >= ${REQ_JAVA}" "found $v; needed for the OMG Pilot Implementation cross-check"; fi
-  else miss optional "java >= ${REQ_JAVA}" "install: sudo apt-get install openjdk-17-jre-headless"; fi
+    if ver_ge "$v" "$REQ_JAVA"; then ok optional "java >= ${REQ_JAVA}" "$v"; else miss optional "java >= ${REQ_JAVA}" "found $v; needed for the OMG Pilot Implementation (validate --pilot, required by CI)"; fi
+  else miss optional "java >= ${REQ_JAVA}" "install a JDK: sudo apt-get install openjdk-17-jdk-headless (then: uv run python tools/pilot.py install)"; fi
 
   if have docker; then
     if docker info >/dev/null 2>&1; then ok optional "docker (daemon)" "$(docker version --format '{{.Server.Version}}' 2>/dev/null)"

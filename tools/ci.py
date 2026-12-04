@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pilot
+
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 GATES = ("G1", "G2", "G3", "G4")
@@ -34,7 +36,7 @@ def verify_steps():
     return [
         ("ruff", ["uv", "run", "ruff", "check", "."]),
         ("pytest", ["uv", "run", "pytest", "-q"]),
-        ("validate", specflow("validate")),
+        ("validate", specflow("validate", "--pilot")),
         ("trace", specflow("trace")),
         ("scenarios", specflow("run")),
     ]
@@ -70,6 +72,12 @@ def run_steps(steps, env=None):
     return 1 if failed else 0
 
 
+def ensure_pilot():
+    """The OMG Pilot validates the model in CI (DR-041); download the pinned kernel when it is not installed."""
+    if not pilot.installed():
+        pilot.install()
+
+
 def main(argv):
     p = argparse.ArgumentParser(prog="ci")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -79,11 +87,12 @@ def main(argv):
     pl = sub.add_parser("plan")
     pl.add_argument("--target", required=True)
     a = p.parse_args(argv)
-    if a.cmd == "verify":
-        return run_steps(verify_steps())
     if a.cmd == "plan":
         print(" ".join(jobs_for(a.target)))
         return 0
+    ensure_pilot()
+    if a.cmd == "verify":
+        return run_steps(verify_steps())
     env = {**os.environ, "SPECFLOW_TRUST_REF": resolve_base(a.base)}
     return run_steps(gate_steps(), env)
 

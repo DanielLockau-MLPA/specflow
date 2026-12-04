@@ -86,7 +86,7 @@ Write stakeholders, needs and sources first.
 - Stakeholders: `part <'STK-001'> Name : Stakeholder { doc /* … */ }`.
 - Sources: `item <'SRC-001'> Name : RequirementSource { … }` with attributes `kind` (`norm`, `communication` or other) and `reference` (document in `docs/sources/` or norm clause); each source is linked to a stakeholder with `dependency 'SRC-001 raisedBy STK-001' from Name to StakeholderName;`.
 - Needs: `requirement <'N-001'> …`, each with `cites` links to its sources.
-- Link statements are plain dependencies whose name carries the verb: `dependency 'N-001 cites SRC-001' from … to …;`. See [traceability](traceability.md) for the vocabulary.
+- Link statements are standard SysML v2 relations whose name carries the verb: `#Cites dependency 'N-001 cites SRC-001' from … to …;`, and `#derivation connection` for `derives` (copy `model/01_trace_metadata.sysml` into the new model). See [traceability](traceability.md) for the vocabulary.
 
 Run the agent Q&A (prompt `model-qa`) to elicit these from your input documents, then `specflow trace --stage needs` until clean.
 Review, then approve G1.
