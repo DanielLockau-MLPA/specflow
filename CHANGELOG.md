@@ -12,6 +12,10 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
+nothing here
+
+## [1.3.0] - 2026-12-04
+
 ### Added
 - OMG Pilot Implementation as validation backend (DR-041, DR-042): `tools/pilot.py` (pinned, SHA-256-checked kernel download; needs a JDK), `specflow validate --pilot` or `SPECFLOW_VALIDATOR=pilot`. CI installs and uses it; gates with `"pilot": true` fail closed without it.
 - `tools/migrate_links.py` converts a model to the standard trace notation and aborts if the set of links would change.
@@ -63,7 +67,8 @@ First tagged release: needs, SysML v2 model, Gherkin specification and implement
 - Agent instructions: `AGENTS.md` and `SKILL.md` installed by `setup.sh --install-agent-docs`; `smoke.py` setup check.
 - Use in external workspaces through `SPECFLOW_ROOT`; MIT license with SPDX headers.
 
-[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.0.0...v1.1.0
