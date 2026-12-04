@@ -33,8 +33,6 @@
     {"function": "tools/smoke.py:main.<locals>.show", "reason": "Setup diagnostic output helper, not part of the gated workflow, accepted without scenarios"},
     {"function": "tools/smoke.py:probe", "reason": "Setup diagnostic that starts the registered MCP servers; not part of the gated workflow, accepted without scenarios"},
     {"function": "tools/smoke.py:server_entry", "reason": "Setup diagnostic, not part of the gated workflow, accepted without scenarios"},
-    {"function": "tools/pilot.py:run", "reason": "Starts the Java reference validator, which needs a JDK and the 126 MB kernel; exercised by the CI verify step and by gates with the pilot option"},
-    {"function": "tools/pilot.py:backend", "reason": "Runs the reference validator (needs a JDK and the kernel); exercised by the CI verify step and by gates with the pilot option"},
     {"function": "tools/pilot.py:main", "reason": "CLI dispatcher (install, status) over functions that scenarios execute"},
     {"function": "tools/migrate_links.py:main", "reason": "CLI dispatcher over migrate and migrate_text, which scenarios execute"}
   ]
