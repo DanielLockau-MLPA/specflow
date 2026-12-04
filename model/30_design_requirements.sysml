@@ -3,6 +3,7 @@
 
 package DesignRequirements {
     doc /* L2 design requirements. Each derives from L1 requirements and is allocated to a part in package Architecture. */
+    private import RequirementDerivation::*;
     private import SystemRequirements::*;
 
     requirement def DesignRequirement {
@@ -188,66 +189,252 @@ package DesignRequirements {
     }
 
     // Derivation L2 -> L1
-    dependency 'DR-001 derives SR-011' from ModelMcpTools to AgentAccessViaMcp;
-    dependency 'DR-001 derives SR-004' from ModelMcpTools to ValidateModel;
-    dependency 'DR-002 derives SR-004' from ValidationWithLocation to ValidateModel;
-    dependency 'DR-003 derives SR-040' from ProposeOnBranchOnly to NoAgentWriteToBaseline;
-    dependency 'DR-003 derives SR-002' from ProposeOnBranchOnly to DraftModelFromBaseline;
-    dependency 'DR-004 derives SR-045' from AiAuthorshipMarking to AiContributionMarked;
-    dependency 'DR-005 derives SR-011' from SpecMcpTools to AgentAccessViaMcp;
-    dependency 'DR-005 derives SR-003' from SpecMcpTools to DraftSpecFromModel;
-    dependency 'DR-006 derives SR-003' from ScenarioIdTags to DraftSpecFromModel;
-    dependency 'DR-006 derives SR-014' from ScenarioIdTags to SpecTraceCompleteness;
-    dependency 'DR-007 derives SR-006' from HeadlessSpecRun to ExecuteSpecs;
-    dependency 'DR-007 derives SR-021' from HeadlessSpecRun to CiReproducible;
-    dependency 'DR-008 derives SR-016' from TraceIndex to TraceQuery;
-    dependency 'DR-008 derives SR-021' from TraceIndex to CiReproducible;
-    dependency 'DR-009 derives SR-013' from TraceRules to ModelTraceCompleteness;
-    dependency 'DR-009 derives SR-014' from TraceRules to SpecTraceCompleteness;
-    dependency 'DR-010 derives SR-016' from StaleReferenceDetection to TraceQuery;
-    dependency 'DR-011 derives SR-005' from CoverageReportFormat to CoverageReport;
-    dependency 'DR-011 derives SR-021' from CoverageReportFormat to CiReproducible;
-    dependency 'DR-012 derives SR-030' from ApprovalRecord to ChangeRecords;
-    dependency 'DR-012 derives SR-008' from ApprovalRecord to ApprovalGates;
-    dependency 'DR-013 derives SR-031' from ApproverEligibility to SegregationOfDuties;
-    dependency 'DR-014 derives SR-008' from GateEvaluation to ApprovalGates;
-    dependency 'DR-014 derives SR-015' from GateEvaluation to TraceGateEnforcement;
-    dependency 'DR-015 derives SR-015' from WaiverRecord to TraceGateEnforcement;
-    dependency 'DR-015 derives SR-030' from WaiverRecord to ChangeRecords;
-    dependency 'DR-016 derives SR-012' from ApprovalInvalidation to ApprovalReset;
-    dependency 'DR-017 derives SR-010' from ImpactAnalysis to ChangeImpactAnalysis;
-    dependency 'DR-018 derives SR-041' from TamperEvidentApprovals to TamperEvidentBaselines;
-    dependency 'DR-018 derives SR-030' from TamperEvidentApprovals to ChangeRecords;
-    dependency 'DR-019 derives SR-041' from DriftDetection to TamperEvidentBaselines;
-    dependency 'DR-020 derives SR-032' from EvidenceBundle to RequirementsToTestEvidence;
-    dependency 'DR-021 derives SR-007' from DecisionLogFormat to DecisionLog;
-    dependency 'DR-021 derives SR-030' from DecisionLogFormat to ChangeRecords;
-    dependency 'DR-022 derives SR-001' from WorkflowPrompts to QAndABeforeDrafting;
-    dependency 'DR-022 derives SR-007' from WorkflowPrompts to DecisionLog;
-    dependency 'DR-023 derives SR-042' from PathContainment to RestrictedFileAccess;
-    dependency 'DR-024 derives SR-043' from UntrustedContentHandling to UntrustedInputHandling;
-    dependency 'DR-032 derives SR-043' from HumanConfirmationChannel to UntrustedInputHandling;
-    dependency 'DR-032 derives SR-045' from HumanConfirmationChannel to AiContributionMarked;
-    dependency 'DR-025 derives SR-044' from ConfidentialityExclusions to NoSecretsToLlm;
-    dependency 'DR-026 derives SR-040' from RefProtectionOutsideAgent to NoAgentWriteToBaseline;
-    dependency 'DR-027 derives SR-009' from ViewExport to RenderViews;
-    dependency 'DR-028 derives SR-022' from StableIdScheme to UnambiguousIds;
-    dependency 'DR-029 derives SR-020' from OpenFormatsOnly to OpenFormats;
-    dependency 'DR-030 derives SR-021' from HeadlessCli to CiReproducible;
-    dependency 'DR-033 derives SR-017' from SourceTraceRules to RequirementSourceTraceability;
-    dependency 'DR-034 derives SR-017' from SourceDeclaration to RequirementSourceTraceability;
-    dependency 'DR-035 derives SR-040' from OperatorControlledSettings to NoAgentWriteToBaseline;
-    dependency 'DR-035 derives SR-044' from OperatorControlledSettings to NoSecretsToLlm;
-    dependency 'DR-036 derives SR-018' from FunctionExecutionTrace to NoUnexecutedImplementation;
-    dependency 'DR-036 derives SR-021' from FunctionExecutionTrace to CiReproducible;
-    dependency 'DR-037 derives SR-018' from UnexecutedFunctionGate to NoUnexecutedImplementation;
-    dependency 'DR-037 derives SR-015' from UnexecutedFunctionGate to TraceGateEnforcement;
-    dependency 'DR-038 derives SR-018' from RailguardProviderContract to NoUnexecutedImplementation;
-    dependency 'DR-038 derives SR-021' from RailguardProviderContract to CiReproducible;
-    dependency 'DR-039 derives SR-041' from CiTrustAnchorFromBase to TamperEvidentBaselines;
-    dependency 'DR-039 derives SR-031' from CiTrustAnchorFromBase to SegregationOfDuties;
-    dependency 'DR-040 derives SR-021' from CiMergeGate to CiReproducible;
-    dependency 'DR-040 derives SR-015' from CiMergeGate to TraceGateEnforcement;
-    dependency 'DR-031 derives SR-032' from AuditQuery to RequirementsToTestEvidence;
-    dependency 'DR-031 derives SR-030' from AuditQuery to ChangeRecords;
+    #derivation connection 'DR-001 derives SR-011' {
+        end #original ::> AgentAccessViaMcp;
+        end #derive ::> ModelMcpTools;
+    }
+    #derivation connection 'DR-001 derives SR-004' {
+        end #original ::> ValidateModel;
+        end #derive ::> ModelMcpTools;
+    }
+    #derivation connection 'DR-002 derives SR-004' {
+        end #original ::> ValidateModel;
+        end #derive ::> ValidationWithLocation;
+    }
+    #derivation connection 'DR-003 derives SR-040' {
+        end #original ::> NoAgentWriteToBaseline;
+        end #derive ::> ProposeOnBranchOnly;
+    }
+    #derivation connection 'DR-003 derives SR-002' {
+        end #original ::> DraftModelFromBaseline;
+        end #derive ::> ProposeOnBranchOnly;
+    }
+    #derivation connection 'DR-004 derives SR-045' {
+        end #original ::> AiContributionMarked;
+        end #derive ::> AiAuthorshipMarking;
+    }
+    #derivation connection 'DR-005 derives SR-011' {
+        end #original ::> AgentAccessViaMcp;
+        end #derive ::> SpecMcpTools;
+    }
+    #derivation connection 'DR-005 derives SR-003' {
+        end #original ::> DraftSpecFromModel;
+        end #derive ::> SpecMcpTools;
+    }
+    #derivation connection 'DR-006 derives SR-003' {
+        end #original ::> DraftSpecFromModel;
+        end #derive ::> ScenarioIdTags;
+    }
+    #derivation connection 'DR-006 derives SR-014' {
+        end #original ::> SpecTraceCompleteness;
+        end #derive ::> ScenarioIdTags;
+    }
+    #derivation connection 'DR-007 derives SR-006' {
+        end #original ::> ExecuteSpecs;
+        end #derive ::> HeadlessSpecRun;
+    }
+    #derivation connection 'DR-007 derives SR-021' {
+        end #original ::> CiReproducible;
+        end #derive ::> HeadlessSpecRun;
+    }
+    #derivation connection 'DR-008 derives SR-016' {
+        end #original ::> TraceQuery;
+        end #derive ::> TraceIndex;
+    }
+    #derivation connection 'DR-008 derives SR-021' {
+        end #original ::> CiReproducible;
+        end #derive ::> TraceIndex;
+    }
+    #derivation connection 'DR-009 derives SR-013' {
+        end #original ::> ModelTraceCompleteness;
+        end #derive ::> TraceRules;
+    }
+    #derivation connection 'DR-009 derives SR-014' {
+        end #original ::> SpecTraceCompleteness;
+        end #derive ::> TraceRules;
+    }
+    #derivation connection 'DR-010 derives SR-016' {
+        end #original ::> TraceQuery;
+        end #derive ::> StaleReferenceDetection;
+    }
+    #derivation connection 'DR-011 derives SR-005' {
+        end #original ::> CoverageReport;
+        end #derive ::> CoverageReportFormat;
+    }
+    #derivation connection 'DR-011 derives SR-021' {
+        end #original ::> CiReproducible;
+        end #derive ::> CoverageReportFormat;
+    }
+    #derivation connection 'DR-012 derives SR-030' {
+        end #original ::> ChangeRecords;
+        end #derive ::> ApprovalRecord;
+    }
+    #derivation connection 'DR-012 derives SR-008' {
+        end #original ::> ApprovalGates;
+        end #derive ::> ApprovalRecord;
+    }
+    #derivation connection 'DR-013 derives SR-031' {
+        end #original ::> SegregationOfDuties;
+        end #derive ::> ApproverEligibility;
+    }
+    #derivation connection 'DR-014 derives SR-008' {
+        end #original ::> ApprovalGates;
+        end #derive ::> GateEvaluation;
+    }
+    #derivation connection 'DR-014 derives SR-015' {
+        end #original ::> TraceGateEnforcement;
+        end #derive ::> GateEvaluation;
+    }
+    #derivation connection 'DR-015 derives SR-015' {
+        end #original ::> TraceGateEnforcement;
+        end #derive ::> WaiverRecord;
+    }
+    #derivation connection 'DR-015 derives SR-030' {
+        end #original ::> ChangeRecords;
+        end #derive ::> WaiverRecord;
+    }
+    #derivation connection 'DR-016 derives SR-012' {
+        end #original ::> ApprovalReset;
+        end #derive ::> ApprovalInvalidation;
+    }
+    #derivation connection 'DR-017 derives SR-010' {
+        end #original ::> ChangeImpactAnalysis;
+        end #derive ::> ImpactAnalysis;
+    }
+    #derivation connection 'DR-018 derives SR-041' {
+        end #original ::> TamperEvidentBaselines;
+        end #derive ::> TamperEvidentApprovals;
+    }
+    #derivation connection 'DR-018 derives SR-030' {
+        end #original ::> ChangeRecords;
+        end #derive ::> TamperEvidentApprovals;
+    }
+    #derivation connection 'DR-019 derives SR-041' {
+        end #original ::> TamperEvidentBaselines;
+        end #derive ::> DriftDetection;
+    }
+    #derivation connection 'DR-020 derives SR-032' {
+        end #original ::> RequirementsToTestEvidence;
+        end #derive ::> EvidenceBundle;
+    }
+    #derivation connection 'DR-021 derives SR-007' {
+        end #original ::> DecisionLog;
+        end #derive ::> DecisionLogFormat;
+    }
+    #derivation connection 'DR-021 derives SR-030' {
+        end #original ::> ChangeRecords;
+        end #derive ::> DecisionLogFormat;
+    }
+    #derivation connection 'DR-022 derives SR-001' {
+        end #original ::> QAndABeforeDrafting;
+        end #derive ::> WorkflowPrompts;
+    }
+    #derivation connection 'DR-022 derives SR-007' {
+        end #original ::> DecisionLog;
+        end #derive ::> WorkflowPrompts;
+    }
+    #derivation connection 'DR-023 derives SR-042' {
+        end #original ::> RestrictedFileAccess;
+        end #derive ::> PathContainment;
+    }
+    #derivation connection 'DR-024 derives SR-043' {
+        end #original ::> UntrustedInputHandling;
+        end #derive ::> UntrustedContentHandling;
+    }
+    #derivation connection 'DR-032 derives SR-043' {
+        end #original ::> UntrustedInputHandling;
+        end #derive ::> HumanConfirmationChannel;
+    }
+    #derivation connection 'DR-032 derives SR-045' {
+        end #original ::> AiContributionMarked;
+        end #derive ::> HumanConfirmationChannel;
+    }
+    #derivation connection 'DR-025 derives SR-044' {
+        end #original ::> NoSecretsToLlm;
+        end #derive ::> ConfidentialityExclusions;
+    }
+    #derivation connection 'DR-026 derives SR-040' {
+        end #original ::> NoAgentWriteToBaseline;
+        end #derive ::> RefProtectionOutsideAgent;
+    }
+    #derivation connection 'DR-027 derives SR-009' {
+        end #original ::> RenderViews;
+        end #derive ::> ViewExport;
+    }
+    #derivation connection 'DR-028 derives SR-022' {
+        end #original ::> UnambiguousIds;
+        end #derive ::> StableIdScheme;
+    }
+    #derivation connection 'DR-029 derives SR-020' {
+        end #original ::> OpenFormats;
+        end #derive ::> OpenFormatsOnly;
+    }
+    #derivation connection 'DR-030 derives SR-021' {
+        end #original ::> CiReproducible;
+        end #derive ::> HeadlessCli;
+    }
+    #derivation connection 'DR-033 derives SR-017' {
+        end #original ::> RequirementSourceTraceability;
+        end #derive ::> SourceTraceRules;
+    }
+    #derivation connection 'DR-034 derives SR-017' {
+        end #original ::> RequirementSourceTraceability;
+        end #derive ::> SourceDeclaration;
+    }
+    #derivation connection 'DR-035 derives SR-040' {
+        end #original ::> NoAgentWriteToBaseline;
+        end #derive ::> OperatorControlledSettings;
+    }
+    #derivation connection 'DR-035 derives SR-044' {
+        end #original ::> NoSecretsToLlm;
+        end #derive ::> OperatorControlledSettings;
+    }
+    #derivation connection 'DR-036 derives SR-018' {
+        end #original ::> NoUnexecutedImplementation;
+        end #derive ::> FunctionExecutionTrace;
+    }
+    #derivation connection 'DR-036 derives SR-021' {
+        end #original ::> CiReproducible;
+        end #derive ::> FunctionExecutionTrace;
+    }
+    #derivation connection 'DR-037 derives SR-018' {
+        end #original ::> NoUnexecutedImplementation;
+        end #derive ::> UnexecutedFunctionGate;
+    }
+    #derivation connection 'DR-037 derives SR-015' {
+        end #original ::> TraceGateEnforcement;
+        end #derive ::> UnexecutedFunctionGate;
+    }
+    #derivation connection 'DR-038 derives SR-018' {
+        end #original ::> NoUnexecutedImplementation;
+        end #derive ::> RailguardProviderContract;
+    }
+    #derivation connection 'DR-038 derives SR-021' {
+        end #original ::> CiReproducible;
+        end #derive ::> RailguardProviderContract;
+    }
+    #derivation connection 'DR-039 derives SR-041' {
+        end #original ::> TamperEvidentBaselines;
+        end #derive ::> CiTrustAnchorFromBase;
+    }
+    #derivation connection 'DR-039 derives SR-031' {
+        end #original ::> SegregationOfDuties;
+        end #derive ::> CiTrustAnchorFromBase;
+    }
+    #derivation connection 'DR-040 derives SR-021' {
+        end #original ::> CiReproducible;
+        end #derive ::> CiMergeGate;
+    }
+    #derivation connection 'DR-040 derives SR-015' {
+        end #original ::> TraceGateEnforcement;
+        end #derive ::> CiMergeGate;
+    }
+    #derivation connection 'DR-031 derives SR-032' {
+        end #original ::> RequirementsToTestEvidence;
+        end #derive ::> AuditQuery;
+    }
+    #derivation connection 'DR-031 derives SR-030' {
+        end #original ::> ChangeRecords;
+        end #derive ::> AuditQuery;
+    }
 }
