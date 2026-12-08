@@ -215,3 +215,40 @@ def report_counts(context):
 @then("the proposal is not blocked by the gap")
 def not_blocked(context):
     assert context.error is None and context.result[1]["trace"]["ok"], (context.error, context.result)
+
+
+@when('the agent traces "{element}" on the branch "{branch}"')
+def trace_on_branch(context, element, branch):
+    context.element = element
+    err, text = call(SERVERS["model"], "trace", {"element_id": element, "branch": branch})
+    assert not err, text
+    context.traced = json.loads(text)
+
+
+@then("the trace answer names the element")
+def trace_names_element(context):
+    assert context.traced["id"] == context.element, context.traced
+
+
+@then("the same trace without the branch rejects the element as unknown")
+def trace_without_branch(context):
+    err, text = call(SERVERS["model"], "trace", {"element_id": context.element})
+    assert err and "unknown element ID" in text, text
+
+
+@when('the agent validates the branch "{branch}"')
+def validate_branch(context, branch):
+    err, text = call(SERVERS["model"], "validate", {"branch": branch})
+    assert not err, text
+    context.validation = json.loads(text)
+
+
+@then('the validation report names the trace stage "{stage}"')
+def validation_stage(context, stage):
+    assert context.validation["trace"]["stage"] == stage, context.validation["trace"]
+
+
+@then('the validation report lists "{element}" as an introduced violation')
+def validation_introduced(context, element):
+    trace = context.validation["trace"]
+    assert trace["introduced"] >= 1 and any(v["element"] == element for v in trace["first"]), trace

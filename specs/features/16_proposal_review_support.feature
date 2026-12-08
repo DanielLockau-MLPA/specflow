@@ -63,3 +63,17 @@ Feature: Proposal review support and confirmation channel diagnostics
     Then the proposal trace report names the stage "model"
     And the report counts the existing gap as pre-existing and no violation as introduced
     And the proposal is not blocked by the gap
+
+  @SR-016 @DR-003
+  Scenario: An element of a proposal branch can be traced before the merge
+    Given a proposal branch "proposal/reviewed" that adds the element "SR-901"
+    When the agent traces "SR-901" on the branch "proposal/reviewed"
+    Then the trace answer names the element
+    And the same trace without the branch rejects the element as unknown
+
+  @SR-016 @DR-003
+  Scenario: A proposal branch is validated with the violations it introduces
+    Given a proposal branch "proposal/reviewed" that adds the element "SR-901"
+    When the agent validates the branch "proposal/reviewed"
+    Then the validation report names the trace stage "model"
+    And the validation report lists "SR-901" as an introduced violation
