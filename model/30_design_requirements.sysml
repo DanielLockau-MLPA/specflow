@@ -178,6 +178,11 @@ package DesignRequirements {
         attribute :>> kind = Kind::functional;
     }
 
+    requirement <'DR-044'> DecisionSignature : DesignRequirement {
+        doc /* A decision log entry recorded after an out-of-band human confirmation shall store that confirmation, the SSH signature of the confirming principal over the entry content and the confirmed revision, together with the principal and key fingerprint. The system shall provide a command that verifies every entry against the registered keys; entries before the first signed entry are legacy, later unsigned or invalid entries are reported, and a gate whose definition enables the decision signature option shall stay closed while any is reported. */
+        attribute :>> kind = Kind::normative;
+    }
+
     // Quality and format
     requirement <'DR-027'> ViewExport : DesignRequirement {
         doc /* The system shall export diagrams as Mermaid text and provide model files loadable in SysON for graphical review. */
@@ -336,6 +341,14 @@ package DesignRequirements {
     #derivation connection 'DR-021 derives SR-030' {
         end #original ::> ChangeRecords;
         end #derive ::> DecisionLogFormat;
+    }
+    #derivation connection 'DR-044 derives SR-007' {
+        end #original ::> DecisionLog;
+        end #derive ::> DecisionSignature;
+    }
+    #derivation connection 'DR-044 derives SR-030' {
+        end #original ::> ChangeRecords;
+        end #derive ::> DecisionSignature;
     }
     #derivation connection 'DR-022 derives SR-001' {
         end #original ::> QAndABeforeDrafting;

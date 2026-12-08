@@ -238,6 +238,7 @@ package Architecture {
     satisfy DriftDetection by context.toolchain.tagStore;
     satisfy EvidenceBundle by context.toolchain.auditReporter;
     satisfy DecisionLogFormat by context.toolchain.decisionLog;
+    satisfy DecisionSignature by context.toolchain.decisionLog;
     satisfy WorkflowPrompts by context.toolchain.promptLibrary;
     satisfy PathContainment by context.toolchain.workspaceGuard;
     satisfy UntrustedContentHandling by context.toolchain.inputGuard;
