@@ -187,3 +187,31 @@ async def test_unsigned_entry_after_the_first_signed_one_is_a_problem(ws):
     core.record_decision(*FIELDS[:2], ["human"], "later?", "later", "later", [], ws)
     report = core.verify_decisions(ws)
     assert not report["ok"] and "DL-002 (model): unsigned" in report["problems"][0]
+
+
+def git_in(ws, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], cwd=ws.root, check=True,
+                   capture_output=True)
+
+
+@aio
+async def test_entry_survives_key_removal_and_rotation_but_not_an_unknown_fingerprint(ws, tmp_path):
+    git_in(ws, "init", "-q", "-b", "main")
+    git_in(ws, "add", "-A")
+    git_in(ws, "commit", "-q", "-m", "keys")
+    await signed_entry(ws)
+    git_in(ws, "rm", "-q", "approvals/keys/human.pub")
+    git_in(ws, "commit", "-q", "-m", "key removed")
+    assert core.verify_decisions(ws)["ok"]
+
+    (ws.root / "approvals/keys").mkdir(exist_ok=True)
+    (ws.root / "approvals/keys/human.pub").write_text((tmp_path / "stranger.pub").read_text())
+    git_in(ws, "add", "-A")
+    git_in(ws, "commit", "-q", "-m", "key replaced")
+    assert core.verify_decisions(ws)["ok"]
+
+    log = ws.root / "decisions/model.md"
+    log.write_text(log.read_text().replace("- confirmed-key: SHA256:", "- confirmed-key: SHA256:bogus", 1))
+    report = core.verify_decisions(ws)
+    assert not report["ok"] and "was ever registered" in report["problems"][0]
+

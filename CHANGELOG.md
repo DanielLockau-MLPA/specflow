@@ -12,6 +12,11 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-08
+
+### Fixed
+- Signed decision log entries stay valid when the signer's public key is removed or rotated (WR-018): `decisions verify` and the gate check the entry against the key registered when it was confirmed. An entry naming a fingerprint that was never registered is still invalid.
+
 ## [1.4.0] - 2026-12-08
 
 ### Changed
@@ -104,7 +109,8 @@ First tagged release: needs, SysML v2 model, Gherkin specification and implement
 - Agent instructions: `AGENTS.md` and `SKILL.md` installed by `setup.sh --install-agent-docs`; `smoke.py` setup check.
 - Use in external workspaces through `SPECFLOW_ROOT`; MIT license with SPDX headers.
 
-[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.3.0...v1.3.1

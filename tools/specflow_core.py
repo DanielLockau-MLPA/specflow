@@ -227,8 +227,52 @@ def _signature_lines(ws, confirmation, on):
             f"- confirmed-on: {on}\n- confirmation-id: {confirmation['request_id']}\n- confirmation-signature: {sig}\n")
 
 
+def _fingerprint_of(public_key):
+    with tempfile.TemporaryDirectory() as tmp:
+        pub = Path(tmp) / "k.pub"
+        pub.write_text(public_key.strip() + "\n", encoding="utf-8")
+        r = subprocess.run(["ssh-keygen", "-lf", str(pub)], capture_output=True, text=True, check=False)
+    parts = r.stdout.split() if r.returncode == 0 else []
+    return parts[1] if len(parts) > 1 else ""
+
+
+def _has_role(roles_json, principal):
+    try:
+        return bool(json.loads(roles_json).get(principal))
+    except (ValueError, AttributeError):
+        return False
+
+
+def historical_keys(ws, principal, fingerprint, on):
+    """Public keys of `principal` with this fingerprint that were registered in `approvals/keys` in the current tree, at the
+    revision `on` (`branch@sha`) or in the history of HEAD, as (key, had_role) pairs (WR-018). A removed or rotated key stays
+    usable for entries that were signed while it was registered."""
+    if not re.fullmatch(r"[\w.-]+", principal or ""):
+        return []
+    rel = f"approvals/keys/{principal}.pub"
+    revisions = [None]
+    if (sha := on.rpartition("@")[2]):
+        revisions.append(sha)
+    revisions += git("log", "--format=%H", "--", rel, cwd=ws.root, check=False).split()
+    found, seen = [], set()
+    for rev in revisions:
+        if rev is None:
+            key = (ws.root / rel).read_text(encoding="utf-8") if (ws.root / rel).exists() else ""
+            roles = (ws.root / "approvals/roles.json").read_text(encoding="utf-8") \
+                if (ws.root / "approvals/roles.json").exists() else ""
+        else:
+            key = git("show", f"{rev}:{rel}", cwd=ws.root, check=False)
+            roles = git("show", f"{rev}:approvals/roles.json", cwd=ws.root, check=False)
+        if key and key not in seen and _fingerprint_of(key) == fingerprint:
+            seen.add(key)
+            found.append((key, _has_role(roles, principal)))
+    return found
+
+
 def verify_entry(ws, entry):
-    """Check the signed confirmation of one entry; returns (status, detail) with status 'signed', 'unsigned' or 'invalid'."""
+    """Check the signed confirmation of one entry; returns (status, detail) with status 'signed', 'unsigned' or 'invalid'.
+    The key is the one registered for the principal when the entry was confirmed, so key removal or rotation later does not
+    invalidate it (WR-018)."""
     import confirm_oob
     f = entry["fields"]
     if "confirmation-signature" not in f:
@@ -239,15 +283,18 @@ def verify_entry(ws, entry):
             entry["stage"], f["type"], [p.strip() for p in f["participants"].split(",") if p.strip()], f["question"],
             f["decision"], f["rationale"], [a.strip() for a in f["affected"].split(",") if a.strip()],
             [s.strip() for s in f.get("supersedes", "").split(",") if s.strip()], f.get("status", "decided"), f["confirmed-on"])
-        principal = confirm_oob.verify(ws, f["confirmation-id"], message, "approve", signature)
+        principal, fingerprint = f["confirmed-by"], f["confirmed-key"]
     except (KeyError, ValueError):
         return "invalid", "malformed confirmation fields"
-    if principal is None:
-        return "invalid", "signature does not match the entry or the signer is not a registered key with a role"
-    if principal != f.get("confirmed-by"):
-        return "invalid", f"signed by {principal}, entry names {f.get('confirmed-by')}"
-    if key_fingerprint(ws, principal) != f.get("confirmed-key"):
-        return "invalid", "key fingerprint differs from the registered key"
+    keys = historical_keys(ws, principal, fingerprint, f["confirmed-on"])
+    if not keys:
+        return "invalid", f"no key with the recorded fingerprint was ever registered for {principal}"
+    matching = [had_role for key, had_role in keys
+                if confirm_oob.verify_with_key(principal, key, f["confirmation-id"], message, "approve", signature)]
+    if not matching:
+        return "invalid", "signature does not match the entry or the registered key"
+    if not any(matching):
+        return "invalid", f"{principal} held no role when the key was registered"
     return "signed", principal
 
 

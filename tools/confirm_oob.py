@@ -75,6 +75,21 @@ def verify(ws, request_id, message, decision, signature):
     return None
 
 
+def verify_with_key(principal, public_key, request_id, message, decision, signature):
+    """True if `signature` was made by `public_key` (an `ssh-ed25519 AAAA…` line) for this request and decision. Used for
+    entries that were signed with a key that may have been removed or replaced since (WR-018); no role is looked up."""
+    parts = public_key.split()
+    if len(parts) < 2:
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        allowed, sig = Path(tmp) / "allowed_signers", Path(tmp) / "sig"
+        allowed.write_text(f'{principal} namespaces="{NAMESPACE}" {parts[0]} {parts[1]}\n', encoding="utf-8")
+        sig.write_text(signature, encoding="utf-8")
+        ok = subprocess.run(["ssh-keygen", "-Y", "verify", "-f", str(allowed), "-I", principal, "-n", NAMESPACE, "-s", str(sig)],
+                            input=payload(request_id, message, decision), capture_output=True, text=True, check=False)
+    return ok.returncode == 0
+
+
 def create_request(ws, message, timeout):
     request_id = secrets.token_hex(8)
     d = pending_dir(ws)
