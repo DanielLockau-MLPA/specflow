@@ -165,3 +165,13 @@ Append-only. Entries are never edited or deleted.
 - rationale: The Pilot is the reference implementation and rejects dangling references and missing imports that the lenient sysml-v2-lsp accepts; standard relations make the trace readable by SysON and other tools; dual-read and a link-preserving migration keep traceability and approved use cases intact; the optional local use avoids forcing a JDK and a 126 MB kernel on every contributor, while CI still enforces conformance.
 - affected: SR-004, SR-013, SR-016
 - request-key: wr-003-standard-trace-notation
+
+## DL-030
+- date: 2026-12-08
+- type: review
+- participants: DanielLockau-MLPA, AI agent
+- question: WR-011: how are decision-log entries bound to a human confirmation?
+- decision: With SPECFLOW_CONFIRM_MODE=oob the SSH-signed confirmation is stored in the entry (DR-044). The signed text covers stage, kind, participants, question, decision, rationale, affected, supersedes, status and the confirmed revision (branch@sha); the DL ID is not signed because it is assigned after confirmation. `specflow decisions verify` checks entries; entries before the first signed one are legacy, later unsigned or invalid ones are problems. Gates fail on these only when the gate sets decision_signatures in approvals/gates.json.
+- rationale: Keeps the log append-only (DR-021) and makes each entry attributable to a registered key without a second tool. The structural legacy cut-over needs no configuration; enforcement is opt-in so existing projects keep working. Elicit-mode entries stay unsigned; removing a key invalidates entries it signed.
+- affected: DR-044, DR-021, SR-007, SR-030
+- request-key: wr-011-design
