@@ -10,6 +10,17 @@ import specflow_core as core
 from d_mcp_helpers import SERVERS, call, parse
 
 
+def objects(text):
+    """List results arrive as concatenated JSON objects, one per item."""
+    dec, pos, out = json.JSONDecoder(), 0, []
+    while pos < len(text):
+        obj, pos = dec.raw_decode(text, pos)
+        out.append(obj)
+        while pos < len(text) and text[pos].isspace():
+            pos += 1
+    return out
+
+
 def element_file(element):
     return f"package P{element.replace('-', '')} {{ requirement <'{element}'> E{element.replace('-', '')} {{ doc /* x */ }} }}\n"
 
@@ -91,7 +102,7 @@ def read_refused(context):
 def not_listed(context):
     for text in (context.listed, context.found):
         assert f'"{context.element}"' not in text, text
-    assert json.loads(context.listed), "other elements stay visible"
+    assert objects(context.listed), "other elements stay visible"
 
 
 @when("the agent lists the specs through the spec server")
@@ -102,5 +113,5 @@ def list_specs(context):
 @then('no scenario of the feature file "{feature}" is listed')
 def no_scenario_of(context, feature):
     assert not context.refused, context.reply
-    files = {s["file"] for s in parse(context.reply)}
+    files = {s["file"] for s in objects(context.reply)}
     assert files and feature not in files, files
