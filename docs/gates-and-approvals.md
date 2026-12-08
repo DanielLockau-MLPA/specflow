@@ -42,7 +42,7 @@ All of these hold:
 4. The configured trace stages report no unwaived violation.
 5. G4 only: a fresh spec run exists for the current state, and every scenario passed (`@manual` scenarios are skipped and attested by the approvers).
 6. No unreviewed AI-authored commit touches the scope (commits with `AI-Authored-By:` or `Co-authored-by: Copilot` that are not covered by an approved commit).
-
+7. Optional, when `"decision_signatures": true` is set for the gate in `approvals/gates.json`: every decision-log entry after the first signed one carries a valid signed confirmation (`specflow decisions verify`).
 Check: `uv run python tools/specflow.py gate G2 [--run] [--json]`; the report lists every problem.
 
 ## Railguard: functions no scenario executed (G4)

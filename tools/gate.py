@@ -97,6 +97,9 @@ def evaluate(gate, ws=None, run_specs=False):
 
     if cfg.get("pilot"):
         problems += pilot_problems(ws)
+    if cfg.get("decision_signatures"):
+        report["decision_signatures"] = core.verify_decisions(ws)
+        problems += [f"decision log: {p}" for p in report["decision_signatures"]["problems"]]
 
     report["scenarios"] = None
     if cfg.get("scenarios"):

@@ -66,6 +66,7 @@ Any MCP client works: configure a stdio server with the same command, arguments 
 | model | `search(query)` | find elements by text |
 | model | `trace(id, branch?)` | trace relations in both directions; with `branch` (a `proposal/*` branch) on the proposal's model and scenarios |
 | model | `orphans()` | elements with no trace link at all |
+| model, spec | `impact(id)` | upstream and downstream elements, scenarios to re-check and gates that need re-approval |
 | model | `validate(branch?, stage?)` | parser findings with file, line, severity and element ID; with `branch` the proposal is validated and `trace` splits the violations of `stage` (default `model`) into introduced and pre-existing ones |
 | model | `render(view?)` | Mermaid views of the model |
 | model | `request_model_draft()` | starts drafting; refused without a G1 baseline and a recorded Q&A |
@@ -114,7 +115,8 @@ All prompts share the rules: ask first, one topic at a time; do not draft before
 | Guard | Effect |
 |---|---|
 | WorkspaceGuard | all paths are confined to the workspace; `.git` and `approvals/` are protected |
-| ConfidentialityFilter | content from paths in `.specflow/exclusions.json` or with a marker (default `CONFIDENTIAL`) is withheld from the agent; exclusions are logged. Currently applied by `read_document` only |
+| ConfidentialityFilter | content from paths in `.specflow/exclusions.json` or with a marker (default `CONFIDENTIAL`) is withheld from the agent; exclusions are logged. Applied by `read_document`, `read_element`, `list_elements`, `search`, `render`, `list_specs`, `draft_scenarios`, `read_proposal_diff` and the decision tools; excluded elements are omitted from lists and searches |
+| IdRegistry | proposal tools (`propose_edit`, `propose_patch`, `edit_element`) reject a new short name that is malformed or was ever used on any branch, so concurrent proposals cannot hand out the same ID |
 | InputGuard | all agent-facing traffic passes it; content is labelled untrusted; state-changing tools need a human confirmation |
 | ConfirmationChannel | the human decision is requested through the client's elicitation prompt, outside the agent's control; if the client cannot elicit, the call is refused |
 | Approved scopes | `propose_edit` refuses files in the scope of a gate that has approval tags, unless the operator unlocked the branch (see [Unlocking a proposal branch](#unlocking-a-proposal-branch)) |
@@ -144,6 +146,8 @@ Out-of-band flow:
 Unreachable channel: the shell touches `.specflow/pending/shell.alive` on every poll. If a confirmation times out and no shell ran during the wait, the error says `confirmation channel not reachable` and names the start command; a timeout with a running shell is a plain "no signed human answer" timeout. In both cases nothing was changed.
 
 Client timeout: the MCP client aborts a tool call after its own timeout (Copilot CLI: the `timeout` field of a server entry, in milliseconds, or `copilot mcp add --timeout <ms>`), which can be shorter than the server's wait. If a confirmation call fails with `MCP error -32001: Request timed out`, set `"timeout"` on both servers above `SPECFLOW_CONFIRM_TIMEOUT` (for example `"timeout": 360000`) and run `confirm_oob.py` (the shell) in the second terminal before the agent starts the call.
+
+Signed decisions: with `oob`, `record_decision` stores the signed confirmation in the entry (`confirmed-by`, `confirmed-key`, `confirmed-on`, `confirmation-id`, `confirmation-signature`). The signed text binds the content, the stage, the confirmed revision (`branch@sha`) and the request ID. `uv run python tools/specflow.py decisions verify` checks every entry. Entries before the first signed one are legacy; after it, unsigned or invalid entries are problems, which a gate reports when `"decision_signatures": true` is set. `elicit` mode yields unsigned entries. Removing or rotating a key in `approvals/keys/` invalidates the entries it signed.
 
 Security notes: a signature needs your private key, so keep it passphrase-protected and do not load it into an `ssh-agent` that the agent session can reach. The agent can read pending requests and could run the command, but cannot sign. As with approvals, the boundary is your key, not the terminal. Do not leave `oob` or `auto` configured in a shared `.github/mcp.json` unless every approver keeps the key discipline.
 

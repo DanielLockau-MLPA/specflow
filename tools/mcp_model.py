@@ -33,7 +33,8 @@ def _info():
 @mcp.tool()
 def list_elements(kind: str | None = None) -> list[dict]:
     """List model elements (id, name). kind: N, UC, SR, DR, SRC or STK; omit for all."""
-    return [{"id": i, "name": n} for i, (n, _d) in sorted(_info().items()) if kind is None or i.startswith(f"{kind}-")]
+    return [{"id": i, "name": n} for i, (n, d) in sorted(_info().items())
+            if (kind is None or i.startswith(f"{kind}-")) and core.visible_element(i, n, d)]
 
 
 @mcp.tool()
@@ -43,6 +44,8 @@ def read_element(element_id: str) -> dict:
     if element_id not in info:
         raise core.Rejected(f"unknown element ID: {element_id}")
     name, doc = info[element_id]
+    if not core.visible_element(element_id, name, doc):
+        raise core.Rejected("content excluded by confidentiality rule")
     return {"id": element_id, "kind": element_id.split("-")[0], "name": name, "text": doc}
 
 
@@ -62,7 +65,8 @@ async def edit_element(element_id: str, search: str, replace: str, branch: str, 
 def search(query: str) -> list[dict]:
     """Search element names and texts (case-insensitive)."""
     q = query.lower()
-    return [{"id": i, "name": n} for i, (n, d) in sorted(_info().items()) if q in n.lower() or q in d.lower()]
+    return [{"id": i, "name": n} for i, (n, d) in sorted(_info().items())
+            if (q in n.lower() or q in d.lower()) and core.visible_element(i, n, d)]
 
 
 @contextlib.contextmanager
@@ -132,6 +136,8 @@ def render(view: str | None = None) -> list[dict[str, str]] | str:
         return [{"view": s, "title": t} for s, (t, _src) in sorted(views.items())]
     if view not in views:
         raise core.Rejected(f"unknown view: {view}")
+    if not core.visible_text("docs/diagrams", views[view][1]):
+        raise core.Rejected("content excluded by confidentiality rule")
     return views[view][1]
 
 

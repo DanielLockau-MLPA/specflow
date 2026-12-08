@@ -128,10 +128,10 @@ async def confirm(ctx, message, timeout, ws=None):
         while time.monotonic() < deadline:
             for decision in ("deny", "approve"):
                 f = pending_dir(ws) / f"{request_id}.{decision}.sig"
-                if f.exists() and verify(ws, request_id, message, decision, f.read_text(encoding="utf-8")):
+                if f.exists() and (principal := verify(ws, request_id, message, decision, f.read_text(encoding="utf-8"))):
                     if decision == "deny":
                         raise core.Rejected("human declined; call aborted")
-                    return
+                    return {"request_id": request_id, "principal": principal, "signature": f.read_text(encoding="utf-8")}
             await asyncio.sleep(POLL_SECONDS)
     finally:
         _cleanup(ws, request_id)

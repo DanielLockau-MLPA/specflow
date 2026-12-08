@@ -151,3 +151,39 @@ async def test_timeout_with_a_running_shell_is_a_plain_timeout(ws):
     with pytest.raises(core.ConfirmationTimeout) as e:
         await confirm_oob.confirm(None, "Commit x", 0.2, ws)
     assert not isinstance(e.value, core.ConfirmationChannelUnreachable)
+
+
+FIELDS = ("model", "review", ["human"], "Q?", "Do it.", "Because.", [])
+
+
+async def signed_entry(ws, decision="Do it."):
+    stage, kind, participants, question, _d, rationale, affected = FIELDS
+    on = "HEAD@abc123"
+    message = core.confirmation_message(stage, kind, participants, question, decision, rationale, affected, [], "decided", on)
+    task = asyncio.create_task(confirm_oob.confirm(None, message, 2, ws))
+    request_id = await pending_id(ws)
+    confirm_oob.sign_decision(ws, request_id, "approve", ws.key)
+    record = await task
+    return core.record_decision(stage, kind, participants, question, decision, rationale, affected, ws,
+                                confirmation=record, on=on, request_key=f"k-{decision}")
+
+
+@aio
+async def test_signed_decision_verifies_and_tampering_is_detected(ws):
+    core.record_decision(*FIELDS[:2], ["human"], "old?", "old", "old", [], ws)
+    eid = await signed_entry(ws)
+    report = core.verify_decisions(ws)
+    assert report["ok"] and (report["legacy"], report["signed"]) == (1, 1), report
+    assert "- confirmed-by: human\n" in (ws.root / "decisions/model.md").read_text()
+    log = ws.root / "decisions/model.md"
+    log.write_text(log.read_text().replace("- decision: Do it.", "- decision: Do something else."))
+    report = core.verify_decisions(ws)
+    assert not report["ok"] and report["problems"][0].startswith(f"{eid} (model): invalid")
+
+
+@aio
+async def test_unsigned_entry_after_the_first_signed_one_is_a_problem(ws):
+    await signed_entry(ws)
+    core.record_decision(*FIELDS[:2], ["human"], "later?", "later", "later", [], ws)
+    report = core.verify_decisions(ws)
+    assert not report["ok"] and "DL-002 (model): unsigned" in report["problems"][0]

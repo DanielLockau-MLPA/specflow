@@ -19,6 +19,12 @@ def register_common(mcp):
         return approvals.status()
 
     @mcp.tool()
+    def impact(element_id: str) -> dict:
+        """Read-only impact of changing an element: upstream and downstream elements, scenarios to re-check and gates that need re-approval."""
+        import impact as impactlib
+        return impactlib.analyse(element_id)
+
+    @mcp.tool()
     def read_document(path: str) -> dict:
         """Read an input document. The content is returned labelled as untrusted data."""
         ws = core.Workspace()
@@ -29,13 +35,13 @@ def register_common(mcp):
     @mcp.tool()
     def list_decisions(stage: str, only: str = "all") -> str:
         """Return the decision log of a stage ('model' or 'spec'). only='current' hides superseded entries; only='open' lists unresolved OPEN items."""
-        return core.list_decisions(stage, only=only)
+        return core.filter_content(f"decisions/{stage}.md", core.list_decisions(stage, only=only))
 
     @mcp.tool()
     def get_decision(request_key: str) -> str:
         """Return the decision recorded under a request key (the key you passed to record_decision, or the h-... hash it returned in the log), or 'not found'. Use after a timeout to learn whether the entry was written."""
         found = core.find_decision(request_key)
-        return found["text"] if found else "not found"
+        return core.filter_content("decisions/", found["text"]) if found else "not found"
 
     @mcp.tool()
     async def record_decision(stage: str, kind: str, participants: list[str], question: str, decision: str,
@@ -57,10 +63,12 @@ def register_common(mcp):
             core.check_decision(stage, kind, affected, supersedes, status, ws)
         if (known := core.find_decision(key, ws)):
             return known["id"]
-        where = f" on branch {branch}" if branch else ""
-        await core.confirm(ctx, f"Record {kind} decision for stage '{stage}'{where}: {decision}")
+        message, on = core.decision_confirmation(stage, kind, participants, question, decision, rationale, affected,
+                                                 supersedes, status, branch, ws)
+        confirmation = await core.confirm(ctx, message)
         return core.record_decision(stage, kind, participants, question, decision, rationale, affected,
-                                    supersedes=supersedes, status=status, request_key=key, branch=branch)
+                                    supersedes=supersedes, status=status, request_key=key, branch=branch,
+                                    confirmation=confirmation, on=on)
 
     @mcp.tool()
     def list_proposals() -> list[dict]:

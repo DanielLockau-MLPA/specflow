@@ -7,6 +7,7 @@ Prototype of WorkspaceGuard (DR-023), ConfidentialityFilter (DR-025), InputGuard
 (DR-024, DR-032), DecisionLogService (DR-021) and the proposal path of BaselineStore (DR-003, DR-004).
 All file access of the servers goes through `Workspace`.
 """
+import base64
 import contextlib
 import datetime
 import fcntl
@@ -186,12 +187,86 @@ def check_decision(stage, kind, affected, supersedes, status, ws):
     _log_file(stage, ws)
 
 
-def _format_entry(eid, kind, participants, question, decision, rationale, affected, supersedes, status, key):
+def _format_entry(eid, kind, participants, question, decision, rationale, affected, supersedes, status, key, signed=""):
     extra = (f"- status: {status}\n" if status != "decided" else "") + \
             (f"- supersedes: {', '.join(supersedes)}\n" if supersedes else "")
     return (f"\n## {eid}\n- date: {datetime.date.today().isoformat()}\n- type: {kind}\n- participants: {', '.join(participants)}\n"
             f"- question: {question}\n- decision: {decision}\n- rationale: {rationale}\n- affected: {', '.join(affected)}\n"
-            f"{extra}- request-key: {key}\n")
+            f"{extra}- request-key: {key}\n{signed}")
+
+
+def confirmation_message(stage, kind, participants, question, decision, rationale, affected, supersedes, status, on):
+    """The exact text a human signs to confirm a decision entry: every content field and the revision (`on`) it was confirmed against.
+
+    The signed entry (DR-044) is verified by rebuilding this text from the stored fields, so any later change of a field breaks it."""
+    return (f"Record {kind} decision for stage '{stage}' on {on}: {decision}\n"
+            f"question: {question}\nrationale: {rationale}\nparticipants: {', '.join(participants)}\n"
+            f"affected: {', '.join(affected)}\nsupersedes: {', '.join(supersedes)}\nstatus: {status}")
+
+
+def confirmation_target(branch=None, ws=None):
+    """`branch@sha` (or `HEAD@sha`) naming the revision a decision is confirmed against."""
+    ws = ws or Workspace()
+    return f"{branch or 'HEAD'}@{git('rev-parse', branch or 'HEAD', cwd=ws.root)}"
+
+
+def key_fingerprint(ws, principal):
+    """SHA256 fingerprint of the registered public key of `principal` (empty when unknown)."""
+    pub = ws.root / "approvals/keys" / f"{principal}.pub"
+    r = subprocess.run(["ssh-keygen", "-lf", str(pub)], capture_output=True, text=True, check=False) if pub.exists() else None
+    parts = r.stdout.split() if r and r.returncode == 0 else []
+    return parts[1] if len(parts) > 1 else ""
+
+
+def _signature_lines(ws, confirmation, on):
+    """Entry lines for a signed confirmation record as returned by confirm (empty when the channel gave no signature)."""
+    if not confirmation or not on:
+        return ""
+    sig = base64.b64encode(confirmation["signature"].encode("utf-8")).decode("ascii")
+    return (f"- confirmed-by: {confirmation['principal']}\n- confirmed-key: {key_fingerprint(ws, confirmation['principal'])}\n"
+            f"- confirmed-on: {on}\n- confirmation-id: {confirmation['request_id']}\n- confirmation-signature: {sig}\n")
+
+
+def verify_entry(ws, entry):
+    """Check the signed confirmation of one entry; returns (status, detail) with status 'signed', 'unsigned' or 'invalid'."""
+    import confirm_oob
+    f = entry["fields"]
+    if "confirmation-signature" not in f:
+        return "unsigned", "no signed confirmation"
+    try:
+        signature = base64.b64decode(f["confirmation-signature"], validate=True).decode("utf-8")
+        message = confirmation_message(
+            entry["stage"], f["type"], [p.strip() for p in f["participants"].split(",") if p.strip()], f["question"],
+            f["decision"], f["rationale"], [a.strip() for a in f["affected"].split(",") if a.strip()],
+            [s.strip() for s in f.get("supersedes", "").split(",") if s.strip()], f.get("status", "decided"), f["confirmed-on"])
+        principal = confirm_oob.verify(ws, f["confirmation-id"], message, "approve", signature)
+    except (KeyError, ValueError):
+        return "invalid", "malformed confirmation fields"
+    if principal is None:
+        return "invalid", "signature does not match the entry or the signer is not a registered key with a role"
+    if principal != f.get("confirmed-by"):
+        return "invalid", f"signed by {principal}, entry names {f.get('confirmed-by')}"
+    if key_fingerprint(ws, principal) != f.get("confirmed-key"):
+        return "invalid", "key fingerprint differs from the registered key"
+    return "signed", principal
+
+
+def verify_decisions(ws=None):
+    """Verify every decision entry. Entries before the first signed entry are legacy (the log began unsigned); every later
+    entry needs a valid signed confirmation. Returns {"entries": [...], "ok": bool, "legacy": n, "signed": n, "problems": [...]}."""
+    ws = ws or Workspace()
+    entries = sorted(_entries(ws), key=lambda e: int(e["id"].split("-")[1]))
+    checked = [(e, *verify_entry(ws, e)) for e in entries]
+    first_signed = next((int(e["id"].split("-")[1]) for e, status, _d in checked if status != "unsigned"), None)
+    rows, problems = [], []
+    for e, status, detail in checked:
+        if status == "unsigned" and (first_signed is None or int(e["id"].split("-")[1]) < first_signed):
+            status, detail = "legacy", "entry predates decision signatures"
+        elif status != "signed":
+            problems.append(f"{e['id']} ({e['stage']}): {status}: {detail}")
+        rows.append({"id": e["id"], "stage": e["stage"], "status": status, "detail": detail})
+    return {"ok": not problems, "signed": sum(r["status"] == "signed" for r in rows),
+            "legacy": sum(r["status"] == "legacy" for r in rows), "problems": problems, "entries": rows}
 
 
 def _with_entry(ws, stage, entry):
@@ -200,21 +275,42 @@ def _with_entry(ws, stage, entry):
     return head + entry
 
 
+def _flat(text):
+    """One-line form of an entry field: the log is parsed line by line, so a field must not span lines."""
+    return " ".join(str(text).split())
+
+
+def decision_confirmation(stage, kind, participants, question, decision, rationale, affected, supersedes=(), status="decided",
+                          branch=None, ws=None):
+    """(message, on): the text the human signs for this entry and the revision it names. Built from the one-line field forms
+    that the entry will carry, so the verification of the stored entry reproduces it exactly."""
+    ws = ws or Workspace()
+    on = confirmation_target(branch, ws)
+    return confirmation_message(stage, kind, [_flat(p) for p in participants], _flat(question), _flat(decision), _flat(rationale),
+                                [_flat(a) for a in affected], list(supersedes or ()), status, on), on
+
+
 def record_decision(stage, kind, participants, question, decision, rationale, affected, ws=None, *,
-                    supersedes=(), status="decided", request_key=None, branch=None):
+                    supersedes=(), status="decided", request_key=None, branch=None, confirmation=None, on=None):
     """Append an entry. Idempotent: a repeated request key (client-supplied, else a content hash) returns the existing DL ID.
 
     `supersedes` lists DL IDs this entry replaces (a later entry also closes an OPEN item that way); `status` is
     'decided' or 'open' (a question still to be decided).
 
     With `branch` (an existing proposal/* branch) the entry is committed to that branch instead of being written to the
-    working tree, and `affected` may name elements that exist only on that branch, so the entry merges with its change."""
+    working tree, and `affected` may name elements that exist only on that branch, so the entry merges with its change.
+
+    `confirmation` is the signed record returned by `confirm` for the message of `decision_confirmation` (whose `on` is
+    passed as `on`); it is stored with the entry so that the human's signature can be verified later (DR-044)."""
     ws = ws or Workspace()
     supersedes = list(supersedes or ())
     key = request_key or decision_key(stage, kind, participants, question, decision, rationale, affected, supersedes, status)
+    participants = [_flat(p) for p in participants]
+    question, decision, rationale = _flat(question), _flat(decision), _flat(rationale)
+    signed = _signature_lines(ws, confirmation, on)
     if branch:
         return _record_on_branch(ws, branch, stage, kind, participants, question, decision, rationale, affected,
-                                 supersedes, status, key)
+                                 supersedes, status, key, signed)
     check_decision(stage, kind, affected, supersedes, status, ws)
     f = _log_file(stage, ws)
     f.parent.mkdir(exist_ok=True)
@@ -223,7 +319,7 @@ def record_decision(stage, kind, participants, question, decision, rationale, af
             return known["id"]
         eid = f"DL-{len(_all_entries(ws)) + 1:03d}"
         text = _with_entry(ws, stage, _format_entry(eid, kind, participants, question, decision, rationale, affected,
-                                                    supersedes, status, key))
+                                                    supersedes, status, key, signed))
         f.write_text(text, encoding="utf-8")
     return eid
 
@@ -247,7 +343,8 @@ def _existing_proposal(ws, branch):
         raise Rejected(f"branch {branch} does not exist; propose the change first, then record the decision on its branch")
 
 
-def _record_on_branch(ws, branch, stage, kind, participants, question, decision, rationale, affected, supersedes, status, key):
+def _record_on_branch(ws, branch, stage, kind, participants, question, decision, rationale, affected, supersedes, status, key,
+                      signed=""):
     _existing_proposal(ws, branch)
     rel = f"decisions/{stage}.md"
     if stage not in STAGES:
@@ -261,7 +358,7 @@ def _record_on_branch(ws, branch, stage, kind, participants, question, decision,
         eid = _next_id(bws, ws)
         build.eid = eid
         return {rel: _with_entry(bws, stage, _format_entry(eid, kind, participants, question, decision, rationale,
-                                                          affected, supersedes, status, key))}
+                                                          affected, supersedes, status, key, signed))}
 
     with _log_lock(ws):
         if (known := find_decision(key, ws)):
@@ -420,6 +517,31 @@ def validate_tree(root, stage="all", before=None):
     return out
 
 
+def _check_new_ids(ws, wt, files):
+    """Reject a proposal that declares an ID that is malformed or already used on any branch (SR-022, DR-028)."""
+    import ids
+    texts = {rel: c for rel, c in files.items() if rel.startswith("model/") and rel.endswith(".sysml")}
+    existing = set().union(*(ids.declared_ids(f.read_text(encoding="utf-8")) for f in (wt / "model").glob("*.sysml")))
+    if problems := ids.check_proposal_ids(ws, existing, texts):
+        raise Rejected("nothing committed: " + "; ".join(problems))
+
+
+def visible_text(rel_path, text, ws=None):
+    """True when text passes the confidentiality filter; a hit is logged by filter_content."""
+    try:
+        filter_content(rel_path, text, ws or Workspace())
+    except Rejected:
+        return False
+    return True
+
+
+def visible_element(element_id, name, doc, ws=None):
+    """True when the element's text passes the confidentiality filter."""
+    import impact
+    ws = ws or Workspace()
+    return visible_text(impact.element_file(ws, element_id) or "model/", f"{name}\n{doc}", ws)
+
+
 def commit_changes(ws, branch, message, build, unlocked, session=None, validate=False, stage=None):
     """Commit the files returned by `build(worktree) -> {rel: content}` as one commit on `branch` (temporary worktree).
 
@@ -432,6 +554,7 @@ def commit_changes(ws, branch, message, build, unlocked, session=None, validate=
         failed = False
         try:
             files = build(wt)
+            _check_new_ids(ws, wt, files)
             stage = stage or default_stage(files)
             before = trace_violations(wt, stage)[0] if validate else None
             for rel, content in files.items():
@@ -611,7 +734,7 @@ async def confirm(ctx, message, timeout=None):
     Channel (operator setting SPECFLOW_CONFIRM_MODE): `elicit` (default) asks through the MCP client's elicitation UI;
     `oob` waits for a decision signed in a separate terminal (tools/confirm_oob.py); `auto` tries elicitation and falls
     back to `oob` if the client cannot elicit. No answer within SPECFLOW_CONFIRM_TIMEOUT seconds (default 120, 300 for
-    `oob`) aborts the call.
+    `oob`) aborts the call. Returns the signed confirmation record (request_id, principal, signature) for `oob`, else None.
     """
     import asyncio
 

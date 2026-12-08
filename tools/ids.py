@@ -38,6 +38,25 @@ def check_new_id(new_id, ws=None):
     return None
 
 
+def declared_ids(text):
+    """Every short name declared in SysML text, whether or not it follows the ID scheme."""
+    return set(re.findall(r"<'([^']+)'", text))
+
+
+def check_proposal_ids(ws, existing, texts):
+    """Problems with the IDs that `texts` (rel path -> content of model files) declare and `existing` does not.
+
+    A new ID must follow the scheme and must not be used in the model or in the history of any branch, so concurrent
+    proposals cannot hand out the same ID twice. IDs that already exist (also when moved between files) are not checked."""
+    fresh = sorted(set().union(*(declared_ids(t) for t in texts.values())) - set(existing)) if texts else []
+    if not fresh:
+        return []
+    used = used_ids(ws)
+    return [f"{i} does not follow the scheme (N|UC|SR|DR|SRC|STK)-<number>" if not core.ID_PATTERN.fullmatch(i)
+            else f"{i} is already used or was used before (any branch) and is never reused"
+            for i in fresh if not core.ID_PATTERN.fullmatch(i) or i in used]
+
+
 def main(argv):
     if len(argv) != 2 or argv[0] != "check":
         print(__doc__)

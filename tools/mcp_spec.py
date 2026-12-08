@@ -26,7 +26,7 @@ mcp_shared.register_prompts(mcp)
 @mcp.tool()
 def list_specs() -> list[dict]:
     """List scenarios with their file, line and ID tags."""
-    return tracecheck.load_scenarios()
+    return [s for s in tracecheck.load_scenarios() if core.visible_text(f"specs/features/{s['file']}", s["name"])]
 
 
 @mcp.tool()
@@ -37,6 +37,8 @@ def draft_scenarios(requirement_id: str) -> str:
     if requirement_id not in info:
         raise core.Rejected(f"unknown element ID: {requirement_id}")
     name, text = info[requirement_id]
+    if not core.visible_element(requirement_id, name, text):
+        raise core.Rejected("content excluded by confidentiality rule")
     return (f"  @{requirement_id}\n  Scenario: {name} (DRAFT)\n    # Requirement: {text}\n"
             f"    Given <precondition>\n    When <action>\n    Then <observable result>\n")
 

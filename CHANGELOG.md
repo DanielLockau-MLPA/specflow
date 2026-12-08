@@ -12,6 +12,25 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
+### Changed
+- The confidentiality filter now covers every tool that returns model, spec or decision content (`read_element`, `list_elements`,
+  `search`, `render`, `list_specs`, `draft_scenarios`, decision tools), not only `read_document`.
+- Proposal tools reject new IDs that are malformed or were used before on any branch (SR-022, DR-028).
+- Every L1 requirement is now exercised by a use case; the architecture documents how the prototype realises the guard parts.
+
+### Added
+- `impact(element_id)` tool on both MCP servers (SR-010).
+- WR-011: decision-log entries recorded with `SPECFLOW_CONFIRM_MODE=oob` carry the SSH-signed human confirmation
+  (`confirmed-by`, `confirmed-key`, `confirmed-on`, `confirmation-id`, `confirmation-signature`). `specflow decisions verify
+  [--json]` checks them; the optional gate setting `"decision_signatures": true` in `approvals/gates.json` fails a gate on
+  unsigned or invalid entries after the first signed one (earlier entries are legacy). Elicit-mode confirmations yield unsigned
+  entries. Removing or rotating a key in `approvals/keys/` invalidates the entries it signed.
+- WR-016: use cases name their performers in the `doc` of the subject and actor usages instead of `perform` statements, and nest
+  alternative flows in the main-flow step where they branch. `validate` warns (`unnamed-usage`) about `perform` statements in
+  use cases; the old form is still accepted until the next major version. `tools/migrate_use_cases.py [--map UC-01.altX=step]
+  [--out DIR | --in-place]` converts a model and aborts when use case IDs or action names would change. The agent instructions
+  template describes the pattern.
+
 ## [1.3.2] - 2026-12-08
 
 ### Added

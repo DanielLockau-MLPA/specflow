@@ -32,6 +32,7 @@ DATA = Path(os.environ.get("SPECFLOW_ROOT", ROOT)).resolve()
 SERVER = ROOT / "tools/node/node_modules/sysml-v2-lsp/dist/server/mcpServer.js"
 ID_DECL = re.compile(r"<'([A-Z]{1,3}-\d+)'?")
 REQ_DECL = re.compile(r"requirement\s+<'([A-Z]{1,3}-\d+)'>[^{;]*\{")
+USE_CASE_DECL = re.compile(r"use case\s+<'([A-Z]{1,3}-\d+)'>[^{;]*\{")
 
 
 async def sysml_mcp_backend(docs):
@@ -98,6 +99,22 @@ def _undocumented_requirements(path, text):
     return out
 
 
+def _unnamed_usages(path, text):
+    """Use cases must not contain `perform` statements: each creates an unnamed usage in a viewer (WR-016, DR-045)."""
+    out = []
+    for m in USE_CASE_DECL.finditer(text):
+        depth, i = 1, m.end()
+        while i < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        for p in re.finditer(r"\bperform\s+[\w.:]+\s*;", text[m.end():i]):
+            line = text.count("\n", 0, m.end() + p.start()) + 1
+            out.append({"file": path, "line": line, "column": 1, "severity": "warning", "code": "unnamed-usage",
+                        "message": f"'{p.group(0)}' creates an unnamed usage; name the performer in the actor doc instead "
+                                   "(tools/migrate_use_cases.py converts it)", "element": m.group(1)})
+    return out
+
+
 def collect():
     files = sorted(glob.glob(str(DATA / "model/*.sysml")))
     docs = {f: Path(f).read_text(encoding="utf-8") for f in files}
@@ -105,6 +122,7 @@ def collect():
     findings = asyncio.run(result) if asyncio.iscoroutine(result) else result
     for path, text in docs.items():
         findings += _undocumented_requirements(path, text)
+        findings += _unnamed_usages(path, text)
     for f in findings:
         f["element"] = f.get("element") or _element_at(docs.get(f["file"], ""), f["line"])
         f["file"] = str(Path(f["file"]).relative_to(DATA)) if Path(f["file"]).is_absolute() else f["file"]
