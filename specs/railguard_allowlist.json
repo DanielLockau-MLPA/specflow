@@ -11,8 +11,6 @@
     {"function": "tools/exectrace.py:main", "reason": "Railguard report CLI covered by tests/test_exectrace.py only (follow-up: scenario)"},
     {"function": "tools/mcp_model.py:list_elements", "reason": "MCP tool without a scenario that invokes it (follow-up)"},
     {"function": "tools/mcp_model.py:render", "reason": "MCP tool without a scenario that invokes it (follow-up)"},
-    {"function": "tools/mcp_model.py:trace", "reason": "MCP tool without a scenario that invokes it (follow-up)"},
-    {"function": "tools/mcp_model.py:validate", "reason": "MCP tool without a scenario that invokes it (follow-up)"},
     {"function": "tools/mcp_shared.py:register_prompts.<locals>.review", "reason": "MCP prompt without a scenario that invokes it (follow-up)"},
     {"function": "tools/mcp_spec.py:coverage", "reason": "MCP tool without a scenario that invokes it (follow-up)"},
     {"function": "tools/mcp_spec.py:list_specs", "reason": "MCP tool without a scenario that invokes it (follow-up)"},
