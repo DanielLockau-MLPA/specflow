@@ -15,6 +15,7 @@ Hand-written guides:
 | [ci.md](ci.md) | GitHub merge gate: `tools/ci.py`, workflow, rulesets, trust anchor |
 | [../CHANGELOG.md](../CHANGELOG.md) | Release history; update it on every version bump |
 | [waivers.md](waivers.md) | Accepting a trace gap with a signed, time-limited waiver |
+| [third-party-skills.md](third-party-skills.md) | Registering, reviewing and pinning third-party skills; review workbooks |
 | [retrospective.md](retrospective.md) | Findings from dogfooding the workflow |
 | [tooling-comparison.md](tooling-comparison.md) | Feature comparison with existing tools (build versus reuse, DL-025) |
 

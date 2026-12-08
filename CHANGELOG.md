@@ -12,7 +12,13 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
-nothing here
+### Added
+- `record_decision(..., branch?)` records a decision on an existing `proposal/*` branch (WR-012); decision IDs stay unique across branch and working tree.
+- `list_proposals` and `read_proposal_diff(branch, file?)` MCP tools (WR-013).
+- `trace(id, branch?)` and `validate(branch?, stage?)` evaluate a proposal branch; `propose_patch(..., stage?)` reports only trace violations the proposal introduces, split from pre-existing ones, with a stage default derived from the touched files (WR-013).
+- Tracecheck rule `decision-affected-dangling`: a decision's `affected` IDs must exist in the model (WR-012).
+- Confirmation shell heartbeat; an unanswered confirmation reports "confirmation channel not reachable" when no shell was running (WR-014).
+- `docs/third-party-skills.md`: policy for third-party skills; workbook export deferred (WR-015).
 
 ## [1.3.1] - 2026-12-04
 

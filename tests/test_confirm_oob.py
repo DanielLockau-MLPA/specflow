@@ -137,3 +137,17 @@ def test_shell_waits_without_deciding_and_ignores_expired(ws):
     sleeps = []
     confirm_oob.run_shell(ws, ws.key, ask=lambda _p: pytest.fail("asked about nothing"), sleep=sleeps.append, out=lambda *_: None, max_polls=3)
     assert len(sleeps) == 3 and not list(confirm_oob.pending_dir(ws).glob("*.sig"))
+
+
+@aio
+async def test_timeout_without_a_running_shell_names_the_missing_channel(ws):
+    with pytest.raises(core.ConfirmationChannelUnreachable, match="not reachable.*tools/confirm_oob.py"):
+        await confirm_oob.confirm(None, "Commit x", 0.2, ws)
+
+
+@aio
+async def test_timeout_with_a_running_shell_is_a_plain_timeout(ws):
+    confirm_oob.beat(ws)
+    with pytest.raises(core.ConfirmationTimeout) as e:
+        await confirm_oob.confirm(None, "Commit x", 0.2, ws)
+    assert not isinstance(e.value, core.ConfirmationChannelUnreachable)

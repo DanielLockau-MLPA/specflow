@@ -40,21 +40,37 @@ def register_common(mcp):
     @mcp.tool()
     async def record_decision(stage: str, kind: str, participants: list[str], question: str, decision: str,
                               rationale: str, affected: list[str], ctx: Context, supersedes: list[str] | None = None,
-                              status: str = "decided", request_key: str | None = None) -> str:
+                              status: str = "decided", request_key: str | None = None, branch: str | None = None) -> str:
         """Append a Q&A or review outcome to the decision log (kind 'qa' or 'review'). Needs human confirmation.
 
         Idempotent: pass a request_key of your own, or the content hash is used; repeating the call returns the existing DL ID
         without a new confirmation. `supersedes` lists DL IDs this entry replaces; status 'open' records a question still to be decided
-        (a later entry that supersedes it closes it)."""
+        (a later entry that supersedes it closes it). With `branch` (an existing proposal/* branch) the entry is committed to that
+        branch and `affected` may name elements that exist only there, so entry and change merge together; without it the entry
+        is written to the working tree and `affected` must exist there."""
         ws = core.Workspace()
         supersedes = supersedes or []
-        core.check_decision(stage, kind, affected, supersedes, status, ws)
         key = request_key or core.decision_key(stage, kind, participants, question, decision, rationale, affected, supersedes, status)
+        if branch:
+            core._existing_proposal(ws, branch)
+        else:
+            core.check_decision(stage, kind, affected, supersedes, status, ws)
         if (known := core.find_decision(key, ws)):
             return known["id"]
-        await core.confirm(ctx, f"Record {kind} decision for stage '{stage}': {decision}")
+        where = f" on branch {branch}" if branch else ""
+        await core.confirm(ctx, f"Record {kind} decision for stage '{stage}'{where}: {decision}")
         return core.record_decision(stage, kind, participants, question, decision, rationale, affected,
-                                    supersedes=supersedes, status=status, request_key=key)
+                                    supersedes=supersedes, status=status, request_key=key, branch=branch)
+
+    @mcp.tool()
+    def list_proposals() -> list[dict]:
+        """List proposal/* branches: base, tip, number of commits, whether merged into the checked-out branch, and changed files."""
+        return core.list_proposals()
+
+    @mcp.tool()
+    def read_proposal_diff(branch: str, file: str | None = None) -> str:
+        """Read the diff of a proposal branch against its merge base, optionally for one file."""
+        return core.read_proposal_diff(branch, file)
 
     @mcp.tool()
     async def propose_edit(path: str, content: str, branch: str, message: str, ctx: Context) -> dict:
@@ -70,19 +86,22 @@ def register_common(mcp):
         return {"branch": branch, "commit": core.propose_edit(path, content, branch, message), "status": "DRAFT"}
 
     @mcp.tool()
-    async def propose_patch(edits: list[dict[str, str]], branch: str, message: str, ctx: Context) -> dict:
+    async def propose_patch(edits: list[dict[str, str]], branch: str, message: str, ctx: Context,
+                            stage: str | None = None) -> dict:
         """Apply exact search/replace edits to one or more files as ONE proposal commit with ONE human confirmation.
 
         Each edit is {"path", "search", "replace"}; `search` must occur exactly once in the file at the branch tip.
         All edits apply or none. The patched tree is validated (model syntax/semantics and trace check) before the
-        commit; model errors abort, trace violations are returned in `validation`. Same baseline rules as propose_edit."""
+        commit; model errors abort. The trace check covers `stage` ('needs', 'model', 'spec' or 'all'; default: the stage of
+        the changed files) and `validation.trace` lists only the violations the proposal introduces (`first`), with the
+        number of pre-existing and resolved ones. Same baseline rules as propose_edit."""
         ws = core.Workspace()
         rels = sorted({ws.resolve(e.get("path", "")).relative_to(ws.root).as_posix() for e in edits})
         core.check_proposal_target(ws, branch, rels)
         note = " [UNLOCKED baseline files: re-approval required]" if (
             core.unlocked_branch(branch) and set(rels) & set(core.baseline_files(ws))) else ""
         await core.confirm(ctx, f"Patch {len(edits)} edit(s) in {', '.join(rels)} on branch {branch}{note}: {message}")
-        commit, report = core.propose_patch(edits, branch, message, ws)
+        commit, report = core.propose_patch(edits, branch, message, ws, stage=stage)
         return {"branch": branch, "commit": commit, "status": "DRAFT", "validation": report}
 
 

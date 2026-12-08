@@ -90,12 +90,36 @@ def _cleanup(ws, request_id):
         f.unlink(missing_ok=True)
 
 
+HEARTBEAT = "shell.alive"
+HEARTBEAT_GRACE = 15.0
+START_COMMAND = "uv run python tools/confirm_oob.py"
+
+
+def beat(ws):
+    """Mark the confirmation shell as running; called by the human's shell on every poll."""
+    d = pending_dir(ws)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / HEARTBEAT).write_text(str(time.time()), encoding="utf-8")
+
+
+def shell_seen_since(ws, since):
+    """True if a confirmation shell signalled that it was running at or after `since` (minus a grace period)."""
+    f = pending_dir(ws) / HEARTBEAT
+    try:
+        return float(f.read_text(encoding="utf-8")) >= since - HEARTBEAT_GRACE
+    except (OSError, ValueError):
+        return False
+
+
 async def confirm(ctx, message, timeout, ws=None):
     """Wait for a signed human decision; any outcome other than a valid signed approval aborts the call."""
     ws = ws or core.Workspace()
+    started = time.time()
     request_id = create_request(ws, message, timeout)
-    hint = (f"confirmation {request_id} pending: in a separate terminal run 'uv run python tools/confirm_oob.py' "
+    hint = (f"confirmation {request_id} pending: in a separate terminal run '{START_COMMAND}' "
             f"(or '... confirm_oob.py approve {request_id}')")
+    if not shell_seen_since(ws, started):
+        hint = "no confirmation terminal appears to be running; " + hint
     with contextlib.suppress(Exception):  # a missing log channel must not block the wait
         if ctx is not None:
             await ctx.info(hint)
@@ -111,6 +135,11 @@ async def confirm(ctx, message, timeout, ws=None):
             await asyncio.sleep(POLL_SECONDS)
     finally:
         _cleanup(ws, request_id)
+    if not shell_seen_since(ws, started):
+        raise core.ConfirmationChannelUnreachable(
+            f"confirmation channel not reachable: no signed human answer within the confirmation timeout ({timeout:g}s) and no "
+            f"confirmation terminal was running; start it in a separate terminal with '{START_COMMAND}' and repeat the call; "
+            "call aborted, nothing was changed")
     raise core.ConfirmationTimeout(f"no signed human answer within the confirmation timeout ({hint}); call aborted, nothing was changed")
 
 
@@ -163,6 +192,7 @@ def run_shell(ws, key, ask=input, sleep=time.sleep, out=print, poll=2.0, max_pol
     out(f"Watching {pending_dir(ws)} for requests (every {poll:g}s). Ctrl-C (or 'q' if currently in shell interaction) quits.")
     while max_polls is None or polls < max_polls:
         polls += 1
+        beat(ws)
         queue = _open_requests(ws, skipped)
         if not queue:
             sleep(poll)
@@ -172,7 +202,9 @@ def run_shell(ws, key, ask=input, sleep=time.sleep, out=print, poll=2.0, max_pol
             shown.add(req["id"])
             sys.stdout.write("\a")
         out(f"\nRequest {req['id']} ({len(queue)} open, {int(req['expires'] - time.time())}s left):\n  {req['message']}")
+        beat(ws)
         answer = ask("[a]pprove  [d]eny  [s]kip  [q]uit > ").strip().lower()
+        beat(ws)
         if answer in ("q", "quit"):
             return 0
         if answer in ("s", "skip", ""):

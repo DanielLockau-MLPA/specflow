@@ -126,6 +126,10 @@ class ConfirmationTimeout(Rejected):
     """No signed human answer arrived in time; the requested action was not performed."""
 
 
+class ConfirmationChannelUnreachable(ConfirmationTimeout):
+    """No confirmation terminal was running, so nobody could have answered; the action was not performed."""
+
+
 def _entries(ws):
     """All decision log entries as dicts: id, stage, text (the markdown block) and the `- key: value` fields."""
     d = ws.root / "decisions"
@@ -182,32 +186,91 @@ def check_decision(stage, kind, affected, supersedes, status, ws):
     _log_file(stage, ws)
 
 
+def _format_entry(eid, kind, participants, question, decision, rationale, affected, supersedes, status, key):
+    extra = (f"- status: {status}\n" if status != "decided" else "") + \
+            (f"- supersedes: {', '.join(supersedes)}\n" if supersedes else "")
+    return (f"\n## {eid}\n- date: {datetime.date.today().isoformat()}\n- type: {kind}\n- participants: {', '.join(participants)}\n"
+            f"- question: {question}\n- decision: {decision}\n- rationale: {rationale}\n- affected: {', '.join(affected)}\n"
+            f"{extra}- request-key: {key}\n")
+
+
+def _with_entry(ws, stage, entry):
+    f = _log_file(stage, ws)
+    head = f.read_text(encoding="utf-8") if f.exists() else f"# Decision log: {stage}\n\nAppend-only. Entries are never edited or deleted.\n"
+    return head + entry
+
+
 def record_decision(stage, kind, participants, question, decision, rationale, affected, ws=None, *,
-                    supersedes=(), status="decided", request_key=None):
+                    supersedes=(), status="decided", request_key=None, branch=None):
     """Append an entry. Idempotent: a repeated request key (client-supplied, else a content hash) returns the existing DL ID.
 
     `supersedes` lists DL IDs this entry replaces (a later entry also closes an OPEN item that way); `status` is
-    'decided' or 'open' (a question still to be decided)."""
+    'decided' or 'open' (a question still to be decided).
+
+    With `branch` (an existing proposal/* branch) the entry is committed to that branch instead of being written to the
+    working tree, and `affected` may name elements that exist only on that branch, so the entry merges with its change."""
     ws = ws or Workspace()
     supersedes = list(supersedes or ())
-    check_decision(stage, kind, affected, supersedes, status, ws)
     key = request_key or decision_key(stage, kind, participants, question, decision, rationale, affected, supersedes, status)
+    if branch:
+        return _record_on_branch(ws, branch, stage, kind, participants, question, decision, rationale, affected,
+                                 supersedes, status, key)
+    check_decision(stage, kind, affected, supersedes, status, ws)
     f = _log_file(stage, ws)
     f.parent.mkdir(exist_ok=True)
     with _log_lock(ws):
         if (known := find_decision(key, ws)):
             return known["id"]
         eid = f"DL-{len(_all_entries(ws)) + 1:03d}"
-        extra = (f"- status: {status}\n" if status != "decided" else "") + \
-                (f"- supersedes: {', '.join(supersedes)}\n" if supersedes else "")
-        entry = (f"\n## {eid}\n- date: {datetime.date.today().isoformat()}\n- type: {kind}\n- participants: {', '.join(participants)}\n"
-                 f"- question: {question}\n- decision: {decision}\n- rationale: {rationale}\n- affected: {', '.join(affected)}\n"
-                 f"{extra}- request-key: {key}\n")
-        if not f.exists():
-            f.write_text(f"# Decision log: {stage}\n\nAppend-only. Entries are never edited or deleted.\n", encoding="utf-8")
-        with f.open("a", encoding="utf-8") as fh:
-            fh.write(entry)
+        text = _with_entry(ws, stage, _format_entry(eid, kind, participants, question, decision, rationale, affected,
+                                                    supersedes, status, key))
+        f.write_text(text, encoding="utf-8")
     return eid
+
+
+def _next_id(*workspaces):
+    """The next free DL ID over the logs of all given workspaces, so a branch entry cannot reuse an ID of the working tree."""
+    top = max((int(i.split("-")[1]) for w in workspaces for i in _all_entries(w)), default=0)
+    return f"DL-{top + 1:03d}"
+
+
+class _Known(Exception):
+    def __init__(self, eid):
+        super().__init__(eid)
+        self.eid = eid
+
+
+def _existing_proposal(ws, branch):
+    if not re.fullmatch(r"proposal/[\w.\-/]+", branch):
+        raise Rejected("branch must match proposal/*")
+    if not git("branch", "--list", branch, cwd=ws.root):
+        raise Rejected(f"branch {branch} does not exist; propose the change first, then record the decision on its branch")
+
+
+def _record_on_branch(ws, branch, stage, kind, participants, question, decision, rationale, affected, supersedes, status, key):
+    _existing_proposal(ws, branch)
+    rel = f"decisions/{stage}.md"
+    if stage not in STAGES:
+        raise Rejected(f"unknown stage: {stage}")
+
+    def build(wt):
+        bws = Workspace(wt)
+        check_decision(stage, kind, affected, supersedes, status, bws)
+        if (known := find_decision(key, bws)):
+            raise _Known(known["id"])
+        eid = _next_id(bws, ws)
+        build.eid = eid
+        return {rel: _with_entry(bws, stage, _format_entry(eid, kind, participants, question, decision, rationale,
+                                                          affected, supersedes, status, key))}
+
+    with _log_lock(ws):
+        if (known := find_decision(key, ws)):
+            return known["id"]
+        try:
+            commit_changes(ws, branch, f"decision log ({stage}): {question[:60]}", build, [])
+        except _Known as k:
+            return k.eid
+    return build.eid
 
 
 def list_decisions(stage, ws=None, only="all"):
@@ -295,8 +358,42 @@ def check_proposal_target(ws, branch, rels):
     return unlocked
 
 
-def validate_tree(root):
-    """Model validation and trace check of a checkout (used on the proposal worktree). Returns a compact summary."""
+TRACE_STAGES = ("needs", "model", "spec", "all")
+
+
+def default_stage(rels):
+    """Trace stage that the changed files belong to: spec for specs/, needs for only needs/sources files, else model."""
+    rels = list(rels)
+    if any(r.startswith("specs/") for r in rels):
+        return "spec"
+    model = [r for r in rels if r.startswith("model/")]
+    if model and all(Path(r).name.startswith(("00_", "05_")) for r in model):
+        return "needs"
+    return "model"
+
+
+def trace_violations(root, stage="all"):
+    """Open trace violations of a checkout for one stage (or all), or None if the checker failed (second item: error text)."""
+    if stage not in TRACE_STAGES:
+        raise Rejected(f"stage must be one of {', '.join(TRACE_STAGES)}")
+    env = {**os.environ, "SPECFLOW_ROOT": str(root)}
+    cmd = [sys.executable, str(CODE_ROOT / "tools/tracecheck.py"), "check", "--json"] + ([] if stage == "all" else ["--stage", stage])
+    t = subprocess.run(cmd, capture_output=True, text=True, env=env, check=False)
+    try:
+        return json.loads(t.stdout)["violations"], ""
+    except (ValueError, KeyError):
+        return None, t.stderr.strip()[-500:]
+
+
+def _vkey(v):
+    return (v["stage"], v["rule"], v["element"], v["message"])
+
+
+def validate_tree(root, stage="all", before=None):
+    """Model validation and trace check of a checkout (used on the proposal worktree). Returns a compact summary.
+
+    The trace check covers `stage` only. With `before` (the violations of the tree without the change), the report
+    separates the violations the change introduced from those that already existed; `ok` and `first` then refer to the introduced ones."""
     env = {**os.environ, "SPECFLOW_ROOT": str(root)}
     out = {}
     r = subprocess.run([sys.executable, str(CODE_ROOT / "tools/validate_model.py"), "--json"], capture_output=True,
@@ -309,20 +406,25 @@ def validate_tree(root):
                         "warnings": sum(1 for f in findings if f.get("severity") == "warning")}
     except ValueError:
         out["model"] = {"ok": False, "errors": [r.stderr.strip()[-500:] or "validator failed"], "warnings": 0}
-    t = subprocess.run([sys.executable, str(CODE_ROOT / "tools/tracecheck.py"), "check", "--json"], capture_output=True,
-                       text=True, env=env, check=False)
-    try:
-        v = json.loads(t.stdout)["violations"]
-        out["trace"] = {"ok": not v, "violations": len(v), "first": v[:20]}
-    except (ValueError, KeyError):
-        out["trace"] = {"ok": False, "violations": None, "first": [t.stderr.strip()[-500:]]}
+    v, err = trace_violations(root, stage)
+    if v is None:
+        out["trace"] = {"stage": stage, "ok": False, "violations": None, "first": [err]}
+        return out
+    out["trace"] = {"stage": stage, "ok": not v, "violations": len(v), "first": v[:20]}
+    if before is not None:
+        old = {_vkey(x) for x in before}
+        new = {_vkey(x) for x in v}
+        introduced = [x for x in v if _vkey(x) not in old]
+        out["trace"].update({"ok": not introduced, "first": introduced[:20], "introduced": len(introduced),
+                             "preexisting": len(new & old), "resolved": len(old - new)})
     return out
 
 
-def commit_changes(ws, branch, message, build, unlocked, session=None, validate=False):
+def commit_changes(ws, branch, message, build, unlocked, session=None, validate=False, stage=None):
     """Commit the files returned by `build(worktree) -> {rel: content}` as one commit on `branch` (temporary worktree).
 
-    With `validate`, the result is validated in the worktree before the commit is made and the report is returned."""
+    With `validate`, the result is validated in the worktree before the commit is made and the report is returned.
+    The trace check covers `stage` (default: the stage of the changed files) and reports which violations the change introduces."""
     with tempfile.TemporaryDirectory() as tmp:
         wt = Path(tmp) / "wt"
         exists = bool(git("branch", "--list", branch, cwd=ws.root))
@@ -330,6 +432,8 @@ def commit_changes(ws, branch, message, build, unlocked, session=None, validate=
         failed = False
         try:
             files = build(wt)
+            stage = stage or default_stage(files)
+            before = trace_violations(wt, stage)[0] if validate else None
             for rel, content in files.items():
                 if rel.startswith("decisions/"):
                     _require_append_only(ws, rel, content, branch)
@@ -337,7 +441,7 @@ def commit_changes(ws, branch, message, build, unlocked, session=None, validate=
                 out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(content, encoding="utf-8")
                 git("add", rel, cwd=wt)
-            report = validate_tree(wt) if validate else None
+            report = validate_tree(wt, stage, before) if validate else None
             if report and not report["model"]["ok"]:
                 raise Rejected("nothing committed: the patched model does not validate: "
                                + json.dumps(report["model"]["errors"][:5]))
@@ -378,11 +482,12 @@ def apply_patch(text, edits_for_file):
     return text
 
 
-def propose_patch(edits, branch, message, ws=None, session=None, validate=True):
+def propose_patch(edits, branch, message, ws=None, session=None, validate=True, stage=None):
     """Apply exact search/replace edits (`path`, `search`, `replace`) to one or more files as one proposal commit.
 
     The edits apply to the branch tip (or HEAD if the branch does not exist yet). All edits succeed or none is
-    committed; model errors abort the proposal, trace violations are reported. Returns (commit, validation report)."""
+    committed; model errors abort the proposal, trace violations the proposal introduces are reported for `stage`
+    (default: the stage of the changed files). Returns (commit, validation report)."""
     ws = ws or Workspace()
     if not edits:
         raise Rejected("no edits given")
@@ -401,7 +506,7 @@ def propose_patch(edits, branch, message, ws=None, session=None, validate=True):
             out[rel] = apply_patch(f.read_text(encoding="utf-8"), es)
         return out
 
-    return commit_changes(ws, branch, message, build, unlocked, session, validate)
+    return commit_changes(ws, branch, message, build, unlocked, session, validate, stage)
 
 
 def element_span(text, element_id):
@@ -437,7 +542,7 @@ def element_span(text, element_id):
     return None
 
 
-def propose_element_edit(element_id, search, replace, branch, message, ws=None, session=None, validate=True):
+def propose_element_edit(element_id, search, replace, branch, message, ws=None, session=None, validate=True, stage=None):
     """Search/replace restricted to the declaration of one element (`search` must occur once inside it).
 
     Replacement text outside that element is impossible, so IDs and cross-references of other elements stay intact."""
@@ -456,7 +561,46 @@ def propose_element_edit(element_id, search, replace, branch, message, ws=None, 
         block = apply_patch(text[a:b], [{"path": f"{rels[0]}#{element_id}", "search": search, "replace": replace}])
         return {rels[0]: text[:a] + block + text[b:]}
 
-    return commit_changes(ws, branch, message, build, unlocked, session, validate)
+    return commit_changes(ws, branch, message, build, unlocked, session, validate, stage)
+
+
+@contextlib.contextmanager
+def checkout(ws, branch):
+    """Temporary detached worktree of an existing proposal/* branch, removed on exit; the working tree is untouched."""
+    _existing_proposal(ws, branch)
+    with tempfile.TemporaryDirectory() as tmp:
+        wt = Path(tmp) / "wt"
+        git("worktree", "add", "-q", "--detach", str(wt), branch, cwd=ws.root)
+        try:
+            yield wt
+        finally:
+            git("worktree", "remove", "--force", str(wt), cwd=ws.root)
+
+
+def list_proposals(ws=None):
+    """Proposal branches with base, tip, merge state and the files they change relative to the base."""
+    ws = ws or Workspace()
+    out = []
+    for name in git("for-each-ref", "--format=%(refname:short)", "refs/heads/proposal", cwd=ws.root).split():
+        base = git("merge-base", "HEAD", name, cwd=ws.root)
+        merged = subprocess.run(["git", "merge-base", "--is-ancestor", name, "HEAD"], cwd=ws.root, check=False).returncode == 0
+        files = [] if merged else git("diff", "--name-only", f"{base}..{name}", cwd=ws.root).split()
+        out.append({"branch": name, "base": base, "tip": git("rev-parse", name, cwd=ws.root),
+                    "subject": git("log", "-1", "--format=%s", name, cwd=ws.root),
+                    "commits": int(git("rev-list", "--count", f"{base}..{name}", cwd=ws.root)),
+                    "merged": merged, "files": files})
+    return out
+
+
+def read_proposal_diff(branch, path=None, ws=None, limit=60000):
+    """Unified diff of a proposal branch against its merge base with HEAD, optionally restricted to one file."""
+    ws = ws or Workspace()
+    _existing_proposal(ws, branch)
+    args = ["diff", f"{git('merge-base', 'HEAD', branch, cwd=ws.root)}..{branch}"]
+    if path:
+        args += ["--", ws.resolve(path).relative_to(ws.root).as_posix()]
+    text = filter_content(branch, git(*args, cwd=ws.root), ws)
+    return text if len(text) <= limit else text[:limit] + f"\n... truncated at {limit} characters; pass a path to read one file\n"
 
 
 # --- confirmation (DR-032) -----------------------------------------------------

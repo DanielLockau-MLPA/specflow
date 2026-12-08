@@ -191,6 +191,10 @@ def reference_findings(ws=None):
         if i not in id_info:
             v.append({"stage": "refs", "rule": "link-dangling", "element": i,
                       "message": "a link refers to an element that is not defined"})
+    for e in core._entries(ws):
+        for i in sorted({i for i in re.findall(r"\b[A-Z]{1,3}-\d+\b", e["fields"].get("affected", "")) if i not in id_info}):
+            v.append({"stage": "refs", "rule": "decision-affected-dangling", "element": f"{e['id']}:{i}",
+                      "message": f"{e['id']} names {i} as affected but no such element exists (it may be on an unmerged proposal branch)"})
     commits = set()
     for gate in approvals.gates(ws):
         for entry in approvals.gate_status(gate, ws)["roles"].values():

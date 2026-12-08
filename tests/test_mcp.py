@@ -279,7 +279,7 @@ def test_propose_patch_multi_file_atomic_and_validated(repo, monkeypatch):
     sh(repo, "git", "commit", "-q", "-m", "notes")
     seen = {}
 
-    def fake_validate(root):
+    def fake_validate(root, stage="all", before=None):
         seen["root"] = root
         return {"model": {"ok": True, "errors": [], "warnings": 0}, "trace": {"ok": True, "violations": 0, "first": []}}
     monkeypatch.setattr(core, "validate_tree", fake_validate)
@@ -299,7 +299,7 @@ def test_propose_patch_multi_file_atomic_and_validated(repo, monkeypatch):
 
 
 def test_propose_patch_aborts_on_model_errors(repo, monkeypatch):
-    monkeypatch.setattr(core, "validate_tree", lambda root: {"model": {"ok": False, "errors": ["boom"], "warnings": 0},
+    monkeypatch.setattr(core, "validate_tree", lambda root, stage="all", before=None: {"model": {"ok": False, "errors": ["boom"], "warnings": 0},
                                                              "trace": {"ok": True, "violations": 0, "first": []}})
     err, text = call("propose_patch", {"edits": [{"path": "inputs.txt", "search": "hello", "replace": "x"}],
                                        "branch": "proposal/q", "message": "m"})
@@ -324,7 +324,7 @@ def test_edit_element_is_confined_to_one_element(repo, monkeypatch):
     (repo / "model/a.sysml").write_text(src)
     sh(repo, "git", "add", "-A")
     sh(repo, "git", "commit", "-q", "-m", "m")
-    monkeypatch.setattr(core, "validate_tree", lambda root: {"model": {"ok": True, "errors": [], "warnings": 0},
+    monkeypatch.setattr(core, "validate_tree", lambda root, stage="all", before=None: {"model": {"ok": True, "errors": [], "warnings": 0},
                                                              "trace": {"ok": True, "violations": 0, "first": []}})
     args = {"element_id": "SR-002", "search": "same text", "replace": "new text", "branch": "proposal/e", "message": "m"}
     err, _ = call("edit_element", args)
@@ -333,3 +333,70 @@ def test_edit_element_is_confined_to_one_element(repo, monkeypatch):
     assert "new text" in new and "'same'" in new and "keep { brace" in new
     assert call("edit_element", {**args, "search": "nothing here"})[0]
     assert call("edit_element", {**args, "element_id": "SR-009"})[0]
+
+
+def _model_branch(repo, branch, element):
+    core.propose_edit("model/b.sysml", f"package B {{ requirement <'{element}'> Z {{ doc /* z */ }} }}\n", branch, "add")
+
+
+def test_decision_on_a_proposal_branch_cites_branch_only_elements(repo):
+    _model_branch(repo, "proposal/d", "SR-009")
+    with pytest.raises(core.Rejected, match="unknown element ID: SR-009"):
+        core.record_decision("model", "review", ["a"], "q", "d", "r", ["SR-009"])
+    eid = core.record_decision("model", "review", ["a"], "q", "d", "r", ["SR-009"], branch="proposal/d", request_key="k1")
+    assert eid == "DL-001" and not (repo / "decisions").exists()
+    assert "affected: SR-009" in core.git("show", "proposal/d:decisions/model.md", cwd=repo)
+    assert core.record_decision("model", "review", ["a"], "q", "d", "r", ["SR-009"], branch="proposal/d", request_key="k1") == eid
+    assert core.git("rev-list", "--count", "HEAD..proposal/d", cwd=repo) == "2"
+    with pytest.raises(core.Rejected, match="does not exist"):
+        core.record_decision("model", "review", ["a"], "q", "d", "r", [], branch="proposal/none")
+
+
+def test_decision_ids_do_not_collide_between_branch_and_working_tree(repo):
+    _model_branch(repo, "proposal/n", "SR-009")
+    core.record_decision("model", "qa", ["a"], "q1", "d", "r", [])
+    assert core.record_decision("model", "qa", ["a"], "q2", "d", "r", [], branch="proposal/n") == "DL-002"
+
+
+def test_dangling_decision_reference_is_a_refs_violation(repo, monkeypatch):
+    import tracecheck
+    (repo / "decisions").mkdir()
+    (repo / "decisions/model.md").write_text("# Decision log: model\n\n## DL-001\n- affected: SR-777\n")
+    monkeypatch.setattr(tracecheck, "read_model", dict)
+    monkeypatch.setattr(tracecheck, "ids_and_names", lambda m: ({}, {}))
+    monkeypatch.setattr(tracecheck, "link_statements", lambda s: [])
+    import approvals
+    monkeypatch.setattr(approvals, "gates", lambda ws: [])
+    found = tracecheck.reference_findings(core.Workspace())
+    assert [(v["rule"], v["element"]) for v in found] == [("decision-affected-dangling", "DL-001:SR-777")]
+
+
+def test_list_proposals_and_read_diff(repo):
+    _model_branch(repo, "proposal/l", "SR-008")
+    info = {p["branch"]: p for p in core.list_proposals()}["proposal/l"]
+    assert info["files"] == ["model/b.sysml"] and info["commits"] == 1 and not info["merged"]
+    diff = core.read_proposal_diff("proposal/l")
+    assert "+package B" in diff and "SR-008" in diff
+    assert "+package B" in core.read_proposal_diff("proposal/l", "model/b.sysml")
+    assert core.read_proposal_diff("proposal/l", "model/a.sysml") == ""
+    with pytest.raises(core.Rejected):
+        core.read_proposal_diff("main")
+    sh(repo, "git", "merge", "-q", "proposal/l")
+    assert {p["branch"]: p for p in core.list_proposals()}["proposal/l"]["merged"]
+
+
+def test_default_stage_follows_the_changed_files():
+    assert core.default_stage(["specs/features/a.feature", "model/00_needs.sysml"]) == "spec"
+    assert core.default_stage(["model/00_needs.sysml", "model/05_sources.sysml"]) == "needs"
+    assert core.default_stage(["model/30_design_requirements.sysml", "decisions/model.md"]) == "model"
+
+
+def test_trace_report_separates_introduced_from_preexisting(tmp_path, monkeypatch):
+    def v(rule, element):
+        return {"stage": "model", "rule": rule, "element": element, "message": "m"}
+    old = [v("a", "DR-1"), v("b", "DR-2")]
+    monkeypatch.setattr(core, "trace_violations", lambda root, stage="all": ([v("a", "DR-1"), v("c", "DR-3")], ""))
+    trace = core.validate_tree(tmp_path, "model", old)["trace"]
+    assert trace["stage"] == "model" and not trace["ok"] and trace["violations"] == 2
+    assert [x["element"] for x in trace["first"]] == ["DR-3"]
+    assert (trace["introduced"], trace["preexisting"], trace["resolved"]) == (1, 1, 1)

@@ -64,9 +64,9 @@ Any MCP client works: configure a stdio server with the same command, arguments 
 | model | `list_elements(kind?)` | IDs and names; kinds N, UC, SR, DR, SRC, STK |
 | model | `read_element(id)` | element text and kind |
 | model | `search(query)` | find elements by text |
-| model | `trace(id)` | trace relations in both directions |
+| model | `trace(id, branch?)` | trace relations in both directions; with `branch` (a `proposal/*` branch) on the proposal's model and scenarios |
 | model | `orphans()` | elements with no trace link at all |
-| model | `validate()` | parser findings with file, line, severity and element ID |
+| model | `validate(branch?, stage?)` | parser findings with file, line, severity and element ID; with `branch` the proposal is validated and `trace` splits the violations of `stage` (default `model`) into introduced and pre-existing ones |
 | model | `render(view?)` | Mermaid views of the model |
 | model | `request_model_draft()` | starts drafting; refused without a G1 baseline and a recorded Q&A |
 | spec | `list_specs()` | features and scenarios with ID tags |
@@ -74,9 +74,10 @@ Any MCP client works: configure a stdio server with the same command, arguments 
 | spec | `run()` | execute the specs |
 | spec | `coverage(format)` | coverage report |
 | both | `read_document(path)` | read an input document, labelled untrusted |
-| both | `list_decisions(stage, only)`, `get_decision(request_key)`, `record_decision(..., supersedes, status, request_key)` | decision log; `only` is `all`, `current` (hides superseded) or `open`; `record_decision` is idempotent per request key (default: content hash), so a retry after a timeout returns the existing DL ID without a new confirmation |
+| both | `list_decisions(stage, only)`, `get_decision(request_key)`, `record_decision(..., supersedes, status, request_key, branch?)` | decision log; `only` is `all`, `current` (hides superseded) or `open`; `record_decision` is idempotent per request key (default: content hash), so a retry after a timeout returns the existing DL ID without a new confirmation. With `branch` (an existing `proposal/*` branch) the entry is committed to that branch and `affected` may name elements that exist only there, so entry and change merge together; the trace stage `refs` reports `decision-affected-dangling` if an affected ID is still unknown after the merge |
+| both | `list_proposals()`, `read_proposal_diff(branch, file?)` | read-only: `proposal/*` branches with base, tip, commit count, merge state and changed files; the diff of one proposal against its merge base |
 | both | `propose_edit(path, content, branch, message)` | commit a whole file to a `proposal/*` branch |
-| both | `propose_patch(edits, branch, message)` | exact search/replace edits (`path`, `search`, `replace`; `search` must match exactly once) across several files as one commit and one confirmation; all or nothing. The patched tree is validated before the commit: model errors abort it, trace violations are returned in `validation` |
+| both | `propose_patch(edits, branch, message, stage?)` | exact search/replace edits (`path`, `search`, `replace`; `search` must match exactly once) across several files as one commit and one confirmation; all or nothing. The patched tree is validated before the commit: model errors abort it. The trace check covers `stage` (`needs`, `model`, `spec` or `all`; default: the stage of the changed files) and `validation.trace` lists the violations the proposal introduces (`first`, `introduced`) apart from the pre-existing and resolved ones (`preexisting`, `resolved`) |
 | model | `edit_element(element_id, search, replace, branch, message)` | search/replace confined to the declaration of one element, so nothing else can change; validated like `propose_patch` |
 | both | `approval_status()` | read-only status of approvals and gates |
 
@@ -139,6 +140,8 @@ Out-of-band flow:
 
    The shell polls `.specflow/pending/`, rings the terminal bell and shows each new request in arrival order with its full text and the time left. Answer `a` (approve), `d` (deny), `s` (skip, the request stays pending for the agent's timeout) or `q` (quit). It signs each decision with your SSH key (`--key`, else `git config user.signingkey`) and never decides on its own. It refuses to run without an interactive terminal. For scripts and one-off use, `confirm_oob.py list`, `approve <id>` and `deny <id>` write the same signed answers.
 3. The server verifies the signature against `approvals/keys/<principal>.pub`; the principal must hold a role in `approvals/roles.json`. The signed text contains the request ID and the SHA-256 of the exact request message, so a signature cannot be reused for another request or another message. An invalid, unknown or missing signature, a denial or a timeout aborts the call.
+
+Unreachable channel: the shell touches `.specflow/pending/shell.alive` on every poll. If a confirmation times out and no shell ran during the wait, the error says `confirmation channel not reachable` and names the start command; a timeout with a running shell is a plain "no signed human answer" timeout. In both cases nothing was changed.
 
 Client timeout: the MCP client aborts a tool call after its own timeout (Copilot CLI: the `timeout` field of a server entry, in milliseconds, or `copilot mcp add --timeout <ms>`), which can be shorter than the server's wait. If a confirmation call fails with `MCP error -32001: Request timed out`, set `"timeout"` on both servers above `SPECFLOW_CONFIRM_TIMEOUT` (for example `"timeout": 360000`) and run `confirm_oob.py` (the shell) in the second terminal before the agent starts the call.
 

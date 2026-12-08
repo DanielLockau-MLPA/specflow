@@ -92,3 +92,13 @@ Append-only. Entries are never edited or deleted.
 - rationale: Keeps the gate language independent (SR-018, DR-036) and lets embedded projects supply their own inventory and profiler data; argv lists avoid shell injection; the complete flag makes the limits of a sampled trace visible instead of silently weakening the gate; config in gated files prevents the agent from loosening the check. An nm-based example provider is in docs/examples/railguard.
 - affected: SR-018, DR-036, DR-037, DR-038
 - request-key: pluggable-railguard-design
+
+## DL-029
+- date: 2026-12-08
+- type: review
+- participants: DanielLockau-MLPA, agent
+- question: WR-015: how are third-party agent skills handled, and is a workbook export of the trace data needed now?
+- decision: Third-party skills follow a documentation-only policy (docs/third-party-skills.md): register in .github/skills/REGISTER.md, pin the version, review the content, record the adoption with record_decision, and treat skill output as untrusted. The workbook (spreadsheet) export of trace data is deferred; no tooling is added for it now.
+- rationale: The policy closes the governance gap without code or new dependencies. The export needs heavy tooling and has no approved use case; it is revisited when a stakeholder needs it. Released as part of 1.3.2.
+- affected: 
+- request-key: WR-015-third-party-skills-policy

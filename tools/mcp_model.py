@@ -5,6 +5,7 @@
 
 Run (stdio): uv run python tools/mcp_model.py
 """
+import contextlib
 import json
 import os
 import subprocess
@@ -64,13 +65,32 @@ def search(query: str) -> list[dict]:
     return [{"id": i, "name": n} for i, (n, d) in sorted(_info().items()) if q in n.lower() or q in d.lower()]
 
 
+@contextlib.contextmanager
+def _on_branch(branch):
+    """Run the body against a temporary checkout of a proposal branch (SPECFLOW_ROOT points there); no-op without a branch."""
+    if not branch:
+        yield core.ROOT
+        return
+    with core.checkout(core.Workspace(), branch) as wt:
+        old = os.environ.get("SPECFLOW_ROOT")
+        os.environ["SPECFLOW_ROOT"] = str(wt)
+        try:
+            yield wt
+        finally:
+            if old is None:
+                os.environ.pop("SPECFLOW_ROOT", None)
+            else:
+                os.environ["SPECFLOW_ROOT"] = old
+
+
 @mcp.tool()
-def trace(element_id: str) -> dict:
-    """Return the upstream and downstream trace links of an element."""
-    id_info, links, allocated = tracecheck.load_model()
-    if element_id not in id_info:
-        raise core.Rejected(f"unknown element ID: {element_id}")
-    scenarios = [f"{s['file']}:{s['line']}" for s in tracecheck.load_scenarios() if element_id in s["tags"]]
+def trace(element_id: str, branch: str | None = None) -> dict:
+    """Return the upstream and downstream trace links of an element. With `branch` (a proposal/* branch) the proposal's model and scenarios are used."""
+    with _on_branch(branch):
+        id_info, links, allocated = tracecheck.load_model()
+        if element_id not in id_info:
+            raise core.Rejected(f"unknown element ID: {element_id}")
+        scenarios = [f"{s['file']}:{s['line']}" for s in tracecheck.load_scenarios() if element_id in s["tags"]]
     return {"id": element_id,
             "upstream": sorted(f"{verb} {b}" for a, verb, b in links if a == element_id),
             "downstream": sorted(f"{a} {verb}" for a, verb, b in links if b == element_id),
@@ -85,14 +105,23 @@ def orphans() -> list[dict]:
 
 
 @mcp.tool()
-def validate() -> dict:
-    """Validate the model with the parser backend; findings carry file, line, severity and element ID."""
-    r = subprocess.run([sys.executable, str(core.CODE_ROOT / "tools/validate_model.py"), "--json"], capture_output=True,
-                       text=True, env={**os.environ, "SPECFLOW_ROOT": str(core.ROOT)}, check=False)
-    if r.returncode > 1:
-        raise core.Rejected(r.stderr.strip() or "validation backend failed")
-    report = json.loads(r.stdout)
-    return {"ok": r.returncode == 0, "exit_code": r.returncode, **report}
+def validate(branch: str | None = None, stage: str | None = None) -> dict:
+    """Validate the model with the parser backend; findings carry file, line, severity and element ID.
+
+    With `branch` (a proposal/* branch) the proposal is validated, and `trace` reports the violations of `stage`
+    ('needs', 'model', 'spec' or 'all'; default 'model') split into those the proposal introduces and pre-existing ones."""
+    with _on_branch(branch) as root:
+        r = subprocess.run([sys.executable, str(core.CODE_ROOT / "tools/validate_model.py"), "--json"], capture_output=True,
+                           text=True, env={**os.environ, "SPECFLOW_ROOT": str(root)}, check=False)
+        if r.returncode > 1:
+            raise core.Rejected(r.stderr.strip() or "validation backend failed")
+        report = json.loads(r.stdout)
+        out = {"ok": r.returncode == 0, "exit_code": r.returncode, **report}
+        if branch:
+            stage = stage or "model"
+            before, _err = core.trace_violations(core.ROOT, stage)
+            out["trace"] = core.validate_tree(root, stage, before)["trace"]
+    return out
 
 
 @mcp.tool()
