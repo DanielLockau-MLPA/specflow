@@ -72,6 +72,12 @@ class World:
             shutil.copytree(CODE_ROOT / rel, self.root / rel, ignore=shutil.ignore_patterns("__pycache__"))
         (self.root / "approvals/keys").mkdir(parents=True)
         shutil.copy(CODE_ROOT / "approvals/gates.json", self.root / "approvals/gates.json")
+        # the scenarios need the full example role set, whatever roles the project itself defines for G1-G3
+        cfg = self.read_json("approvals/gates.json")
+        for gate in cfg["gates"].values():
+            if "requirements-owner" in gate["roles"]:
+                gate["roles"] = list(ALL_ROLES)
+        self.write_json("approvals/gates.json", cfg)
         for name in ("alice", "bob", "agent-1"):
             shutil.copy(self.keys.public(name), self.root / "approvals/keys" / f"{name}.pub")
         self.write_json("approvals/roles.json", {"alice": ALL_ROLES, "bob": ["reviewer"], "agent-1": []})
