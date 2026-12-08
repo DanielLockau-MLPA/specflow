@@ -91,6 +91,7 @@ package Architecture {
     part def GitRepository { doc /* Workspace and version control, including host-side ref protection. Outside the boundary. */ port files : WorkspacePort; port git : GitPort[*]; }
 
     part def Toolchain {
+        doc /* Prototype realisation: InputGuard, WorkspaceGuard and ConfidentialityFilter are functions of the shared core (specflow_core, mcp_shared) used in-process by both MCP servers, not separate processes. PromptLibrary is registered on each MCP server. ApprovalService and ApprovalTagStore are realised by the approvals and approve modules. OperatorConfiguration is read from environment variables and .specflow/exclusions.json. The parts and their interfaces are normative; process boundaries are not. */
         part modelMcp : ModelMcpServer;
         part specMcp : SpecMcpServer;
         part specRunner : SpecRunner;
