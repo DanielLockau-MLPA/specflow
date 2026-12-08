@@ -2,19 +2,19 @@
   "allow_single_person": true,
   "gates": {
     "G1": {
-      "scope": ["model/00_needs.sysml", "model/05_sources.sysml"],
-      "roles": ["requirements-owner", "systems-engineer", "reviewer", "agent-operator", "quality-management", "information-security", "implementation-team"],
+      "scope": ["model/00_needs.sysml", "model/05_sources.sysml", "model/01_trace_metadata.sysml", "model/10_use_cases.sysml", "model/20_system_requirements.sysml"],
+      "roles": ["requirements-owner", "systems-engineer", "quality-management", "information-security", "implementation-team"],
       "trace": ["needs"]
     },
     "G2": {
       "scope": ["model/"],
-      "roles": ["requirements-owner", "systems-engineer", "reviewer", "agent-operator", "quality-management", "information-security", "implementation-team"],
+      "roles": ["requirements-owner", "systems-engineer", "quality-management", "information-security", "implementation-team"],
       "trace": ["needs", "model"],
       "pilot": true
     },
     "G3": {
       "scope": ["specs/features/"],
-      "roles": ["requirements-owner", "systems-engineer", "reviewer", "agent-operator", "quality-management", "information-security", "implementation-team"],
+      "roles": ["requirements-owner", "systems-engineer", "quality-management", "information-security", "implementation-team"],
       "trace": ["needs", "model", "spec"]
     },
     "G4": {
