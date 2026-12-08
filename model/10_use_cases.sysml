@@ -117,7 +117,10 @@ package ProjectUseCases {
     #Exercises dependency 'UC-01 exercises SR-001' from ElicitRequirements to SystemRequirements::QAndABeforeDrafting;
     #Exercises dependency 'UC-01 exercises SR-007' from ElicitRequirements to SystemRequirements::DecisionLog;
     #Exercises dependency 'UC-01 exercises SR-043' from ElicitRequirements to SystemRequirements::UntrustedInputHandling;
+    #Exercises dependency 'UC-01 exercises SR-042' from ElicitRequirements to SystemRequirements::RestrictedFileAccess;
+    #Exercises dependency 'UC-01 exercises SR-044' from ElicitRequirements to SystemRequirements::NoSecretsToLlm;
     #Exercises dependency 'UC-02 exercises SR-002' from DraftModel to SystemRequirements::DraftModelFromBaseline;
+    #Exercises dependency 'UC-02 exercises SR-011' from DraftModel to SystemRequirements::AgentAccessViaMcp;
     #Exercises dependency 'UC-02 exercises SR-004' from DraftModel to SystemRequirements::ValidateModel;
     #Exercises dependency 'UC-02 exercises SR-040' from DraftModel to SystemRequirements::NoAgentWriteToBaseline;
     #Exercises dependency 'UC-03 exercises SR-005' from ReviewAndApproveModel to SystemRequirements::CoverageReport;
@@ -349,6 +352,7 @@ package ProjectUseCases {
     #Exercises dependency 'UC-06 exercises SR-008' from ReviewAndApproveSpecification to SystemRequirements::ApprovalGates;
     #Exercises dependency 'UC-06 exercises SR-031' from ReviewAndApproveSpecification to SystemRequirements::SegregationOfDuties;
     #Exercises dependency 'UC-07 exercises SR-004' from CheckCoverage to SystemRequirements::ValidateModel;
+    #Exercises dependency 'UC-07 exercises SR-018' from CheckCoverage to SystemRequirements::NoUnexecutedImplementation;
     #Exercises dependency 'UC-07 exercises SR-005' from CheckCoverage to SystemRequirements::CoverageReport;
     #Exercises dependency 'UC-03 exercises SR-015' from ReviewAndApproveModel to SystemRequirements::TraceGateEnforcement;
     #Exercises dependency 'UC-06 exercises SR-015' from ReviewAndApproveSpecification to SystemRequirements::TraceGateEnforcement;
@@ -358,10 +362,12 @@ package ProjectUseCases {
     #Exercises dependency 'UC-08 exercises SR-030' from ChangeApprovedBaseline to SystemRequirements::ChangeRecords;
     #Exercises dependency 'UC-08 exercises SR-040' from ChangeApprovedBaseline to SystemRequirements::NoAgentWriteToBaseline;
     #Exercises dependency 'UC-09 exercises SR-005' from ReviewSecurityConstraints to SystemRequirements::CoverageReport;
+    #Exercises dependency 'UC-10 exercises SR-020' from AuditHistory to SystemRequirements::OpenFormats;
     #Exercises dependency 'UC-10 exercises SR-030' from AuditHistory to SystemRequirements::ChangeRecords;
     #Exercises dependency 'UC-10 exercises SR-032' from AuditHistory to SystemRequirements::RequirementsToTestEvidence;
     #Exercises dependency 'UC-10 exercises SR-041' from AuditHistory to SystemRequirements::TamperEvidentBaselines;
 
+    #Exercises dependency 'UC-11 exercises SR-022' from VerifyTraceability to SystemRequirements::UnambiguousIds;
     #Exercises dependency 'UC-11 exercises SR-013' from VerifyTraceability to SystemRequirements::ModelTraceCompleteness;
     #Exercises dependency 'UC-11 exercises SR-014' from VerifyTraceability to SystemRequirements::SpecTraceCompleteness;
     #Exercises dependency 'UC-11 exercises SR-015' from VerifyTraceability to SystemRequirements::TraceGateEnforcement;
