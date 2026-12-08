@@ -183,6 +183,11 @@ package DesignRequirements {
         attribute :>> kind = Kind::normative;
     }
 
+    requirement <'DR-045'> UseCasePattern : DesignRequirement {
+        doc /* Use cases shall name the performers of their steps in the documentation of the subject and actor usages and shall nest an alternative flow in the main-flow step where it branches; they shall not contain perform statements. Model validation shall warn about perform statements in use cases, and a migration tool shall convert the old form, aborting when use case IDs or action names would change. The old form stays accepted until the next major version. */
+        attribute :>> kind = Kind::functional;
+    }
+
     // Quality and format
     requirement <'DR-027'> ViewExport : DesignRequirement {
         doc /* The system shall export diagrams as Mermaid text and provide model files loadable in SysON for graphical review. */
@@ -349,6 +354,10 @@ package DesignRequirements {
     #derivation connection 'DR-044 derives SR-030' {
         end #original ::> ChangeRecords;
         end #derive ::> DecisionSignature;
+    }
+    #derivation connection 'DR-045 derives SR-004' {
+        end #original ::> ValidateModel;
+        end #derive ::> UseCasePattern;
     }
     #derivation connection 'DR-022 derives SR-001' {
         end #original ::> QAndABeforeDrafting;

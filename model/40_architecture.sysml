@@ -220,6 +220,7 @@ package Architecture {
     satisfy CiMergeGate by context.toolchain.reviewCli;
     satisfy ReferenceValidatorBackend by context.toolchain.modelMcp;
     satisfy ReferenceValidatorRequired by context.toolchain.reviewCli;
+    satisfy UseCasePattern by context.toolchain.reviewCli;
     satisfy StandardTraceNotation by context.toolchain.traceService;
     satisfy TraceIndex by context.toolchain.traceService;
     satisfy TraceRules by context.toolchain.traceService;
