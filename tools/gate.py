@@ -49,7 +49,9 @@ def _changed_elements(ws, sha, scope):
     for name in filter(None, names):
         diff = core.git("diff", "-U0", f"{sha}^", sha, "--", name, cwd=ws.root, check=False)
         if not name.endswith(".sysml"):
-            ids.update(ID_RE.findall(diff))
+            # scenario tags name the elements a scenario verifies; IDs inside step code or scenario text are only examples
+            if name.endswith(".feature"):
+                ids.update(i for line in diff.split("\n") if re.match(r"\+\s*@", line) for i in ID_RE.findall(line))
             continue
         text = core.git("show", f"{sha}:{name}", cwd=ws.root, check=False).split("\n")
         for m in re.finditer(r"^@@ -\S+ \+(\d+)(?:,(\d+))?", diff, re.MULTILINE):

@@ -20,6 +20,9 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 - Confirmation shell heartbeat; an unanswered confirmation reports "confirmation channel not reachable" when no shell was running (WR-014).
 - `docs/third-party-skills.md`: policy for third-party skills; workbook export deferred (WR-015).
 
+### Fixed
+- The gate's "unreviewed AI-authored content" report no longer lists IDs that only appear inside step code or scenario text; in feature files only the scenario tags count.
+
 ## [1.3.1] - 2026-12-04
 
 ### Changed
