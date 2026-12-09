@@ -106,7 +106,7 @@ def migrate(context):
 @when("the migration renames an action")
 def migration_renames(context):
     original = migrate_use_cases.migrate_text
-    migrate_use_cases.migrate_text = lambda text, mapping=None, left=None: text.replace("altOther", "altRenamed")
+    migrate_use_cases.migrate_text = lambda text, mapping=None, left=None, performers=False: text.replace("altOther", "altRenamed")
     try:
         migrate_use_cases.migrate(context.root)
         context.error = None
