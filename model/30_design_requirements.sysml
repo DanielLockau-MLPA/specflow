@@ -193,6 +193,10 @@ package DesignRequirements {
         doc /* The system shall export diagrams as Mermaid text and provide model files loadable in SysON for graphical review. */
         attribute :>> kind = Kind::functional;
     }
+    requirement <'DR-046'> SysonNormalisation : DesignRequirement {
+        doc /* Text exported from SysON shall be normalised to the repository form (a step that SysON splits into a reference and a separate definition is folded back, tab indentation is converted), and a report shall list the elements and action names that were added or removed against the files in model/ together with a unified diff. The normaliser shall never write into model/ or another gated path; changes reach the model only through a model-mcp proposal. */
+        attribute :>> kind = Kind::functional;
+    }
     requirement <'DR-028'> StableIdScheme : DesignRequirement {
         doc /* IDs shall be declared as SysML short names, follow the pattern <PREFIX>-<number> with the prefixes N, SRC, STK, UC, SR and DR, be unique across the workspace, and never be reused after deletion. */
         attribute :>> kind = Kind::quality;
@@ -394,6 +398,10 @@ package DesignRequirements {
     #derivation connection 'DR-027 derives SR-009' {
         end #original ::> RenderViews;
         end #derive ::> ViewExport;
+    }
+    #derivation connection 'DR-046 derives SR-009' {
+        end #original ::> RenderViews;
+        end #derive ::> SysonNormalisation;
     }
     #derivation connection 'DR-028 derives SR-022' {
         end #original ::> UnambiguousIds;
