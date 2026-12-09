@@ -12,6 +12,15 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-09
+
+### Added
+- `specflow syson normalize|diff`: normalises text exported from SysON (folds `then X;` plus a separate `action X;` back to `then action X;`, converts tabs) and reports added and removed element IDs and action names against `model/` with a unified diff. It refuses to write into gated paths (WR-022, DR-046).
+- Validation warning `unknown-performer` for a performer reference that names neither the subject nor an actor of its use case (WR-019).
+
+### Changed
+- Use cases name the performer of a step with a named reference `ref part performer_<actor> :> <actor>;` inside the action, so viewers show performers on the action nodes without extra perform nodes (WR-019, DR-045). `migrate_use_cases.py --performers` converts the `Performs:` documentation form; the old forms stay accepted until the next major version. The migration also normalises SysON's split step notation.
+
 ## [1.5.0] - 2026-12-09
 
 ### Added
@@ -115,7 +124,8 @@ First tagged release: needs, SysML v2 model, Gherkin specification and implement
 - Agent instructions: `AGENTS.md` and `SKILL.md` installed by `setup.sh --install-agent-docs`; `smoke.py` setup check.
 - Use in external workspaces through `SPECFLOW_ROOT`; MIT license with SPDX headers.
 
-[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.3.2...v1.4.0

@@ -97,6 +97,8 @@ To run SysOn via docker, execute `docker compose -f tools/syson/docker-compose.y
 
 The `.sysml` files in git remain the source of truth.
 
+SysON exports a step written as `then action X;` as `then X;` plus a separate `action X;`. `specflow syson normalize FILE... [--out DIR]` folds that back and converts tabs; `specflow syson diff PULLED_DIR [--json]` normalises the files of a downloaded directory and reports, per file, the element IDs and action names that were added or removed against `model/` together with a unified diff (exit status 1 when anything differs). Both commands only report: `--out` refuses `model/`, `specs/`, `approvals/` and `decisions/`, and a change reaches the model through a `model-mcp` proposal.
+
 ## Conventions
 
 - IDs are SysML short names: `SRC-` requirement source, `STK-` stakeholder, `N-` need, `UC-` use case, `SR-` L1 requirement, `DR-` L2 requirement.

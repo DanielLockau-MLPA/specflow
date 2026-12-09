@@ -53,6 +53,29 @@ def test_unnamed_usage_warning_names_the_use_case():
 def test_migration_aborts_when_an_action_name_changes(monkeypatch, tmp_path):
     (tmp_path / "model").mkdir()
     (tmp_path / "model/a.sysml").write_text(OLD)
-    monkeypatch.setattr(mig, "migrate_text", lambda text, mapping=None, left=None: text.replace("altOther", "altX"))
+    monkeypatch.setattr(mig, "migrate_text", lambda text, mapping=None, left=None, performers=False: text.replace("altOther", "altX"))
     with pytest.raises(SystemExit, match="action names changed"):
         mig.migrate(tmp_path)
+
+
+def test_performers_become_named_references_in_the_steps():
+    left = []
+    new = mig.migrate_text(OLD, {"UC-01.altOther": "record"}, left, performers=True)
+    assert "Performs:" not in new and "perform " not in new and left == []
+    assert "subject system : ProjectSystem;" in new and "actor ai : AiAgent;" in new
+    assert "action ask {\n                ref part performer_ai :> ai;" in new
+    assert "then action record {\n                ref part performer_system :> system;" in new
+    assert mig.migrate_text(new, performers=True) == new
+    assert validate_model._unknown_performers("m.sysml", new) == []
+
+
+def test_unknown_performer_is_warned():
+    text = "use case <'UC-01'> A {\n actor ai : X;\n action main {\n action s { ref part performer_bob :> bob; }\n }\n}\n"
+    found = validate_model._unknown_performers("m.sysml", text)
+    assert [f["code"] for f in found] == ["unknown-performer"] and found[0]["element"] == "UC-01"
+
+
+def test_migration_accepts_the_syson_step_form():
+    syson = OLD.replace("then action record;", "then record;\n            action record;")
+    assert mig.migrate_text(syson) == mig.migrate_text(OLD)
+

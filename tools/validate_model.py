@@ -99,19 +99,39 @@ def _undocumented_requirements(path, text):
     return out
 
 
-def _unnamed_usages(path, text):
-    """Use cases must not contain `perform` statements: each creates an unnamed usage in a viewer (WR-016, DR-045)."""
-    out = []
+def _use_case_bodies(text):
+    """(declaration match, body text, offset of the body in `text`) for every use case in `text`."""
     for m in USE_CASE_DECL.finditer(text):
         depth, i = 1, m.end()
         while i < len(text) and depth:
             depth += {"{": 1, "}": -1}.get(text[i], 0)
             i += 1
-        for p in re.finditer(r"\bperform\s+[\w.:]+\s*;", text[m.end():i]):
-            line = text.count("\n", 0, m.end() + p.start()) + 1
+        yield m, text[m.end():i], m.end()
+
+
+def _unnamed_usages(path, text):
+    """Use cases must not contain `perform` statements: each creates an unnamed usage in a viewer (WR-016, DR-045)."""
+    out = []
+    for m, body, offset in _use_case_bodies(text):
+        for p in re.finditer(r"\bperform\s+[\w.:]+\s*;", body):
+            line = text.count("\n", 0, offset + p.start()) + 1
             out.append({"file": path, "line": line, "column": 1, "severity": "warning", "code": "unnamed-usage",
-                        "message": f"'{p.group(0)}' creates an unnamed usage; name the performer in the actor doc instead "
-                                   "(tools/migrate_use_cases.py converts it)", "element": m.group(1)})
+                        "message": f"'{p.group(0)}' creates an unnamed usage; name the performer with a reference inside the "
+                                   "step instead (tools/migrate_use_cases.py --performers converts it)", "element": m.group(1)})
+    return out
+
+
+def _unknown_performers(path, text):
+    """A performer reference inside a use case step must name the subject or an actor of that use case (WR-019, DR-045);
+    the parser backend accepts a reference to any name that resolves, or to none."""
+    out = []
+    for m, body, offset in _use_case_bodies(text):
+        owners = set(re.findall(r"\b(?:subject|actor)\s+(\w+)", body))
+        for p in re.finditer(r"\bref part performer\w*\s*:>\s*(\w+)\s*;", body):
+            if p.group(1) not in owners:
+                line = text.count("\n", 0, offset + p.start()) + 1
+                out.append({"file": path, "line": line, "column": 1, "severity": "warning", "code": "unknown-performer",
+                            "message": f"'{p.group(1)}' is neither the subject nor an actor of this use case", "element": m.group(1)})
     return out
 
 
@@ -123,6 +143,7 @@ def collect():
     for path, text in docs.items():
         findings += _undocumented_requirements(path, text)
         findings += _unnamed_usages(path, text)
+        findings += _unknown_performers(path, text)
     for f in findings:
         f["element"] = f.get("element") or _element_at(docs.get(f["file"], ""), f["line"])
         f["file"] = str(Path(f["file"]).relative_to(DATA)) if Path(f["file"]).is_absolute() else f["file"]

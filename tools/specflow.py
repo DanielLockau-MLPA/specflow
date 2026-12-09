@@ -11,6 +11,7 @@
   uv run python tools/specflow.py impact SR-004 [--json]
   uv run python tools/specflow.py context SR-004 [--depth 2] [--json]   bounded slice around an element
   uv run python tools/specflow.py decisions verify [--json]   check the signed confirmations of decision entries
+  uv run python tools/specflow.py syson normalize FILE... [--out DIR] | diff PULLED_DIR   normalise SysON exports, report differences
   uv run python tools/specflow.py audit G3 approvals|waivers|changes|test-evidence|integrity|bundle
   uv run python tools/specflow.py id check SR-100
   uv run python tools/specflow.py ingest run|inventory [--src docs/sources]   (needs: uv sync --group ingest)
@@ -28,7 +29,7 @@ TOOLS = Path(__file__).resolve().parent
 COMMANDS = {"validate": "validate_model.py", "trace": "tracecheck.py", "run": "specrun.py", "coverage": "coverage_report.py",
             "gate": "gate.py", "impact": "impact.py", "context": "context.py", "audit": "audit.py", "id": "ids.py", "ingest": "ingest.py",
             "approve": "approve.py", "roles": "approve.py", "status": "approve.py", "waive": "approve.py",
-            "decisions": "decision_signatures.py"}
+            "decisions": "decision_signatures.py", "syson": "syson_normalize.py"}
 
 
 def main(argv):

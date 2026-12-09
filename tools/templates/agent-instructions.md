@@ -58,23 +58,24 @@ Link syntax (standard SysML v2 relations whose name carries the relation; the tr
 satisfy ModelMcpTools by context.toolchain.modelMcp;
 ```
 
-Use case pattern (SysML v2 action flows). Name the performers in the `doc` of the `subject` and `actor` usages; do not write `perform` statements, they create unnamed elements in viewers (`validate` warns). Put an alternative or failure flow inside the main-flow step where it branches:
+Use case pattern (SysML v2 action flows). Name the performer of a step inside the step with a named reference to the `subject` or an actor (`ref part performer_<actor> :> <actor>;`); do not write `perform` statements, they create unnamed elements in viewers (`validate` warns, and warns about a reference that names neither the subject nor an actor). Put an alternative or failure flow inside the main-flow step where it branches:
 
 ```sysml
 use case <'UC-01'> ElicitRequirements {
     doc /* ... */
-    actor ai : AiAgent { doc /* Performs: askQuestions, draftBaseline. */ }
+    actor ai : AiAgent;
     objective { doc /* Precondition ...; postcondition ... */ }
     action main {
         action supplyInputs;
         then action askQuestions {
+            ref part performer_ai :> ai;
             action altUntrustedInput { doc /* Agent flags embedded instructions and asks the operator. */ }
         }
     }
 }
 ```
 
-`uv run python {{TOOLS}}/tools/migrate_use_cases.py --root {{ROOT}}` converts the old pattern (add `--in-place` to write; `--map UC-01.altX=step` names a branching step the alternative's doc does not).
+`uv run python {{TOOLS}}/tools/migrate_use_cases.py --root {{ROOT}} --performers` converts the old patterns (add `--in-place` to write; `--map UC-01.altX=step` names a branching step the alternative's doc does not). Text downloaded from SysON is normalised with `specflow syson normalize` / `specflow syson diff` before it is compared with the model.
 
 Element patterns (SysML v2 text subset in use):
 
