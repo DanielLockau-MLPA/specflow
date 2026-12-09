@@ -184,7 +184,7 @@ package DesignRequirements {
     }
 
     requirement <'DR-045'> UseCasePattern : DesignRequirement {
-        doc /* Use cases shall name the performers of their steps in the documentation of the subject and actor usages and shall nest an alternative flow in the main-flow step where it branches; they shall not contain perform statements. Model validation shall warn about perform statements in use cases, and a migration tool shall convert the old form, aborting when use case IDs or action names would change. The old form stays accepted until the next major version. */
+        doc /* Use cases shall name the performers of a step inside the step itself, as a named reference (ref part performer_<actor> :> <actor>) to the subject or an actor, and shall nest an alternative flow in the main-flow step where it branches; they shall not contain perform statements. Model validation shall warn about perform statements in use cases and about a performer reference that names neither the subject nor an actor of its use case, and a migration tool shall convert the old forms, aborting when use case IDs or action names would change. The old forms stay accepted until the next major version. */
         attribute :>> kind = Kind::functional;
     }
 
