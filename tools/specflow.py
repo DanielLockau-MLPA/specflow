@@ -9,6 +9,7 @@
   uv run python tools/specflow.py coverage [--format json|markdown]
   uv run python tools/specflow.py gate G2 [--run] [--json]
   uv run python tools/specflow.py impact SR-004 [--json]
+  uv run python tools/specflow.py context SR-004 [--depth 2] [--json]   bounded slice around an element
   uv run python tools/specflow.py decisions verify [--json]   check the signed confirmations of decision entries
   uv run python tools/specflow.py audit G3 approvals|waivers|changes|test-evidence|integrity|bundle
   uv run python tools/specflow.py id check SR-100
@@ -25,7 +26,7 @@ import exectrace  # noqa: F401  (starts the railguard function trace when SPECFL
 
 TOOLS = Path(__file__).resolve().parent
 COMMANDS = {"validate": "validate_model.py", "trace": "tracecheck.py", "run": "specrun.py", "coverage": "coverage_report.py",
-            "gate": "gate.py", "impact": "impact.py", "audit": "audit.py", "id": "ids.py", "ingest": "ingest.py",
+            "gate": "gate.py", "impact": "impact.py", "context": "context.py", "audit": "audit.py", "id": "ids.py", "ingest": "ingest.py",
             "approve": "approve.py", "roles": "approve.py", "status": "approve.py", "waive": "approve.py",
             "decisions": "decision_signatures.py"}
 

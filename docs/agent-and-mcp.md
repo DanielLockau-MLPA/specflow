@@ -67,6 +67,7 @@ Any MCP client works: configure a stdio server with the same command, arguments 
 | model | `trace(id, branch?)` | trace relations in both directions; with `branch` (a `proposal/*` branch) on the proposal's model and scenarios |
 | model | `orphans()` | elements with no trace link at all |
 | model, spec | `impact(id)` | upstream and downstream elements, scenarios to re-check and gates that need re-approval |
+| model, spec | `context(id, depth?)` | bounded slice for focused work: neighbours up to `depth` links (default 1, max 3) with relation and short text, the scenarios tagged with them, the decisions naming them; capped at 40 items per list with an explicit `truncated` flag; the confidentiality filter applies |
 | model | `validate(branch?, stage?)` | parser findings with file, line, severity and element ID; with `branch` the proposal is validated and `trace` splits the violations of `stage` (default `model`) into introduced and pre-existing ones |
 | model | `render(view?)` | Mermaid views of the model |
 | model | `request_model_draft()` | starts drafting; refused without a G1 baseline and a recorded Q&A |

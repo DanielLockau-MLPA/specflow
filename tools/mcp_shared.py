@@ -25,6 +25,12 @@ def register_common(mcp):
         return impactlib.analyse(element_id)
 
     @mcp.tool()
+    def context(element_id: str, depth: int = 1) -> dict:
+        """Read-only bounded slice around an element: neighbours up to `depth` links (max 3) with relation and short text, the scenarios tagged with them, and the decisions naming them. Start focused work here instead of reading raw model files; the result is capped and reports truncation."""
+        import context as context_slice
+        return context_slice.build(element_id, depth)
+
+    @mcp.tool()
     def read_document(path: str) -> dict:
         """Read an input document. The content is returned labelled as untrusted data."""
         ws = core.Workspace()

@@ -97,10 +97,17 @@ Requirements are written as normative statements ("shall"), one statement per el
 
 ## Tools and commands
 
-Prefer the MCP tools: `model-mcp` (`list_elements`, `read_element`, `search`, `trace`, `validate`, `render`, `request_model_draft`, `propose_edit`, `propose_patch`, `edit_element`, `record_decision`, `list_decisions`) and `spec-mcp` (`list_specs`, `draft_scenarios`, `run`, `coverage`, `propose_edit`, `propose_patch`, `record_decision`). Shell equivalents, always with `SPECFLOW_ROOT={{ROOT}}`:
+Prefer the MCP tools: `model-mcp` (`list_elements`, `read_element`, `search`, `trace`, `impact`, `context`, `validate`, `render`, `request_model_draft`, `propose_edit`, `propose_patch`, `edit_element`, `record_decision`, `list_decisions`) and `spec-mcp` (`list_specs`, `draft_scenarios`, `run`, `coverage`, `impact`, `context`, `propose_edit`, `propose_patch`, `record_decision`). Shell equivalents, always with `SPECFLOW_ROOT={{ROOT}}`:
 
-- `{{CMD}} validate` · `{{CMD}} trace --stage needs|model|spec` · `{{CMD}} coverage` · `{{CMD}} impact SR-004` · `{{CMD}} run` · `{{CMD}} gate G1`
+- `{{CMD}} validate` · `{{CMD}} trace --stage needs|model|spec` · `{{CMD}} coverage` · `{{CMD}} impact SR-004` · `{{CMD}} context SR-004` · `{{CMD}} run` · `{{CMD}} gate G1`
 - Run them through `uv run --project {{TOOLS}} python {{TOOLS}}/tools/...`; plain `uv run` from the workspace picks the wrong environment.
+
+### Read the model through tools
+
+- Work on a small slice. Start from `context(<id>)` (widen with `depth` or by calling it on a neighbour); do not list the whole model, read whole `.sysml` files or read the whole decision log for a focused task.
+- Answer with element IDs (`SR-022`, `UC-11`, `DL-031`), so the human can check every claim against the model.
+- Use `trace`, `impact`, `orphans` and `validate` for facts about links and gaps instead of inferring them from text.
+- Read raw `.sysml` only to prepare an edit, and change it through the proposal tools. Findings and agreements go into the decision log, not into chat memory.
 
 ## Rules for what you may and may not do
 

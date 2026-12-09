@@ -12,6 +12,12 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-09
+
+### Added
+- `context(element_id, depth)` tool on both MCP servers and `specflow context` command: a bounded slice around an element (neighbours up to 3 links with relation and short text, tagged scenarios, naming decisions), capped with an explicit truncation flag and subject to the confidentiality filter (WR-025).
+- Agent instructions: read the model through tools, start focused work from `context`, cite element IDs (WR-017).
+
 ## [1.4.1] - 2026-12-08
 
 ### Fixed
@@ -109,7 +115,8 @@ First tagged release: needs, SysML v2 model, Gherkin specification and implement
 - Agent instructions: `AGENTS.md` and `SKILL.md` installed by `setup.sh --install-agent-docs`; `smoke.py` setup check.
 - Use in external workspaces through `SPECFLOW_ROOT`; MIT license with SPDX headers.
 
-[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.3.1...v1.3.2
