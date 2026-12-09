@@ -31,3 +31,18 @@ Feature: Use case pattern without unnamed usages
     Given a workspace model with a use case that contains perform statements
     When the migration renames an action
     Then the migration aborts because action names changed
+
+  @SR-004 @DR-045
+  Scenario: Migration puts named performer references inside the performed steps
+    Given a use case that contains perform statements
+    When the use case is migrated with named performer references
+    Then each performed step holds a named reference to its performer
+    And the performer documentation is gone from the actors
+    And checking the migrated use case reports no unnamed usage
+    And migrating the result again with named performer references changes nothing
+
+  @SR-004 @DR-045
+  Scenario: Validation warns about a performer reference to an unknown name
+    Given a use case with a performer reference to a name that is neither subject nor actor
+    When the model is checked for unknown performers
+    Then one warning names the unknown performer and the use case

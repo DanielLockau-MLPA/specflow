@@ -32,6 +32,59 @@ def old_use_case(context):
     context.source = OLD
 
 
+UNKNOWN = """package P {
+    use case <'UC-02'> Draft {
+        subject system : ProjectSystem;
+        actor ai : AiAgent;
+        action main {
+            action ask {
+                ref part performer_nobody :> nobody;
+            }
+        }
+    }
+}
+"""
+
+
+@given("a use case with a performer reference to a name that is neither subject nor actor")
+def unknown_performer(context):
+    context.source = UNKNOWN
+
+
+@when("the model is checked for unknown performers")
+def check_unknown(context):
+    context.findings = validate_model._unknown_performers("a.sysml", context.source)
+
+
+@when("the use case is migrated with named performer references")
+def migrate_refs(context):
+    context.left = []
+    context.migrated = migrate_use_cases.migrate_text(context.source, left=context.left, performers=True)
+
+
+@then("each performed step holds a named reference to its performer")
+def refs_nested(context):
+    text = context.migrated
+    assert text.index("action ask {") < text.index("ref part performer_ai :> ai;") < text.index("action altBad {")
+    assert text.index("then action record {") < text.index("ref part performer_system :> system;")
+
+
+@then("the performer documentation is gone from the actors")
+def no_performer_docs(context):
+    assert "Performs:" not in context.migrated and "perform " not in context.migrated
+
+
+@then("migrating the result again with named performer references changes nothing")
+def idempotent_refs(context):
+    assert migrate_use_cases.migrate_text(context.migrated, performers=True) == context.migrated
+
+
+@then("one warning names the unknown performer and the use case")
+def unknown_warning(context):
+    assert [(f["code"], f["element"]) for f in context.findings] == [("unknown-performer", "UC-02")], context.findings
+    assert "nobody" in context.findings[0]["message"]
+
+
 @given("a workspace model with a use case that contains perform statements")
 def old_workspace(context):
     context.root = Path(tempfile.mkdtemp(prefix="specflow-uc-"))
