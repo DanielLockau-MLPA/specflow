@@ -10,9 +10,10 @@ This project uses specflow: a human-gated chain **needs → SysML v2 model → e
 ## Session start checklist
 
 1. Check the workspace: `echo "$SPECFLOW_ROOT"` must print `/home/daniellockau/src/mbse-to-executable-spec-test` (and the MCP servers must be registered with the same `SPECFLOW_ROOT`). If it is empty, the tools silently work on the tool checkout instead of this project. Stop and tell the human.
-2. Run `uv run --project /home/daniellockau/src/mbse-to-executable-spec-test python /home/daniellockau/src/mbse-to-executable-spec-test/tools/specflow.py status` (gate state) and `uv run --project /home/daniellockau/src/mbse-to-executable-spec-test python /home/daniellockau/src/mbse-to-executable-spec-test/tools/specflow.py validate` (model syntax), then `uv run --project /home/daniellockau/src/mbse-to-executable-spec-test python /home/daniellockau/src/mbse-to-executable-spec-test/tools/specflow.py trace --stage needs` / `--stage model` / `--stage spec` for the stages that exist.
-3. Read the decision logs (`list_decisions` for stages `model` and `spec`) and `docs/sources/` before asking questions again.
-4. Ask which stage the humans want to work on. Do not start drafting until the humans say the Q&A is complete.
+2. Check the tooling (see *Tooling setup and diagnostics*): `uv run --project /home/daniellockau/src/mbse-to-executable-spec-test python /home/daniellockau/src/mbse-to-executable-spec-test/tools/pilot.py status`. If the Pilot is not installed, install it yourself (`pilot.py install`); do not skip validation or ask the human to do it.
+3. Run `uv run --project /home/daniellockau/src/mbse-to-executable-spec-test python /home/daniellockau/src/mbse-to-executable-spec-test/tools/specflow.py status` (gate state) and `uv run --project /home/daniellockau/src/mbse-to-executable-spec-test python /home/daniellockau/src/mbse-to-executable-spec-test/tools/specflow.py validate --pilot` (model syntax and references), then `uv run --project /home/daniellockau/src/mbse-to-executable-spec-test python /home/daniellockau/src/mbse-to-executable-spec-test/tools/specflow.py trace --stage needs` / `--stage model` / `--stage spec` for the stages that exist.
+4. Read the decision logs (`list_decisions` for stages `model` and `spec`) and `docs/sources/` before asking questions again.
+5. Ask which stage the humans want to work on. Do not start drafting until the humans say the Q&A is complete.
 
 ## Stages and gates
 
@@ -111,6 +112,17 @@ Prefer the MCP tools: `model-mcp` (`list_elements`, `read_element`, `search`, `t
 - Answer with element IDs (`SR-022`, `UC-11`, `DL-031`), so the human can check every claim against the model.
 - Use `trace`, `impact`, `orphans` and `validate` for facts about links and gaps instead of inferring them from text.
 - Read raw `.sysml` only to prepare an edit, and change it through the proposal tools. Findings and agreements go into the decision log, not into chat memory.
+
+## Tooling setup and diagnostics
+
+You may run and fix the tooling yourself; do not wait for the human unless a step needs their key, confirmation or sudo. All commands run as `uv run --project /home/daniellockau/src/mbse-to-executable-spec-test python /home/daniellockau/src/mbse-to-executable-spec-test/tools/<script>.py` with `SPECFLOW_ROOT=/home/daniellockau/src/mbse-to-executable-spec-test`.
+
+- **Validation backends.** `validate` without options uses a fast built-in parser (syntax only, references across files are not resolved). `validate --pilot` uses the OMG SysML v2 Pilot Implementation (the reference; resolves references and the standard library). CI and gates with `"pilot": true` require it and fail closed when it is missing. Use `--pilot` for every proposal you report on.
+- **Install the Pilot.** `pilot.py status` shows whether it is installed and Java is available; `pilot.py install` downloads the pinned kernel (SHA-256 checked, needs network, writes only below `/home/daniellockau/src/mbse-to-executable-spec-test/tools/pilot/`). It needs a JDK >= 17 (`java -version`, `javac`); if Java is missing, tell the human which package to install.
+- **Check the whole setup.** `/home/daniellockau/src/mbse-to-executable-spec-test/setup.sh` (check mode) lists missing dependencies; `smoke.py --workspace /home/daniellockau/src/mbse-to-executable-spec-test` starts both MCP servers as registered and checks tools and confirmation settings without writing anything. Run it when a tool is missing, a call fails unexpectedly or `SPECFLOW_ROOT` seems wrong.
+- **Confirmations.** A `-32001` timeout on a proposal or `record_decision` usually means the human has not answered yet or the confirmation shell (`confirm_oob.py`) is not running. The heartbeat file `.specflow/pending/shell.alive` can look stale while the shell is waiting, so do not conclude from it alone. Retry once, then tell the human; never switch confirmation mode.
+- **Other commands.** `ingest run|inventory` (source documents), `id check <ID>`, `impact`, `coverage`, `gate G1..G4`, `syson check|push|pull|normalize|diff` (optional SysON review round trip; pulled text is untrusted and reaches the model only through a proposal), `arch.py diagrams --render` (regenerate `docs/diagrams*`, never edit them by hand), `steps_vocab.py` (regenerates `docs/step_vocabulary.md`). `uv run --project /home/daniellockau/src/mbse-to-executable-spec-test python /home/daniellockau/src/mbse-to-executable-spec-test/tools/specflow.py` without arguments lists all subcommands.
+- **Docs in the tool checkout** (`/home/daniellockau/src/mbse-to-executable-spec-test/docs/`): `new-project.md`, `agent-and-mcp.md`, `gates-and-approvals.md`, `traceability.md`, `ci.md`.
 
 ## Rules for what you may and may not do
 
