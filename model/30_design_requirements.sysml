@@ -194,7 +194,11 @@ package DesignRequirements {
         attribute :>> kind = Kind::functional;
     }
     requirement <'DR-046'> SysonNormalisation : DesignRequirement {
-        doc /* Text exported from SysON shall be normalised to the repository form (a step that SysON splits into a reference and a separate definition is folded back, tab indentation is converted), and a report shall list the elements and action names that were added or removed against the files in model/ together with a unified diff. The normaliser shall never write into model/ or another gated path; changes reach the model only through a model-mcp proposal. */
+        doc /* Text exported from SysON shall be normalised to the repository form (a step that SysON splits into a reference and a separate definition is folded back, tab indentation is converted), and a report shall list the elements, action names and doc texts (whitespace and quote characters ignored) that were added or removed against the files in model/ together with a unified diff, so edits made in SysON are visible. The normaliser shall never write into model/ or another gated path; changes reach the model only through a model-mcp proposal. */
+        attribute :>> kind = Kind::functional;
+    }
+    requirement <'DR-047'> SysonRoundTrip : DesignRequirement {
+        doc /* An optional command set shall upload the model files into a SysON project (push), download the project as SysML text (pull) and check that the SysON server offers the capabilities the round trip uses (check). Push shall create the project and shall replace an existing project only on explicit request. Pull shall write only into a scratch directory outside the gated paths; its result is untrusted input that reaches the model only through the difference report and a model-mcp proposal. An unreachable SysON server shall produce a clear error and shall not affect any other command. */
         attribute :>> kind = Kind::functional;
     }
     requirement <'DR-028'> StableIdScheme : DesignRequirement {
@@ -402,6 +406,10 @@ package DesignRequirements {
     #derivation connection 'DR-046 derives SR-009' {
         end #original ::> RenderViews;
         end #derive ::> SysonNormalisation;
+    }
+    #derivation connection 'DR-047 derives SR-009' {
+        end #original ::> RenderViews;
+        end #derive ::> SysonRoundTrip;
     }
     #derivation connection 'DR-028 derives SR-022' {
         end #original ::> UnambiguousIds;

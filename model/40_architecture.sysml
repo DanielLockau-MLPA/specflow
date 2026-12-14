@@ -250,6 +250,7 @@ package Architecture {
     satisfy RefProtectionOutsideAgent by context.toolchain.refGuardHook;
     satisfy ViewExport by context.toolchain.viewExporter;
     satisfy SysonNormalisation by context.toolchain.reviewCli;
+    satisfy SysonRoundTrip by context.toolchain.reviewCli;
     satisfy StableIdScheme by context.toolchain.idRegistry;
     satisfy OpenFormatsOnly by context.toolchain;
     satisfy HeadlessCli by context.toolchain.reviewCli;
