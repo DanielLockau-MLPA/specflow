@@ -202,7 +202,7 @@ package DesignRequirements {
         attribute :>> kind = Kind::functional;
     }
     requirement <'DR-048'> SysonDefaultViews : DesignRequirement {
-        doc /* The SysON push command shall, unless disabled on request, add a generated default view set (needs, use cases, requirements and architecture overview) that exposes the packages of the uploaded model files, and shall create one diagram per generated view, because SysON does not create diagrams from uploaded view statements. The generated views shall not become part of the model: pull shall skip them and no file under the gated paths shall be written. */
+        doc /* The SysON push command shall, unless disabled on request, add a generated default view set (stakeholder, source and need connectivity; use case coverage of needs; need to system requirement and system to design requirement traceability; one requirements table per requirement level) that exposes the model elements by ID or the requirement packages recursively, and shall create one representation per generated view (a diagram, or a requirements table for table views), because SysON does not create diagrams from uploaded view statements. The generated views shall not become part of the model: pull shall skip them and no file under the gated paths shall be written. */
         attribute :>> kind = Kind::functional;
     }
     requirement <'DR-028'> StableIdScheme : DesignRequirement {
