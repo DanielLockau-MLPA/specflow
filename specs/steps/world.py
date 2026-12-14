@@ -9,6 +9,7 @@ so scenarios exercise the real tools without touching the project.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -70,6 +71,10 @@ class World:
             sh(self.root, "git", "config", k, v)
         for rel in COPY:
             shutil.copytree(CODE_ROOT / rel, self.root / rel, ignore=shutil.ignore_patterns("__pycache__"))
+        # entries the project signed for real name a key that the world does not register; the scenarios start from an unsigned log
+        for log in (self.root / "decisions").glob("*.md"):
+            log.write_text(re.sub(r"^- (?:confirmed-by|confirmed-key|confirmed-on|confirmation-id|confirmation-signature): .*\n", "",
+                                  log.read_text(encoding="utf-8"), flags=re.MULTILINE), encoding="utf-8")
         (self.root / "approvals/keys").mkdir(parents=True)
         shutil.copy(CODE_ROOT / "approvals/gates.json", self.root / "approvals/gates.json")
         # the scenarios need the full example role set, whatever roles the project itself defines for G1-G3
