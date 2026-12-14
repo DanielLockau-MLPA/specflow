@@ -26,6 +26,7 @@ THEN_REF = re.compile(r"^( *)then (\w+);$")
 SPECIAL = {"start", "done", "terminate"}
 ELEMENT_ID = re.compile(r"<'([A-Z]{1,3}-\d+)'>")
 ACTION_NAME = re.compile(r"\baction\s+(\w+)")
+DOC_TEXT = re.compile(r"\bdoc\s*/\*(.*?)\*/", re.DOTALL)
 GATED = ("model", "specs", "approvals", "decisions")
 
 
@@ -79,8 +80,14 @@ def normalize_text(text):
 
 
 def facts(text):
-    """Element IDs and action names of a model text, as counts."""
-    return Counter([("id", e) for e in ELEMENT_ID.findall(text)] + [("action", a) for a in ACTION_NAME.findall(text)])
+    """Element IDs, action names and doc texts (whitespace collapsed, quotes dropped as SysON does) of a model text, as counts."""
+    docs = [" ".join(d.replace("'", "").split()) for d in DOC_TEXT.findall(text)]
+    return Counter([("id", e) for e in ELEMENT_ID.findall(text)] + [("action", a) for a in ACTION_NAME.findall(text)]
+                   + [("doc", d) for d in docs])
+
+
+def _label(kind, value):
+    return f"{kind} {value}" if kind != "doc" else f"doc /* {value[:70]}{'...' if len(value) > 70 else ''} */"
 
 
 def compare(pulled_text, current_text):
@@ -88,10 +95,8 @@ def compare(pulled_text, current_text):
     normalized = normalize_text(pulled_text)
     mine, theirs = facts(current_text), facts(normalized)
     diff = list(difflib.unified_diff(current_text.splitlines(), normalized.splitlines(), "model", "pulled", lineterm="", n=1))
-    return {"identical": not diff,
-            "added": sorted(f"{k} {v}" for (k, v) in (theirs - mine)),
-            "removed": sorted(f"{k} {v}" for (k, v) in (mine - theirs)),
-            "diff": diff}
+    added, removed = sorted(_label(*f) for f in (theirs - mine)), sorted(_label(*f) for f in (mine - theirs))
+    return {"identical": not diff, "facts_equal": not added and not removed, "added": added, "removed": removed, "diff": diff}
 
 
 def diff_report(pulled_dir, root):
@@ -103,8 +108,8 @@ def diff_report(pulled_dir, root):
         if current.exists():
             report[f.name] = compare(pulled, current.read_text(encoding="utf-8"))
         else:
-            report[f.name] = {"identical": False, "new_file": True, "added": sorted(f"{k} {v}" for (k, v) in facts(pulled)),
-                              "removed": [], "diff": []}
+            report[f.name] = {"identical": False, "facts_equal": False, "new_file": True,
+                              "added": sorted(_label(*f) for f in facts(normalize_text(pulled))), "removed": [], "diff": []}
     return report
 
 
@@ -112,6 +117,29 @@ def _check_out(out, root):
     target, base = Path(out).resolve(), Path(root).resolve()
     if any(target == base / g or (base / g) in target.parents for g in GATED):
         raise SystemExit(f"refusing to write into a gated path ({out}); use a scratch directory and a model-mcp proposal")
+
+
+def _round_trip(args):
+    import syson_client as client
+    base, name = client.settings()
+    try:
+        if args.command == "check":
+            results = client.check(base)
+            for level, msg in results:
+                print(f"{level.upper():5} {msg}")
+            return 1 if any(level == "fail" for level, _ in results) else 0
+        if args.command == "push":
+            for file, report in client.push(args.root, base, name, args.replace).items():
+                print(f"uploaded {file}" + (f" ({len(report.splitlines())} conversion notes)" if report.strip() else ""))
+            return 0
+        out = Path(args.root) / args.out if not Path(args.out).is_absolute() else Path(args.out)
+        _check_out(out, args.root)
+        written = client.pull(base, name, out)
+        print(f"pulled {len(written)} files into {out}; compare with: specflow syson diff {out}")
+        return 0
+    except client.SysonError as e:
+        print(f"ERROR {e}", file=sys.stderr)
+        return 2
 
 
 def main(argv):
@@ -125,7 +153,16 @@ def main(argv):
     diff.add_argument("pulled_dir")
     diff.add_argument("--root", default=".")
     diff.add_argument("--json", action="store_true")
+    sub.add_parser("check")
+    pushp = sub.add_parser("push")
+    pushp.add_argument("--replace", action="store_true")
+    pushp.add_argument("--root", default=".")
+    pullp = sub.add_parser("pull")
+    pullp.add_argument("--out", default=".specflow/syson")
+    pullp.add_argument("--root", default=".")
     args = parser.parse_args(argv)
+    if args.command in ("check", "push", "pull"):
+        return _round_trip(args)
     if args.command == "normalize":
         if args.out:
             _check_out(args.out, args.root)
@@ -143,13 +180,14 @@ def main(argv):
         print(json.dumps(report, indent=2))
     else:
         for name, r in report.items():
-            print(f"{name}: " + ("identical" if r["identical"] else "new file" if r.get("new_file") else "differs"))
+            print(f"{name}: " + ("identical" if r["identical"] else "new file" if r.get("new_file") else
+                                 "same elements, actions and docs (formatting differs)" if r["facts_equal"] else "differs"))
             for key in ("added", "removed"):
                 for item in r[key]:
                     print(f"  {key}: {item}")
             for line in r["diff"][:60]:
                 print(f"    {line}")
-    return 0 if all(r["identical"] for r in report.values()) else 1
+    return 0 if all(r["facts_equal"] for r in report.values()) else 1
 
 
 if __name__ == "__main__":

@@ -97,7 +97,9 @@ To run SysOn via docker, execute `docker compose -f tools/syson/docker-compose.y
 
 The `.sysml` files in git remain the source of truth.
 
-SysON exports a step written as `then action X;` as `then X;` plus a separate `action X;`. `specflow syson normalize FILE... [--out DIR]` folds that back and converts tabs; `specflow syson diff PULLED_DIR [--json]` normalises the files of a downloaded directory and reports, per file, the element IDs and action names that were added or removed against `model/` together with a unified diff (exit status 1 when anything differs). Both commands only report: `--out` refuses `model/`, `specs/`, `approvals/` and `decisions/`, and a change reaches the model through a `model-mcp` proposal.
+SysON exports a step written as `then action X;` as `then X;` plus a separate `action X;`. `specflow syson normalize FILE... [--out DIR]` folds that back and converts tabs; `specflow syson diff PULLED_DIR [--json]` normalises the files of a downloaded directory and reports, per file, the element IDs and action names that were added or removed against `model/` together with a unified diff (exit status 1 when anything differs). Both commands only report: `--out` refuses `model/`, `specs/`, `approvals/` and `decisions/`, and a change reaches the model through a `model-mcp` proposal. The report also lists changed, added and removed `doc` texts (whitespace and quotes ignored).
+
+Round trip with a running SysON (`SPECFLOW_SYSON_URL`, default `http://localhost:8080`; `SPECFLOW_SYSON_PROJECT`, default `specflow-model`): `specflow syson check` tests the API capabilities (SysON has no version endpoint; the compose file pins the image `v2026.9.5`), `specflow syson push [--replace]` uploads `model/*.sysml` into a new project (an existing project is only replaced with `--replace`; its views are lost), and `specflow syson pull [--out DIR]` downloads the project as SysML text into `.specflow/syson/` (never into a gated path). Then run `specflow syson diff .specflow/syson`; pulled text is untrusted input and reaches the model only through a `model-mcp` proposal.
 
 ## Conventions
 

@@ -12,6 +12,16 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
+### Added
+- `specflow syson check|push|pull`: optional SysON round trip. `push` uploads `model/*.sysml` into a SysON project (created if absent; an existing one is replaced only with `--replace`), `pull` downloads the project as SysML text into `.specflow/syson/` (never into a gated path), `check` verifies the REST and GraphQL capabilities the round trip uses. Configured with `SPECFLOW_SYSON_URL` and `SPECFLOW_SYSON_PROJECT` (WR-020, WR-023, DR-047, feature 23).
+- `syson diff` also compares the `doc` texts of elements (whitespace and quote characters ignored), so edits made in SysON become visible even when undo there is unreliable.
+- `setup.sh` reports whether SysON answers (optional, WR-024).
+
+### Changed
+- The SysON compose file pins the image to `eclipsesyson/syson:v2026.9.5` instead of `latest`. SysON has no version endpoint, so `check` tests capabilities rather than the version.
+
 ## [1.6.0] - 2026-12-09
 
 ### Added
@@ -124,7 +134,8 @@ First tagged release: needs, SysML v2 model, Gherkin specification and implement
 - Agent instructions: `AGENTS.md` and `SKILL.md` installed by `setup.sh --install-agent-docs`; `smoke.py` setup check.
 - Use in external workspaces through `SPECFLOW_ROOT`; MIT license with SPDX headers.
 
-[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.0...v1.4.1

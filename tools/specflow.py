@@ -11,7 +11,7 @@
   uv run python tools/specflow.py impact SR-004 [--json]
   uv run python tools/specflow.py context SR-004 [--depth 2] [--json]   bounded slice around an element
   uv run python tools/specflow.py decisions verify [--json]   check the signed confirmations of decision entries
-  uv run python tools/specflow.py syson normalize FILE... [--out DIR] | diff PULLED_DIR   normalise SysON exports, report differences
+  uv run python tools/specflow.py syson normalize FILE... | diff PULLED_DIR | check | push [--replace] | pull [--out DIR]   SysON round trip
   uv run python tools/specflow.py audit G3 approvals|waivers|changes|test-evidence|integrity|bundle
   uv run python tools/specflow.py id check SR-100
   uv run python tools/specflow.py ingest run|inventory [--src docs/sources]   (needs: uv sync --group ingest)

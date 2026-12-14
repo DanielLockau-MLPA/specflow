@@ -122,9 +122,12 @@ check_project() {
     else miss optional "agent setup ($cfg)" "set SPECFLOW_CONFIRM_MODE=oob and a server \"timeout\" (docs/agent-and-mcp.md#copilot-cli-quick-setup), then run tools/smoke.py"; fi
   done
 
-  if have docker && docker image inspect eclipsesyson/syson:latest >/dev/null 2>&1; then
-    ok optional "SysON image" "eclipsesyson/syson:latest"
+  if have docker && docker image inspect eclipsesyson/syson:v2026.9.5 >/dev/null 2>&1; then
+    ok optional "SysON image" "eclipsesyson/syson:v2026.9.5 (pinned in tools/syson/docker-compose.yml)"
   else miss optional "SysON image" "run: ./setup.sh --install --syson"; fi
+  if curl -fs -m 3 "${SPECFLOW_SYSON_URL:-http://localhost:8080}/api/rest/projects" >/dev/null 2>&1; then
+    ok optional "SysON round trip" "API answers; verify capabilities with: uv run python tools/specflow.py syson check"
+  else miss optional "SysON round trip" "SysON not running (only needed for specflow syson push/pull): docker compose -f tools/syson/docker-compose.yml up -d"; fi
 }
 
 install_system() {

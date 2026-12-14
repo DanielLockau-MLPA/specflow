@@ -14,3 +14,4 @@ docs/diagrams.html
 .specflow/pending/
 .specflow/decisions.lock
 .specflow/ingest/
+/work-requests.md

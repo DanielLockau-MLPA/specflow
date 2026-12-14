@@ -65,3 +65,12 @@ def test_output_into_a_gated_path_is_refused(tmp_path):
     with pytest.raises(SystemExit, match="gated"):
         sn._check_out(tmp_path / "model" / "x", tmp_path)
     sn._check_out(tmp_path / ".specflow" / "syson", tmp_path)
+
+
+def test_doc_text_changes_are_reported_but_rewrapping_and_quotes_are_not():
+    current = "requirement <'SR-001'> A { doc /* The 'system'  shall\n    work. */ }"
+    assert sn.compare("requirement <'SR-001'> A {\n\tdoc /* The system shall work. */\n}", current)["facts_equal"]
+    changed = sn.compare("requirement <'SR-001'> A { doc /* I deleted it. */ }", current)
+    assert not changed["facts_equal"]
+    assert any(i.startswith("doc /* I deleted") for i in changed["added"])
+    assert any(i.startswith("doc /* The system") for i in changed["removed"])
