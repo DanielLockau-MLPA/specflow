@@ -201,6 +201,10 @@ package DesignRequirements {
         doc /* An optional command set shall upload the model files into a SysON project (push), download the project as SysML text (pull) and check that the SysON server offers the capabilities the round trip uses (check). Push shall create the project and shall replace an existing project only on explicit request. Pull shall write only into a scratch directory outside the gated paths; its result is untrusted input that reaches the model only through the difference report and a model-mcp proposal. An unreachable SysON server shall produce a clear error and shall not affect any other command. */
         attribute :>> kind = Kind::functional;
     }
+    requirement <'DR-048'> SysonDefaultViews : DesignRequirement {
+        doc /* The SysON push command shall, unless disabled on request, add a generated default view set (needs, use cases, requirements and architecture overview) that exposes the packages of the uploaded model files, and shall create one diagram per generated view, because SysON does not create diagrams from uploaded view statements. The generated views shall not become part of the model: pull shall skip them and no file under the gated paths shall be written. */
+        attribute :>> kind = Kind::functional;
+    }
     requirement <'DR-028'> StableIdScheme : DesignRequirement {
         doc /* IDs shall be declared as SysML short names, follow the pattern <PREFIX>-<number> with the prefixes N, SRC, STK, UC, SR and DR, be unique across the workspace, and never be reused after deletion. */
         attribute :>> kind = Kind::quality;
@@ -410,6 +414,10 @@ package DesignRequirements {
     #derivation connection 'DR-047 derives SR-009' {
         end #original ::> RenderViews;
         end #derive ::> SysonRoundTrip;
+    }
+    #derivation connection 'DR-048 derives SR-009' {
+        end #original ::> RenderViews;
+        end #derive ::> SysonDefaultViews;
     }
     #derivation connection 'DR-028 derives SR-022' {
         end #original ::> UnambiguousIds;
