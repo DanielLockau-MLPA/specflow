@@ -175,3 +175,18 @@ Append-only. Entries are never edited or deleted.
 - rationale: Keeps the log append-only (DR-021) and makes each entry attributable to a registered key without a second tool. The structural legacy cut-over needs no configuration; enforcement is opt-in so existing projects keep working. Elicit-mode entries stay unsigned; removing a key invalidates entries it signed.
 - affected: DR-044, DR-021, SR-007, SR-030
 - request-key: wr-011-design
+
+## DL-031
+- date: 2026-12-14
+- type: review
+- participants: Daniel Lockau, AI agent
+- question: How should syson push build default SysON views so reviewers see connectivity and requirement tables, given that expose Pkg::* shows only a package box?
+- decision: Connectivity diagrams expose elements by ID (stakeholders+sources+needs; use cases+needs; needs+system requirements; system+design requirements). One requirements table per level exposes its package recursively (::**). A view is left out when one of its parts has no elements, so partial models push. The architecture overview is dropped. The system-to-design diagram is kept and may be dropped if too busy.
+- rationale: Findings on SysON v2026.9.5: uploaded view statements create no diagrams (created via createRepresentation); expose Pkg::* draws only the package box; filter is ignored; Pkg::** shows everything, illegible for diagrams but required for tables. Rejected: recursive package exposure for diagrams, and reliance on filter. The architecture overview showed only a package box; a useful one would need an Interconnection View on a part usage.
+- affected: DR-048, SR-009, DR-047
+- request-key: h-64dbdbbff3f186ed
+- confirmed-by: id_rsa
+- confirmed-key: SHA256:mPlzfK8HrkhOdYEcFT0bHeq0UtfR0O1dePbv8E6V2IE
+- confirmed-on: HEAD@765e7df384c47ee03def1731f06614229edfa065
+- confirmation-id: 395d23e0d55ef9ab
+- confirmation-signature: LS0tLS1CRUdJTiBTU0ggU0lHTkFUVVJFLS0tLS0KVTFOSVUwbEhBQUFBQVFBQUFaY0FBQUFIYzNOb0xYSnpZUUFBQUFNQkFBRUFBQUdCQUoyVWd1QmZ1bWxCTURWRFlLd3Z5dgo3dGYyWElhbkVueUtUK1JCdTVod0locG5qVnE5U2k3eFdwd1Y4emFrNjc3aFVoM0lUbGFvNndhZzUxSGZ3NUdRL0lIZThJCjMxZktPVzdYdDFsT3JhVEpMYnBldElkbFlIazl0UVhJRVVSVnRjUjNXYUN5SnBHSWNNbm9HYUEzR05mWHlxZ0h4WG5RZXgKQ0VSai81R1NNUVFtTzkzR1U1L3lmbVlid24yYUlldlZBRXpxdmJ0MFAwbTZxRGZOOVpCM0tkS0xLaExxejRDZS9FekxyTQpqaDhnK0pEdkxtQkloTXc3VGl3ZFQreitTdHQ1eE1xZVE5SFhKemJjQ0RQSkdrSXF6bldjN21ycjNWUnhVWFFsZ2prbWxvCm9uZ0pMWGlJbzRtVVluMTdsVmdtTktJbjhuV3ZRVWlzSUpGOVZqaUpPUXV5ZmljWTZhZjJpbWJqeVZPU0xiZmF1ME1OYTQKaDJRb21mU0FMY25HMDJydWFyc2M3QmxJK25sQjVSVVdkaHBHQXA0aHltb1VkUkxjOWswcTdXanRZbFJlUHdLQ3FkMC9ycQpoZDZCYnh0RkZpTS9nN0pQWStGa1ZHMWFFMSt6cExsMnRENkE1dDBQYncrY05CdjhBeWRrYzhsMXMxcStWdGlIQmcvdWdJClhRQUFBQkJ6Y0dWalpteHZkeTFqYjI1bWFYSnRBQUFBQUFBQUFBWnphR0UxTVRJQUFBR1VBQUFBREhKellTMXphR0V5TFQKVXhNZ0FBQVlCT05kWUY2RWdVYUtPZm9zMm1lNXA2QTUzWjZ5bkUvV3pUaGRDeEJyZE50anc4OFhoNVpyMjAwbko0a1dOdQpHc2Y2MXpQdHlsZHg3am1qbkR1MUw1cDRhUzQyWnlDTkRvTkhKbFFDUGhWNEtIRU81ZzBqWEtyOFREMUtmZFUvdGZ3SWVNCm5xOFc4VGZPbEJvb1lXYyttMWRzZ3RWNWVENGcvU1NVVFV4SjdmcjBrME8wNXoxSzJ3NHFXd0lWMmxRWGE0b3Z0OFErZ3MKTVVqcS84MkdCckJzUElEOEwxempWcGF4THVkRFZFNFBhMU5PSTFvV2pJUmphcVk3WEdHcEJsbDBmcndEN0RETjc1Y29zRgpOYkMwN2xNNmtIaUFBakdOWVVtUUxLOG5lZjVFdmVGM1JnQVp4RGgzUjA0M2dMc2tKblF0c1JMN2R3aGdzVjZTWkhBTXk5CjlJQWEwb3Nib2JWQnpJVGNTTFNFdWtaK3JicVZ5YzFjN2pVUTB2WnVyQUZUa1liYzQ2U2dIdVpvWFJUT1drS0U3QldnNWIKTDFEeEViUGNyZTlVWlhtMTgvRmg0d3kwL1QxUUhoRkhwemc4UTVKRExrYXpNL3cxTnF5eS9EVXVGdVZkOXZRNDlsQmZPVQp2NjkzWnFRak5ldmJOVzh3ZDJTd0ZQaHlVTTkrQTdnPQotLS0tLUVORCBTU0ggU0lHTkFUVVJFLS0tLS0K
