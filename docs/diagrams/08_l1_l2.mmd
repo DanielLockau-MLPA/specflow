@@ -42,6 +42,10 @@ flowchart LR
   DR041["DR-041<br/>ReferenceValidatorBackend"]
   DR042["DR-042<br/>ReferenceValidatorRequired"]
   DR043["DR-043<br/>StandardTraceNotation"]
+  DR044["DR-044<br/>DecisionSignature"]
+  DR045["DR-045<br/>UseCasePattern"]
+  DR046["DR-046<br/>SysonNormalisation"]
+  DR047["DR-047<br/>SysonRoundTrip"]
   SR001["SR-001<br/>QAndABeforeDrafting"]
   SR002["SR-002<br/>DraftModelFromBaseline"]
   SR003["SR-003<br/>DraftSpecFromModel"]
@@ -106,6 +110,9 @@ flowchart LR
   DR020 -->|derives| SR032
   DR021 -->|derives| SR007
   DR021 -->|derives| SR030
+  DR044 -->|derives| SR007
+  DR044 -->|derives| SR030
+  DR045 -->|derives| SR004
   DR022 -->|derives| SR001
   DR022 -->|derives| SR007
   DR023 -->|derives| SR042
@@ -115,6 +122,8 @@ flowchart LR
   DR025 -->|derives| SR044
   DR026 -->|derives| SR040
   DR027 -->|derives| SR009
+  DR046 -->|derives| SR009
+  DR047 -->|derives| SR009
   DR028 -->|derives| SR022
   DR029 -->|derives| SR020
   DR030 -->|derives| SR021

@@ -12,6 +12,12 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
+### Security
+- Dependencies updated for known advisories: `dompurify`, `ws` and `katex` (via `mermaid` ^12.4.1) in `tools/node`, and `opentelemetry-api` 1.46.1 (transitive, via `mcp`). `npm audit` and `pip-audit` report nothing. All of these are development or diagram tooling; none processes untrusted network input in normal use.
+
+### Changed
+- Agent instructions (`AGENTS.md`, skill) gain a "Tooling setup and diagnostics" section: Pilot status and install, `validate --pilot` as the authoritative check, `setup.sh` and `smoke.py`, how to read confirmation timeouts, and the other commands. The session checklist checks the Pilot first.
+
 ## [1.7.0] - 2026-12-14
 
 ### Added

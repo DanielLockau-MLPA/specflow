@@ -111,6 +111,10 @@ flowchart LR
     DR041["DR-041"]
     DR042["DR-042"]
     DR043["DR-043"]
+    DR044["DR-044"]
+    DR045["DR-045"]
+    DR046["DR-046"]
+    DR047["DR-047"]
   end
   DR001 -->|derives| SR004
   DR001 -->|derives| SR011
@@ -179,6 +183,11 @@ flowchart LR
   DR042 -->|derives| SR021
   DR043 -->|derives| SR013
   DR043 -->|derives| SR016
+  DR044 -->|derives| SR007
+  DR044 -->|derives| SR030
+  DR045 -->|derives| SR004
+  DR046 -->|derives| SR009
+  DR047 -->|derives| SR009
   N001 -->|cites| SRC001
   N002 -->|cites| SRC001
   N003 -->|cites| SRC001
@@ -234,12 +243,15 @@ flowchart LR
   UC01 -->|covers| N001
   UC01 -->|exercises| SR001
   UC01 -->|exercises| SR007
+  UC01 -->|exercises| SR042
   UC01 -->|exercises| SR043
+  UC01 -->|exercises| SR044
   UC02 -->|covers| N001
   UC02 -->|covers| N006
   UC02 -->|covers| N009
   UC02 -->|exercises| SR002
   UC02 -->|exercises| SR004
+  UC02 -->|exercises| SR011
   UC02 -->|exercises| SR040
   UC03 -->|covers| N002
   UC03 -->|covers| N003
@@ -264,6 +276,7 @@ flowchart LR
   UC07 -->|covers| N010
   UC07 -->|exercises| SR004
   UC07 -->|exercises| SR005
+  UC07 -->|exercises| SR018
   UC07 -->|exercises| SR021
   UC08 -->|covers| N007
   UC08 -->|exercises| SR010
@@ -273,6 +286,7 @@ flowchart LR
   UC09 -->|covers| N003
   UC09 -->|exercises| SR005
   UC10 -->|covers| N008
+  UC10 -->|exercises| SR020
   UC10 -->|exercises| SR030
   UC10 -->|exercises| SR032
   UC10 -->|exercises| SR041
@@ -282,4 +296,5 @@ flowchart LR
   UC11 -->|exercises| SR015
   UC11 -->|exercises| SR016
   UC11 -->|exercises| SR017
+  UC11 -->|exercises| SR022
   UC11 -->|exercises| SR031
