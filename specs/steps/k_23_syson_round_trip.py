@@ -218,8 +218,9 @@ def not_reachable(context):
 @then("both model files were uploaded to SysON")
 def both_uploaded(context):
     assert context.code == 0, context.errors
-    assert len(context.syson.uploads) == 2
-    assert all(b"The system shall work" in upload for upload in context.syson.uploads)
+    uploads = [u for u in context.syson.uploads if b"SpecflowViews" not in u]
+    assert len(uploads) == 2
+    assert all(b"The system shall work" in upload for upload in uploads)
     assert "a.sysml" in context.output and "b.sysml" in context.output
 
 
@@ -251,7 +252,7 @@ def nothing_uploaded(context):
 @then("the old project was deleted and both model files were uploaded to SysON")
 def replaced(context):
     assert context.code == 0, context.errors
-    assert context.syson.deleted == 1 and len(context.syson.uploads) == 2
+    assert context.syson.deleted == 1 and len([u for u in context.syson.uploads if b"SpecflowViews" not in u]) == 2
 
 
 @then("the report lists the changed documentation text")
