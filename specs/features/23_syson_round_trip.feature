@@ -62,11 +62,11 @@ Feature: SysON round trip for graphical model review
     Then the pull refuses because the path is gated
 
   @SR-009 @DR-048
-  Scenario: Push adds a default view set and creates a diagram for each view
+  Scenario: Push adds a default view set and creates a representation for each view
     Given a SysON server without the project
     And a model with a needs file and a use case file
     When model files are pushed to SysON
-    Then a generated view file exposing the model packages was uploaded last and a diagram was created for the view
+    Then a generated view file exposing the model elements was uploaded last and a table view got a requirements table
 
   @SR-009 @DR-048
   Scenario: Push can skip the default views

@@ -48,7 +48,7 @@ class FakeSyson(BaseHTTPRequestHandler):
         elif self.path.endswith("/elements/r1"):
             self._json({"ownedMember": [{"@id": "v1"}]})
         elif self.path.endswith("/elements/v1"):
-            self._json({"@type": "ViewUsage", "name": "needsOverview"})
+            self._json({"@type": "ViewUsage", "name": "needsTable"})
         else:
             self._json([])
 
@@ -71,10 +71,11 @@ class FakeSyson(BaseHTTPRequestHandler):
             state.deleted += 1
             return self._json({"data": {"deleteProject": {"__typename": "SuccessPayload"}}})
         if "createRepresentation" in query:
-            state.diagrams.append(json.loads(body)["variables"]["i"]["representationName"])
+            state.diagrams.append((json.loads(body)["variables"]["i"]["representationName"], json.loads(body)["variables"]["i"]["representationDescriptionId"]))
             return self._json({"data": {"createRepresentation": {"__typename": "CreateRepresentationSuccessPayload"}}})
         if "representationDescriptions" in query:
-            return editing({"representationDescriptions": {"edges": [{"node": {"id": "rd1", "label": "General View"}}]}})
+            return editing({"representationDescriptions": {"edges": [{"node": {"id": "rd1", "label": "General View"}},
+                                                                      {"node": {"id": "rd2", "label": "Requirements Table View"}}]}})
         if "explorerDescriptions" in query:
             return editing({"explorerDescriptions": [{"id": "d"}]})
         if "treePath" in query:
@@ -222,12 +223,13 @@ def both_uploaded(context):
     assert "a.sysml" in context.output and "b.sysml" in context.output
 
 
-@then("a generated view file exposing the model packages was uploaded last and a diagram was created for the view")
+@then("a generated view file exposing the model elements was uploaded last and a table view got a requirements table")
 def views_created(context):
     assert context.code == 0, context.errors
     assert len(context.syson.uploads) == 3
-    assert b"expose P::*" in context.syson.uploads[-1] and b"needsOverview" in context.syson.uploads[-1]
-    assert context.syson.diagrams == ["needsOverview"] and "created diagram needsOverview" in context.output
+    assert b"expose P::**" in context.syson.uploads[-1] and b"expose P::A" in context.syson.uploads[-1]
+    assert b"needsTable" in context.syson.uploads[-1] and b"needsToSystemRequirementsDiagram" in context.syson.uploads[-1]
+    assert context.syson.diagrams == [("needsTable", "rd2")] and "created diagram needsTable" in context.output
 
 
 @then("only the model files were uploaded and no diagram was created")
