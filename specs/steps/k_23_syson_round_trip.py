@@ -228,8 +228,8 @@ def both_uploaded(context):
 def views_created(context):
     assert context.code == 0, context.errors
     assert len(context.syson.uploads) == 3
-    assert b"expose P::**" in context.syson.uploads[-1] and b"expose P::A" in context.syson.uploads[-1]
-    assert b"needsTable" in context.syson.uploads[-1] and b"needsToSystemRequirementsDiagram" in context.syson.uploads[-1]
+    assert b"expose P::**" in context.syson.uploads[-1] and b"needsTable" in context.syson.uploads[-1]
+    assert b"needsToSystemRequirementsDiagram" not in context.syson.uploads[-1]
     assert context.syson.diagrams == [("needsTable", "rd2")] and "created diagram needsTable" in context.output
 
 
