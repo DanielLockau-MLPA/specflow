@@ -129,8 +129,11 @@ def _round_trip(args):
                 print(f"{level.upper():5} {msg}")
             return 1 if any(level == "fail" for level, _ in results) else 0
         if args.command == "push":
-            for file, report in client.push(args.root, base, name, args.replace).items():
+            reports, diagrams = client.push(args.root, base, name, args.replace, not args.no_views)
+            for file, report in reports.items():
                 print(f"uploaded {file}" + (f" ({len(report.splitlines())} conversion notes)" if report.strip() else ""))
+            for diagram in diagrams:
+                print(f"created diagram {diagram}")
             return 0
         out = Path(args.root) / args.out if not Path(args.out).is_absolute() else Path(args.out)
         _check_out(out, args.root)
@@ -156,6 +159,7 @@ def main(argv):
     sub.add_parser("check")
     pushp = sub.add_parser("push")
     pushp.add_argument("--replace", action="store_true")
+    pushp.add_argument("--no-views", action="store_true", help="do not generate the default diagrams")
     pushp.add_argument("--root", default=".")
     pullp = sub.add_parser("pull")
     pullp.add_argument("--out", default=".specflow/syson")

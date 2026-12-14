@@ -12,6 +12,12 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-14
+
+### Added
+- Design requirement DR-048 and two scenarios in feature 23 for the default views.
+- `syson push` also generates a default view set from `model/` and creates one diagram or requirements table per view through SysON's GraphQL API: stakeholder/source/need connectivity, use case coverage of needs, need→system and system→design requirement traceability, and a table per requirement level. Connectivity views expose the elements by ID (SysON draws an exposed package as one box and ignores `filter`); tables expose the package recursively (`::**`); `--no-views` skips it. SysON does not create diagrams from uploaded `view` statements, so the diagrams are created explicitly. The generated `specflow_views.sysml` is not part of `model/` and `syson pull` skips it (WR-021).
+
 ### Security
 - Dependencies updated for known advisories: `dompurify`, `ws` and `katex` (via `mermaid` ^12.4.1) in `tools/node`, and `opentelemetry-api` 1.46.1 (transitive, via `mcp`). `npm audit` and `pip-audit` report nothing. All of these are development or diagram tooling; none processes untrusted network input in normal use.
 
@@ -140,7 +146,8 @@ First tagged release: needs, SysML v2 model, Gherkin specification and implement
 - Agent instructions: `AGENTS.md` and `SKILL.md` installed by `setup.sh --install-agent-docs`; `smoke.py` setup check.
 - Use in external workspaces through `SPECFLOW_ROOT`; MIT license with SPDX headers.
 
-[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/DanielLockau-MLPA/specflow/compare/v1.4.1...v1.5.0

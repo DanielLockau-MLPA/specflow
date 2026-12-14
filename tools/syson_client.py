@@ -14,6 +14,8 @@ brings back is untrusted input that reaches the model only through `syson diff` 
 """
 import json
 import os
+import re
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,6 +30,23 @@ TEMPLATE = "sysmlv2-template"
 # the document SysON creates with every new project; it holds no model content
 TEMPLATE_STUB = "package Package1 { view view1 : StandardViewDefinitions::GeneralView; }"
 NEEDED_MUTATIONS = {"createProject", "deleteProject", "uploadDocument"}
+
+
+VIEWS_FILE = "specflow_views.sysml"
+VIEWS_PACKAGE = "SpecflowViews"
+# default view set: (view name, representation, exposed elements). SysON draws an exposed package as a single box and ignores
+# `filter`, so connectivity views expose the elements of the given ID prefixes one by one (the dependencies between them become
+# edges), and table views expose a whole package recursively (`::**`, a table lists the requirements below it).
+# Entries of the third field: an ID prefix ("STK"), or a model file prefix ("20_") for the package of that file.
+DIAGRAM, TABLE = "General View", "Requirements Table View"
+DEFAULT_VIEWS = (("stakeholderSourceNeedsDiagram", DIAGRAM, ("STK", "SRC", "N")),
+                 ("needsTable", TABLE, ("00_",)),
+                 ("useCaseCoverageDiagram", DIAGRAM, ("UC", "N")),
+                 ("needsToSystemRequirementsDiagram", DIAGRAM, ("N", "SR")),
+                 ("systemRequirementsTable", TABLE, ("20_",)),
+                 ("systemToDesignRequirementsDiagram", DIAGRAM, ("SR", "DR")),
+                 ("designRequirementsTable", TABLE, ("30_",)))
+ELEMENT = re.compile(r"^\s*(?:part|item|requirement|use case)\s+<'([A-Z]+)-\d+'>\s+(\w+)", re.MULTILINE)
 
 
 class SysonError(RuntimeError):
@@ -77,6 +96,59 @@ def upload_document(base, editing_context, path):
     return payload.get("report", "")
 
 
+def views_text(root):
+    """SysML text of the default view set, generated from the packages and element IDs in model/ (a view is left out when any of its parts has no elements)."""
+    packages, elements = {}, {}
+    for f in sorted((Path(root) / "model").glob("*.sysml")):
+        text = f.read_text(encoding="utf-8")
+        found = re.search(r"^package\s+(\w+)", text, re.MULTILINE)
+        if found:
+            packages[f.name] = found.group(1)
+            for prefix, name in ELEMENT.findall(text):
+                elements.setdefault(prefix, []).append(f"{found.group(1)}::{name}")
+    views = []
+    for name, _, exposed in DEFAULT_VIEWS:
+        lines, complete = [], True
+        for entry in exposed:
+            found = ([f"{pkg}::**" for file, pkg in packages.items() if file.startswith(entry)] if entry[0].isdigit()
+                     else elements.get(entry, []))
+            lines += found
+            complete = complete and bool(found)
+        if lines and complete:
+            views.append(f"    view {name} : StandardViewDefinitions::GeneralView {{\n"
+                         + "".join(f"        expose {line};\n" for line in lines) + "    }\n")
+    return f"package {VIEWS_PACKAGE} {{\n" + "".join(views) + "}\n" if views else ""
+
+
+def _rest(base, project, path):
+    return json.loads(_open(urllib.request.Request(f"{base}/api/rest/projects/{project['id']}/commits/{project['id']}/{path}")))
+
+
+def create_views(base, project):
+    """Create a diagram for every view of the generated view package; returns the view names. SysON does not create diagrams from imported view statements."""
+    root = next((r for r in _rest(base, project, "roots") if r.get("name") == VIEWS_PACKAGE), None)
+    if not root:
+        return []
+    ec, created = project["editing_context"], []
+    for member in _rest(base, project, f"elements/{root['@id']}").get("ownedMember", []):
+        element = _rest(base, project, f"elements/{member['@id']}")
+        if element.get("@type") != "ViewUsage":
+            continue
+        wanted_label = TABLE if element.get("name", "").endswith("Table") else DIAGRAM
+        object_id = graphql(base, "query($e:ID!,$o:ID!){ viewer { editingContext(editingContextId:$e) { object(objectId:$o) { id } } } }",
+                            {"e": ec, "o": member["@id"]})["viewer"]["editingContext"]["object"]["id"]
+        descriptions = graphql(base, "query($e:ID!,$o:ID!){ viewer { editingContext(editingContextId:$e) { representationDescriptions(objectId:$o) "
+                                     "{ edges { node { id label } } } } } }",
+                               {"e": ec, "o": object_id})["viewer"]["editingContext"]["representationDescriptions"]["edges"]
+        wanted = next((e["node"]["id"] for e in descriptions if e["node"]["label"] == wanted_label), None)
+        if wanted:
+            graphql(base, "mutation($i:CreateRepresentationInput!){ createRepresentation(input:$i){ __typename } }",
+                    {"i": {"id": str(uuid.uuid4()), "editingContextId": ec, "objectId": object_id,
+                           "representationDescriptionId": wanted, "representationName": element.get("name", wanted_label)}})
+            created.append(element.get("name", wanted_label))
+    return created
+
+
 def check(base):
     """[(level, message)] for the capabilities the round trip needs; 'fail' when SysON cannot be used."""
     try:
@@ -109,8 +181,10 @@ def _create_project(base, name):
     return {"id": data["project"]["id"], "name": name, "editing_context": data["project"]["currentEditingContext"]["id"]}
 
 
-def push(root, base, name, replace=False):
-    """Upload model/*.sysml into the project; returns {file name: conversion report}. An existing project is only replaced on request."""
+def push(root, base, name, replace=False, views=True):
+    """Upload model/*.sysml into the project (and, unless views is false, the generated default views as diagrams).
+
+    Returns ({file name: conversion report}, [diagram names]). An existing project is only replaced on request."""
     files = sorted((Path(root) / "model").glob("*.sysml"))
     if not files:
         raise SysonError("no model/*.sysml to upload")
@@ -121,7 +195,16 @@ def push(root, base, name, replace=False):
         graphql(base, "mutation($i:DeleteProjectInput!){ deleteProject(input:$i){ __typename } }",
                 {"i": {"id": str(uuid.uuid4()), "projectId": existing["id"]}})
     project = _create_project(base, name)
-    return {f.name: upload_document(base, project["editing_context"], f) for f in files}
+    reports = {f.name: upload_document(base, project["editing_context"], f) for f in files}
+    text, diagrams = (views_text(root) if views else ""), []
+    if text:
+        # uploaded last so that the exposed packages resolve
+        with tempfile.TemporaryDirectory() as tmp:
+            generated = Path(tmp) / VIEWS_FILE
+            generated.write_text(text, encoding="utf-8")
+            reports[VIEWS_FILE] = upload_document(base, project["editing_context"], generated)
+        diagrams = create_views(base, project)
+    return reports, diagrams
 
 
 def _documents(base, project):
@@ -156,7 +239,7 @@ def pull(base, name, out):
         # SysON negotiates on Accept: text/html returns the SysML text, application/json the element tree
         text = _open(urllib.request.Request(f"{base}/api/editingcontexts/{project['editing_context']}/documents/{document}",
                                             headers={"Accept": "text/html"}))
-        if " ".join(text.decode("utf-8", "replace").split()) == TEMPLATE_STUB:
+        if " ".join(text.decode("utf-8", "replace").split()) == TEMPLATE_STUB or f"package {VIEWS_PACKAGE}" in text.decode("utf-8", "replace"):
             continue
         target = Path(out) / Path(label).name
         target.write_bytes(text)
