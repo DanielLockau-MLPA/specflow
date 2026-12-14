@@ -217,7 +217,7 @@ def replaced(context):
 
 @then("the report lists the changed documentation text")
 def changed_doc(context):
-    assert context.code == 0, context.errors
+    assert context.code == 1, context.output
     assert any("The system shall work" in item for item in context.report["removed"]), context.report
     assert any("I deleted the text" in item for item in context.report["added"]), context.report
 
