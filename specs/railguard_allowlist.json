@@ -3,7 +3,6 @@
     {"function": "tools/approve.py:main", "reason": "CLI dispatcher over functions that scenarios execute; no CLI scenario yet (follow-up)"},
     {"function": "tools/ids.py:main", "reason": "CLI dispatcher over functions that scenarios execute; no CLI scenario yet (follow-up)"},
     {"function": "tools/impact.py:main", "reason": "CLI dispatcher over functions that scenarios execute; no CLI scenario yet (follow-up)"},
-    {"function": "tools/steps_vocab.py:main", "reason": "Generator of docs/step_vocabulary.md, run manually; no scenario yet (follow-up)"},
     {"function": "tools/arch.py:check", "reason": "Architecture consistency check run in CI, not by a scenario (follow-up)"},
     {"function": "tools/arch.py:diagrams", "reason": "Diagram regeneration run manually, not by a scenario (follow-up)"},
     {"function": "tools/arch.py:render", "reason": "Diagram rendering run manually, not by a scenario (follow-up)"},
