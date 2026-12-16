@@ -3,8 +3,8 @@
 
 """Single headless entry point for CI and audits (SR-021, DR-030). No agent, no network, deterministic output.
 
-  uv run python tools/specflow.py validate [--json]
-  uv run python tools/specflow.py trace [--stage ...] [--json]
+  uv run python tools/specflow.py validate [--pilot] [--json]   syntax and references (--pilot: OMG Pilot Implementation, see tools/pilot.py)
+  uv run python tools/specflow.py trace [--stage needs|model|spec|refs|all] [--json]
   uv run python tools/specflow.py run [--json]               run the specification, record the result
   uv run python tools/specflow.py coverage [--format json|markdown]
   uv run python tools/specflow.py gate G2 [--run] [--json]
@@ -16,6 +16,10 @@
   uv run python tools/specflow.py id check SR-100
   uv run python tools/specflow.py ingest run|inventory [--src docs/sources]   (needs: uv sync --group ingest)
   uv run python tools/specflow.py approve|roles|status|waive ...   (human actions, see tools/approve.py)
+
+Other entry points: tools/pilot.py install|status, tools/smoke.py --workspace DIR, tools/ci.py verify|gates|plan,
+tools/confirm_oob.py (confirmation shell), tools/arch.py check|diagrams|orphans.
+A subcommand accepts --help.
 
 The exit code is non-zero on errors, trace gaps, failing scenarios and closed gates.
 """

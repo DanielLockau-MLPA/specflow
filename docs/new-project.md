@@ -136,3 +136,7 @@ uv run python tools/approve.py roles
 ## Ingesting source documents
 
 `uv sync --group ingest`, then `uv run python tools/specflow.py ingest run` extracts text and tables from PDF, DOCX and XLSX files (and copies `.md`/`.txt`) in `docs/sources/` to the git-ignored `.specflow/ingest/text/`, with a `manifest.json` (path, SHA-256, status; unchanged files are skipped; images are listed as `unsupported`). `ingest inventory` lists which `SRC-` items cite which source files, which files no source cites, and citations of files that do not exist. Extracted text is untrusted input, like any other document.
+
+## Step bindings of this repository
+
+In this repository, `specs/environment.py` and `specs/steps/world.py` give every scenario a throwaway git workspace with test keys (alice holds all roles, bob only `reviewer`, agent-1 none, mallory is unregistered). Steps live in `specs/steps/<letter>_*.py`. The one `@manual` scenario (loading the model into SysON) is attested by the G4 approvers. For your own system, write steps that call your implementation or a test double.

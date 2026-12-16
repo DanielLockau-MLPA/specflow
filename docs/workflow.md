@@ -67,7 +67,7 @@ uv run python tools/specflow.py validate
 
 1. **Q&A** with the prompt `model-qa`. The agent can only start drafting (`request_model_draft`) when G1 has a baseline and a Q&A is recorded.
 2. The agent drafts use cases (`UC-nn`, with action flows, actors and failure flows), system requirements (`SR-nnn`, L1), design requirements (`DR-nnn`, L2) and the architecture (parts, ports, connections, `satisfy` allocations) as proposals on a `proposal/*` branch. Security requirements are modelled as constraints of `kind = security` and trace to a need or a standard clause. Threat modelling itself is an input to the security constraints, not part of this tooling.
-3. Humans review with the `review` prompt, the Mermaid views in `docs/diagrams.md` and optionally SysON. They modify the proposal until stakeholders agree.
+3. Humans review with the `review` prompt, the generated diagrams ([diagrams.md](diagrams.md)) and optionally SysON ([syson.md](syson.md)). They modify the proposal until stakeholders agree.
 4. Checks:
 
    ```bash
@@ -88,7 +88,7 @@ uv run python tools/specflow.py validate
 
 ### 4. Implementation gate (towards G4)
 
-1. Bind the scenarios to real steps (`specs/steps/`). The step vocabulary is generated: `uv run python tools/steps_vocab.py`.
+1. Bind the scenarios to real steps (`specs/steps/`).
 2. Run the specification and record the result: `uv run python tools/specflow.py run`. The result is bound to the repository state and expires when the scope changes.
 3. Review the implementation. Scenarios tagged `@manual` (for example loading the model into SysON) are verified by a human and attested by the G4 approvers.
 4. Evaluate: `uv run python tools/specflow.py gate G4`. Approve G4 when it only lacks approvals.
@@ -112,6 +112,12 @@ uv run python tools/specflow.py validate
 | Impact of a change | `uv run python tools/specflow.py impact SR-004` |
 | Audit queries | `uv run python tools/specflow.py audit G3 approvals\|waivers\|changes\|test-evidence\|integrity\|bundle` |
 | ID check | `uv run python tools/specflow.py id check SR-100` |
+| Decision signatures | `uv run python tools/specflow.py decisions verify [--json]` |
+| Context slice | `uv run python tools/specflow.py context SR-004 [--depth 2] [--json]` |
+| SysON round trip | `uv run python tools/specflow.py syson check\|push\|pull\|normalize\|diff` ([syson.md](syson.md)) |
+| Source documents | `uv run python tools/specflow.py ingest run\|inventory` |
+| Pilot validation | `uv run python tools/pilot.py install`, then `uv run python tools/specflow.py validate --pilot` |
+| Tooling self-check | `./setup.sh`, `uv run python tools/smoke.py --workspace .` |
 | Roles, status, approve, waive | `uv run python tools/approve.py roles\|status\|approve\|waive` |
 | Lint the tooling | `uv run ruff check .` |
 | Tests of the tooling | `uv run pytest tests` |
@@ -124,7 +130,7 @@ Exit codes are non-zero on errors, trace gaps, failing scenarios and closed gate
 - The agent writes only to `proposal/*` branches. Commits made through `propose_edit` carry `Status: DRAFT` and an `AI-Authored-By:` trailer; commits made with AI assistance carry a `Co-authored-by` trailer.
 - AI-authored commits touching a gate scope that are not covered by a valid approval keep the gate closed ("unreviewed AI-authored content"): a human must review and sign at or after them.
 - Merge a proposal to the main line only after the corresponding gate is approved. On GitHub, the CI merge gate enforces this for pull requests into `main` ([ci.md](ci.md)); use merge commits only.
-- A release is a `vMAJOR.MINOR.PATCH` tag; update [CHANGELOG.md](../CHANGELOG.md) and `version` in `pyproject.toml` with every bump.
+- A release is a `vMAJOR.MINOR.PATCH` tag; update [CHANGELOG.md](changelog.md) and `version` in `pyproject.toml` with every bump.
 
 ## Decision log
 

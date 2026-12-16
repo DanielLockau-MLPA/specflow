@@ -12,6 +12,7 @@ Usage:
     python tools/arch.py check                 # architecture consistency check
     python tools/arch.py diagrams              # write docs/diagrams/*.mmd and docs/diagrams.md
     python tools/arch.py diagrams --render     # additionally pre-render .svg and .png (needs ./setup.sh --install)
+    python tools/arch.py orphans               # elements without any trace link
 """
 import glob
 import os
@@ -470,6 +471,9 @@ def diagrams(do_render):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__)
+        sys.exit(0)
     if cmd == "check":
         sys.exit(check())
     if cmd == "diagrams":

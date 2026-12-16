@@ -1,23 +1,55 @@
 <!-- SPDX-FileCopyrightText: (C) 2026 ML!PA Consulting GmbH -->
 <!-- SPDX-License-Identifier: MIT -->
 
-# Documentation index
+# specflow documentation
 
-Hand-written guides:
+specflow is a human-gated, AI-assisted workflow from needs through a SysML v2 model and an executable Gherkin specification
+to an implementation gate, with traceability throughout. The guides describe how to use it; how it is built is described in
+the [architecture](architecture.md).
+
+```{toctree}
+:caption: Using specflow
+:maxdepth: 1
+
+new-project
+workflow
+traceability
+gates-and-approvals
+agent-and-mcp
+syson
+waivers
+ci
+```
+
+```{toctree}
+:caption: Architecture and background
+:maxdepth: 1
+
+architecture
+diagrams
+tooling-comparison
+```
+
+```{toctree}
+:caption: Project
+:maxdepth: 1
+
+changelog
+```
 
 | Guide | Content |
 |---|---|
+| [new-project.md](new-project.md) | Applying specflow to a new project |
 | [workflow.md](workflow.md) | End-to-end workflow, stages, gates, roles, commands |
-| [new-project.md](new-project.md) | Applying the framework to a new project; reusable and project-specific parts |
 | [traceability.md](traceability.md) | ID scheme, link vocabulary, trace rules, queries |
 | [gates-and-approvals.md](gates-and-approvals.md) | Signed approvals, gate evaluation, revisions, audit |
-| [agent-and-mcp.md](agent-and-mcp.md) | MCP servers, tools, prompts, guards |
-| [ci.md](ci.md) | GitHub merge gate: `tools/ci.py`, workflow, rulesets, trust anchor |
-| [../CHANGELOG.md](../CHANGELOG.md) | Release history; update it on every version bump |
+| [agent-and-mcp.md](agent-and-mcp.md) | Registering the MCP servers, tools, prompts, confirmation |
+| [syson.md](syson.md) | Optional SysON review round trip and default views |
 | [waivers.md](waivers.md) | Accepting a trace gap with a signed, time-limited waiver |
-| [third-party-skills.md](third-party-skills.md) | Registering, reviewing and pinning third-party skills; review workbooks |
-| [retrospective.md](retrospective.md) | Findings from dogfooding the workflow |
-| [tooling-comparison.md](tooling-comparison.md) | Feature comparison with existing tools (build versus reuse, DL-025) |
+| [ci.md](ci.md) | GitHub merge gate: workflow, rulesets, trust anchor |
+| [architecture.md](architecture.md) | Components, guards, railguard mechanism, threat summary |
+| [diagrams.md](diagrams.md) | Generated architecture and trace diagrams (`tools/arch.py`, do not edit) |
+| [tooling-comparison.md](tooling-comparison.md) | Feature comparison with existing tools (DL-025) |
 
-Generated files (do not edit by hand): [diagrams.md](diagrams.md) and `diagrams/` (from `tools/arch.py`), [step_vocabulary.md](step_vocabulary.md) (from `tools/steps_vocab.py`).
-`sources/` holds input documents of this project.
+HTML build: `uv run --group docs sphinx-build -b html docs docs/_build/html` (output in `docs/_build/`, git-ignored).
+`sources/` holds the input documents of this project.

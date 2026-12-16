@@ -11,7 +11,6 @@ path = [
     ".gitignore",
     "decisions/*.md",
     "docs/diagrams.md",
-    "docs/step_vocabulary.md",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "(C) 2026 ML!PA Consulting GmbH"

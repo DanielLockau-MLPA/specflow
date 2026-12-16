@@ -306,7 +306,7 @@ def evaluate(stages):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description="Trace completeness of needs, model and spec; exit 1 on unwaived gaps.")
     ap.add_argument("command", choices=["check"])
     ap.add_argument("--stage", choices=[*STAGES, "refs", "all"], default="all")
     ap.add_argument("--json", action="store_true")

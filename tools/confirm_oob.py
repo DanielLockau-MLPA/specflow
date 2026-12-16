@@ -239,12 +239,12 @@ def run_shell(ws, key, ask=input, sleep=time.sleep, out=print, poll=2.0, max_pol
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Human decision on a pending agent request")
     sub = ap.add_subparsers(dest="cmd")
-    sub.add_parser("list")
+    sub.add_parser("list", help="list pending requests")
     sh = sub.add_parser("shell", help="interactive: watch for pending requests and decide on each (default in a terminal)")
     sh.add_argument("--key", type=Path, help="SSH private key (default: git config user.signingkey)")
     sh.add_argument("--poll", type=float, default=2.0, help="seconds between checks for new requests")
     for name in ("approve", "deny"):
-        p = sub.add_parser(name)
+        p = sub.add_parser(name, help=f"{name} one pending request by ID with a signed answer")
         p.add_argument("id")
         p.add_argument("--key", type=Path, help="SSH private key (default: git config user.signingkey)")
     argv = sys.argv[1:] if argv is None else argv

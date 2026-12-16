@@ -12,6 +12,20 @@ versions are git tags `vMAJOR.MINOR.PATCH` and match `version` in `pyproject.tom
 
 ## [Unreleased]
 
+### Added
+- HTML documentation site: `uv run --group docs sphinx-build -b html docs docs/_build/html` (Sphinx, MyST, Furo; `docs` dependency group).
+- `docs/architecture.md` (components, guards, railguard mechanism, threat summary) and `docs/syson.md` (SysON round trip and default views).
+
+### Changed
+- README rewritten: idea, concepts and a quick reference for using specflow in a project; details moved to `docs/`.
+- User guides refer to the architecture page instead of describing guards and the railguard mechanism.
+- `--help` of `specflow`, `approve`, `ci`, `syson`, `confirm_oob`, `tracecheck`, `context`, `decisions`, `impact`, `specrun`, `validate_model` and `arch` is complete (`specrun --help` no longer starts a spec run).
+
+### Removed
+- `docs/retrospective.md` (historical; findings resolved, recoverable from git history).
+- `docs/step_vocabulary.md` and `tools/steps_vocab.py` (no process used the generated list; DL-033).
+- `docs/third-party-skills.md` (not aligned with the project goals; DL-029 superseded by DL-032).
+
 ## [1.8.0] - 2026-12-14
 
 ### Added

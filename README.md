@@ -1,163 +1,236 @@
 <!-- SPDX-FileCopyrightText: (C) 2026 ML!PA Consulting GmbH -->
 <!-- SPDX-License-Identifier: MIT -->
 
-# System model to executable specification
+# specflow: from needs to verified implementation
 
-> [!NOTE]
-> Although a few concepts and the chosen modeling language have been inspired by MBSE (model based system engineering),
-> this work does not attempt to represent an MBSE-compliant workflow.
+## What is this project about?
 
-Tooling for a human-gated, AI-assisted workflow:
-needs → SysML v2 model → executable specification → implementation gate, with traceability throughout.
-The repository dogfoods itself: `model/` and `specs/` describe this toolchain. Current version: see [CHANGELOG.md](CHANGELOG.md).
-Documentation: [docs/index.md](docs/index.md).
+specflow keeps AI-assisted development verifiable: every requirement is
+traceable to an executable test. The requirements and test bodies are signed off
+by humans.
+The workflow starts from requirement sources that
+describe stakeholder needs. It builds a requirement and conceptual architecture
+model of the system to be developed and verifies the development through
+an executable specification that maps to those requirements.
 
-## License
+```
+requirement sources  →  system model  →  executable specification  →  implementation gate
+```
 
-MIT, see [LICENSE](LICENSE). Copyright (C) 2026 ML!PA Consulting GmbH. Files carry `SPDX-FileCopyrightText` and
-`SPDX-License-Identifier` tags in a comment header; files that cannot (JSON, SVG, Mermaid sources, the lock file, generated
-documents and the append-only decision logs) are covered by `REUSE.toml`. New files need the same header.
+The project borrows concepts and the modeling language (SysML v2) from MBSE but
+does not aim at MBSE-compliant modeling. Its goal is verifiable
+quality, mostly but not only for software, so it is closer to quality management.
 
-## Layout
+## Motivation
+
+### Problem statement
+
+Communication with agentic AI is in many parts similar to communication with
+human co-workers. We can arbitrarily phrase our wishes, use conversation to
+achieve a common level of understanding and then some communication partners
+implement something according to their understanding.
+This works to a degree, but it causes problems with how well understanding is
+shared and how ideas are prioritised.
+These issues are nothing new
+as they appear as well among groups of humans. There are concepts for improving
+stability, consistency and verification which already exist and are waiting to be
+adopted in AI workflows. Some of them, which historically came with a high
+overhead, like requirements management at system and design level as well as
+traceability, may now be affordable even for small projects that a single
+developer builds in a few days.
+
+### Approach
+
+Planning documents and specification-driven approaches are common starting
+points for AI work (see the [tooling comparison](docs/tooling-comparison.md)
+for related tools). Specifications are a very developer-centered perspective
+and already assume a lot about a system to be built. They are very useful for
+the process but, in my view,
+not a suitable starting point for work because they do not have a central focus
+on answering why a project is shaped in a certain way. For me, hierarchical
+requirements management is an appropriate tool to achieve this. At the highest
+level, it focuses on who needs what, where the "who" can be any entity, not just
+humans, usually referred to as a stakeholder. It then adds corresponding
+requirements and constraints to a system to be built and only then moves to more
+design related questions. Requirements are conventionally short single-purpose
+statements which can easily be accepted or rejected. They are also identified by
+IDs and linked to other requirement layers. I find three requirement layers
+appropriate: needs, system requirements and design requirements.
+
+As a useful extension to requirements, a conceptual architecture and use case models
+can be added and linked to the requirements. Use cases connect stakeholder
+interactions with the system for fulfilling their needs. The conceptual architecture
+is valuable for connected workstreams like threat modeling and as a starting point
+for human or AI technical insight into the system.
+
+On the other side of the implementation, whatever it is built from, stands
+acceptance testing. I chose executable specifications for this and added
+traceability to the requirements.
+
+Executable specifications still have a major gap: They test what is specified
+only but do not cover any functionality that is not part of the specification.
+Both AI agents and developers have the tendency to add surplus functionality
+to projects, e.g., for testing purposes.
+I therefore decided to add an optional railguard functionality which traces
+functions executed during specification execution and compares the list with
+functions defined in the project codebase. Through this, it finds code that no
+specified behaviour exercises.
+Functions that are not executed in a specification run have to be registered
+in an allowlist which is maintained as a part of the specification to open the
+implementation gate. Staying on function granularity makes the complexity of
+this task manageable.
+
+Traceability from requirement management to tests is already part of the concept
+and is an important element of quality management. Another idea that I
+decided to pull in from quality management is approval, basically a sign-off on
+certain levels of the overall model and specification body to control what can
+be changed when. Signing off creates commitment. The approvals must come from
+a human. Changes on any level are possible at all times but higher levels will
+have a higher potential impact on review & re-approval.
+
+### Opinion on drawbacks and benefits
+
+The criticism that this is not lightweight is justified.
+The point is that AI assistance still makes the modeling process feel
+lightweight enough because output can be created easily and the hierarchical
+structure makes review work well-scoped. Still, human review is a major
+bottleneck in this workflow. It also is dependent on consistency of requirements
+data to the actually developed system and thus needs commitment in use.
+
+Hierarchical requirements management, in agile and waterfall projects alike,
+makes the project's complexity visible and removes the false hope that anything
+can be changed at any time. Changes to basic assumptions or scope become very
+costly once a project has grown.
+Waterfall projects are not very prone to this particular caveat but tend to
+over-engineer a project model and lose touch with reality.
+Agile approaches are not meant to be used without modeling and planning,
+but, at least in my experience, frequently start on a
+gut-feeling basis and then are in danger of not catching up on requirements
+management.
+It is not certain whether the approach that I am experimenting with here
+will be beneficial in addressing these issues. So far, it seems to work well
+when applied to itself and one other (non-public) project.
+
+Personally, I am much more on the side of short-lived experiments with tested
+outcome when it comes to specific design & technical choices, but doing
+requirements management narrows the options and challenges development.
+Also, a requirement model communicates well what a system should look
+like in the current iteration.
+This can be important in handing over work to a colleague or another AI
+agent instance. It also facilitates presenting a solution to a set of
+stakeholders with diverse backgrounds.
+
+## How specflow works
+
+The following sections describe how the ideas above are put into practice.
+Details are in the [workflow](docs/workflow.md) and
+[architecture](docs/architecture.md) documentation, the full list of guides
+is in the [documentation index](docs/index.md).
+
+### Stages and gates
+
+Work moves through four stages: needs, model, specification and
+implementation. An AI agent interviews the humans (Q&A), drafts the content of
+the next stage and runs the checks. The humans decide, review and approve. The
+agent never approves, never writes to approved content and never holds
+approval keys.
+
+Every stage ends in a gate (G1 needs, G2 model, G3 specification, G4
+implementation release). A gate is not a flag. It is computed from the
+signed approvals of all required roles, the completeness of the trace and,
+for G4, a recorded specification run in which every scenario passed. If the
+optional railguard is enabled, G4 also requires that no function of the
+implementation went unexecuted.
+
+### Source of truth and traceability
+
+The model (`.sysml`) and the specification (`.feature`) are plain text in
+git and are reviewed as diffs. Diagrams and SysON are views on that text.
+
+The trace runs from the requirement source to the need, the use case, the
+system requirement (`SR-`) and the design requirement (`DR-`) down to the
+design element and the scenario tag (`@SR-004`). A gap blocks a gate unless
+a human waives it with a signed, time-limited waiver.
+
+### Agent access
+
+Agents change model and specification through proposals made via the MCP
+(Model Context Protocol) servers `model-mcp` and `spec-mcp`. These confine
+paths, filter confidential content and require a human confirmation for every
+change (signed in out-of-band mode). Edits made by other means are detected
+and keep the gates closed.
+
+Once set up, the `specflow` CLI gives the same results locally and in CI,
+without agent or network.
+
+The workflow is not limited to software projects. This repository applies it
+to itself: `model/` and `specs/` describe this toolchain.
+
+## Quick reference: using specflow in your project
+
+Prerequisites: git, [uv](https://docs.astral.sh/uv/), Python ≥ 3.14,
+Node ≥ 20. Optional: JDK ≥ 17 (OMG Pilot validation), Docker (SysON).
+
+```bash
+git clone <this repository> ~/tools/specflow && cd ~/tools/specflow
+./setup.sh --install                  # check/install dependencies
+uv run python tools/pilot.py install  # reference SysML v2 validator (JDK 17+)
+export SPECFLOW_ROOT=~/work/my-project  # your project repository
+./setup.sh --install-agent-docs "$SPECFLOW_ROOT"  # AGENTS.md and skill
+```
+
+`./setup.sh` without options only reports what is missing.
+
+Create the project layout (`model/`, `specs/`, `approvals/`) as described in
+[new-project](docs/new-project.md), then register the MCP servers in your
+client ([agent-and-mcp](docs/agent-and-mcp.md)). Copilot CLI needs the
+out-of-band confirmation shell `uv run python tools/confirm_oob.py` in a
+second terminal.
+
+Everyday commands (`uv run python tools/specflow.py …`):
+
+| Command | Purpose |
+|---|---|
+| `validate [--pilot]` | model syntax and references |
+| `trace --stage needs\|model\|spec` | trace completeness |
+| `context SR-004`, `impact SR-004` | bounded slice around an element; what a change affects |
+| `run` | run the specification, record the evidence (commit it for G4) |
+| `gate G1..G4` | evaluate a gate; non-zero exit while closed |
+| `coverage`, `audit G4 …` | coverage report; audit queries and evidence bundle |
+| `approve`, `status`, `roles`, `waive` | human actions: signed approvals and waivers |
+| `syson check\|push\|pull\|diff` | optional SysON review round trip ([syson](docs/syson.md)) |
+| `ingest run\|inventory` | extract text from source documents |
+
+`uv run python tools/specflow.py` without arguments lists everything. In CI
+use `uv run python tools/ci.py verify` ([ci](docs/ci.md)).
+
+## Repository layout
 
 | Path | Content |
 |---|---|
-| `model/` | SysML v2 text model: needs, sources, use cases, L1 system requirements, L2 design requirements, architecture |
-| `specs/features/` | Gherkin scenarios tagged with model IDs (`@SR-004 @DR-002`) |
-| `specs/steps/`, `specs/environment.py` | Step bindings that exercise the real tooling in throwaway git workspaces |
-| `specs/railguard_allowlist.json`, `specs/railguard.json` | Railguard exceptions with reasons; optional external providers (gated) |
-| `approvals/` | Gate definitions, roles and approver public keys (the trust anchor; hidden from agents) |
-| `decisions/` | Append-only decision logs (`model.md`, `spec.md`) |
-| `tools/` | The toolchain: `specflow` CLI, validation, trace, gates, approvals, railguard, MCP servers, CI entry point, setup helpers |
-| `docs/` | Guides ([index](docs/index.md)), generated diagrams and step vocabulary |
-| `tests/` | Tests of the tooling |
-| `.github/` | CI workflow, CODEOWNERS and the Copilot CLI MCP configuration |
-| `.specflow/results/last_run.json` | Recorded spec run, the G4 evidence (committed) |
-
-Trace chain: Need → Use case → L1 requirement (`SR-`) → L2 requirement (`DR-`) → design element (`satisfy`) → scenario (tag).
-Trace links in the model use standard SysML v2 relations: `derives` is a `#derivation connection`, `covers`, `exercises`, `cites` and `raisedBy` are `#Verb dependency` statements annotated with `TraceMetadata`. See [traceability](docs/traceability.md). The model is validated with the OMG Pilot Implementation (`uv run python tools/pilot.py install`, then `specflow validate --pilot`; needs a JDK >= 17); CI requires it.
-
-## Setup
-
-```bash
-./setup.sh              # check and list dependencies (changes nothing)
-./setup.sh --install    # install Python (uv) and Node packages, plus the headless browser for diagrams
-```
-
-Further options: `--syson` (pull the SysON images), `--install-system` (apt packages for git, node, java; asks for sudo),
-`--yes` (no prompts). Required: git, uv, Python ≥ 3.14, Node ≥ 20. Optional: Java ≥ 17, Docker.
-
-## Daily commands
-
-```bash
-uv run python tools/validate_model.py          # syntax and semantic check of model/*.sysml (non-zero exit on errors)
-uv run python tools/arch.py check              # architecture consistency: ports, connections, allocation of all DRs
-uv run python tools/arch.py diagrams --render  # regenerate docs/diagrams/*.mmd, .svg, .png and docs/diagrams.md
-uv run python tools/tracecheck.py check             # trace completeness: needs, model and spec stages (--stage, --json)
-uv run python tools/coverage_report.py                # coverage report per level and gate (--format json|markdown, --out FILE)
-uv run behave specs/features --dry-run         # parse the specs and bind steps
-uv run behave specs/features                   # run all scenarios against the real tooling (~1 min)
-uv run python tools/specflow.py run            # run the specs and record .specflow/results/last_run.json (G4 evidence; commit it)
-uv run python tools/specflow.py gate G4        # evaluate a gate: approvals, trace stages, spec run, railguard, unreviewed AI commits
-uv run python tools/specflow.py impact SR-004  # upstream/downstream elements, scenarios and gates needing re-approval
-uv run python tools/specflow.py audit G4 approvals|waivers|changes|test-evidence|integrity|bundle
-uv run python tools/ci.py verify               # what CI runs for every pull request (ruff, pytest, validate, trace, fresh spec run)
-uv run python tools/ci.py gates --base origin/main   # G1-G4 with the trust anchor read from the base revision
-uv run python tools/specflow.py ingest run     # extract text from docs/sources (needs: uv sync --group ingest)
-uv run python tools/steps_vocab.py             # regenerate docs/step_vocabulary.md
-uv run pytest tests                            # tests of the tooling
-uv run ruff check .                            # coding conventions and basic static analysis (default linter; --fix for safe fixes)
-```
-
-Validator warnings about unsatisfied or unverified requirements are expected for needs and L1 requirements,
-because only L2 requirements are allocated to design elements.
-
-## Viewing the diagrams
-
-Open `docs/diagrams.md` (embeds pre-rendered SVGs). Sources are `docs/diagrams/*.mmd` (Mermaid); to render them yourself
-paste one into <https://mermaid.live>, use a VS Code Mermaid extension, or run
-`tools/node/node_modules/.bin/mmdc -p tools/node/puppeteer.json -i docs/diagrams/00_overview_layers.mmd -o out.svg`.
-Arrows point from the sender of a request to its receiver.
-
-## Waivers
-
-Trace gaps are waived by a signed tag `waiver/<rule>/<element>[.n]` whose message has the lines `rationale:` and `expiry: YYYY-MM-DD`.
-It counts only with a verified signer who is a registered non-agent principal, a rationale and a future expiry; newer
-revisions supersede older ones. Create one with `uv run python tools/approve.py waive ...`. Details: [docs/waivers.md](docs/waivers.md).
-
-## Sources
-
-Requirement sources (`SRC-nnn`: norms, written communication, other documents) are in `model/05_sources.sysml`, each raised by a stakeholder (`STK-nnn`, in `model/00_needs.sysml`). Needs `cite` sources; UC/SR/DR reach sources through the trace chain (`tracecheck.py` rules `need-sourced`, `source-stakeholder`, `source-cited`, `source-traceable`). `docs/sources/project-brief.md` is the summarized original brief.
-
-## Optional: SysON (graphical model review)
-
-Using SysOn can be useful as an interaction point for people which are not focused on text-based modeling.
-
-To run SysOn via docker, execute `docker compose -f tools/syson/docker-compose.yml up -d`, then open <http://localhost:8080>.
-
-The `.sysml` files in git remain the source of truth.
-
-SysON exports a step written as `then action X;` as `then X;` plus a separate `action X;`. `specflow syson normalize FILE... [--out DIR]` folds that back and converts tabs; `specflow syson diff PULLED_DIR [--json]` normalises the files of a downloaded directory and reports, per file, the element IDs and action names that were added or removed against `model/` together with a unified diff (exit status 1 when anything differs). Both commands only report: `--out` refuses `model/`, `specs/`, `approvals/` and `decisions/`, and a change reaches the model through a `model-mcp` proposal. The report also lists changed, added and removed `doc` texts (whitespace and quotes ignored).
-
-Round trip with a running SysON (`SPECFLOW_SYSON_URL`, default `http://localhost:8080`; `SPECFLOW_SYSON_PROJECT`, default `specflow-model`): `specflow syson check` tests the API capabilities (SysON has no version endpoint; the compose file pins the image `v2026.9.5`), `specflow syson push [--replace]` uploads `model/*.sysml` into a new project, adds a generated default view set (stakeholder/source/need connectivity, use case coverage, need→system and system→design requirement traceability, and a requirements table per level) and creates one diagram or table per view (`--no-views` skips this; SysON does not create diagrams from uploaded `view` statements) (an existing project is only replaced with `--replace`; its views are lost), and `specflow syson pull [--out DIR]` downloads the project as SysML text into `.specflow/syson/` (never into a gated path). Then run `specflow syson diff .specflow/syson`; pulled text is untrusted input and reaches the model only through a `model-mcp` proposal.
+| `model/` | SysML v2 model: needs, sources, use cases, system and design requirements, architecture |
+| `specs/` | Gherkin scenarios tagged with model IDs, step bindings, railguard allowlist |
+| `approvals/` | gate definitions, roles and approver public keys (trust anchor, hidden from agents) |
+| `decisions/` | append-only decision logs |
+| `tools/` | the toolchain: `specflow` CLI, validation, trace, gates, approvals, MCP servers, CI entry point |
+| `docs/` | guides and generated diagrams; HTML build: `uv run --group docs sphinx-build -b html docs docs/_build/html` |
+| `tests/` | tests of the tooling (`uv run pytest tests`, `uv run ruff check .`) |
 
 ## Conventions
 
-- IDs are SysML short names: `SRC-` requirement source, `STK-` stakeholder, `N-` need, `UC-` use case, `SR-` L1 requirement, `DR-` L2 requirement.
-  They must never be reused.
-- Agents propose changes on `proposal/*` branches only; commits made with AI assistance carry a `Co-authored-by` trailer.
-- Generated files (`docs/diagrams*`, `docs/step_vocabulary.md`) are not edited by hand.
-- Releases: tag `vMAJOR.MINOR.PATCH` and update [CHANGELOG.md](CHANGELOG.md) and `version` in `pyproject.toml` together (see the top of the changelog).
+- IDs are SysML short names (`SRC-`, `STK-`, `N-`, `UC-`, `SR-`, `DR-`) and
+  are never reused.
+- Agents propose changes on `proposal/*` branches. AI-assisted commits carry
+  a `Co-authored-by` trailer.
+- Generated files (`docs/diagrams*`, `AGENTS.md`, the skill) are not edited
+  by hand.
+- Releases: tag `vMAJOR.MINOR.PATCH` and update
+  [CHANGELOG.md](CHANGELOG.md) and `version` in `pyproject.toml` together.
 
-## MCP servers (stdio)
+## License
 
-- `model-mcp` (`tools/mcp_model.py`): `list_elements`, `read_element`, `search`, `trace`, `orphans`, `validate`, `render`, `request_model_draft`, `edit_element`.
-- `spec-mcp` (`tools/mcp_spec.py`): `list_specs`, `draft_scenarios`, `run`, `coverage`.
-- Both: `read_document` (content labelled untrusted), `list_decisions`, `get_decision`, `record_decision`, `propose_edit`, `propose_patch`, `approval_status`, and the prompts `model-qa`, `spec-qa`, `review`.
-
-Register them in any MCP client as stdio commands, with `SPECFLOW_ROOT` pointing at the workspace. Guards:
-paths are confined to the workspace (`.git` and `approvals/` are protected), edits go only to `proposal/*` branches and
-never to files in the scope of a gate that has approval tags (unless the operator unlocks the branch), and `record_decision`, `propose_edit` and `propose_patch` need a human
-confirmation, either through the client's elicitation prompt or, for clients that cannot elicit such as Copilot CLI, out-of-band in a
-second terminal with a signed answer (`tools/confirm_oob.py`). Decisions are appended to `decisions/<stage>.md`.
-Registration, tool details and confirmation modes: [docs/agent-and-mcp.md](docs/agent-and-mcp.md). To give an agent its entry point in a project, run
-`./setup.sh --install-agent-docs <workspace>` (writes `AGENTS.md` and a `SKILL.md`).
-
-## Approvals and gates
-
-Gates are opened by stakeholders, not by one owner. Each required role signs its own tag `approval/<gate>/<role>.<n>` (n = revision; `approve` creates the next one, the newest valid revision counts, older ones stay as history; an unversioned tag is revision 0)
-with an SSH key whose public half is in `approvals/keys/<principal>.pub`. Protected configuration (agents cannot read
-or write `approvals/`):
-
-- `approvals/gates.json`: per gate (G1 needs, G2 model, G3 specs, G4 implementation release: also requires a fresh spec run in which every scenario passed, except `@manual` ones that the approvers attest, and the railguard check) the scope paths and required roles; `allow_single_person`
-  permits one person to hold all roles (prototype only; status reports `single_person`).
-- `approvals/roles.json`: principal (key file name) to roles.
-
-A gate is open only if every role has a valid tag from a principal holding that role, all tags cover the same scope
-content, all are on the same commit, and the scope has not changed since. If an approver signs a later commit, a new revision starts and the others must re-sign; `approve --commit <sha>` signs an earlier commit (a stable baseline) even if the scope changed since; the gate then stays closed on the newer content until it is approved there. There is no separate "gate open" tag; the state is derived.
-
-- `uv run python tools/approve.py roles` lists the exact role names (kebab-case, e.g. `requirements-owner`, not the model's `RequirementsOwner`) and who holds them.
-- `uv run python tools/approve.py approve G2 --role reviewer -m "reason"` signs on HEAD with your own key (needs
-  `git config gpg.format ssh` and `user.signingkey`; scope changes must be committed first).
-- `uv run python tools/approve.py status` shows per-role verification, problems and drift (exit 1 if any gate is not open).
-
-Tags are mutable locally. On a self-hosted git server install `tools/hooks/pre-receive` (with `SPECFLOW_KEYS_DIR`) so that only validly signed `approval/*` and `waiver/*` tags can be created and none can be moved or deleted; on GitHub use a tag ruleset instead ([docs/ci.md](docs/ci.md)).
-
-Agents only have the read-only `approval_status` tool. Files in an approved scope cannot be changed by the agent's edit tools.
-
-## Railguard
-
-At G4, functions of the implementation that no scenario executed keep the gate closed unless `specs/railguard_allowlist.json` lists them with a reason; an allowlisted function that a scenario did execute is an error. The function inventory and the trace come from providers: built-in for Python, configurable commands in `specs/railguard.json` for other languages and targets. See [docs/gates-and-approvals.md](docs/gates-and-approvals.md#railguard-functions-no-scenario-executed-g4).
-
-## Continuous integration
-
-`tools/ci.py` is the single entry point of the GitHub workflow: job `verify` for every pull request, job `gates` (G1 to G4, trust anchor read from the base commit) for pull requests into `main`. Only merge commits are used. Setup of the rulesets and CODEOWNERS: [docs/ci.md](docs/ci.md).
-
-## Step bindings
-
-`specs/environment.py` and `specs/steps/world.py` give every scenario a throwaway git workspace with test keys (alice holds all roles,
-bob only `reviewer`, agent-1 none, mallory is unregistered). Steps live in `specs/steps/<letter>_*.py`. The SysON scenario is `@manual`.
-
-## Known gaps
-
-The pre-receive hook does not check the signer's role (the gate evaluation does), only `read_document` applies the confidentiality filter, SysON import is manual, and the SysML v2 trace links and requirement kinds are project conventions that are not yet standard relations (WR-003). See `docs/retrospective.md` for the findings of the first iterations.
+MIT, see [LICENSE](LICENSE). Copyright (C) 2026 ML!PA Consulting GmbH.
+Files carry `SPDX-FileCopyrightText` and `SPDX-License-Identifier` tags in a
+comment header. Files that cannot (JSON, SVG, Mermaid sources, the lock file,
+generated documents and the append-only decision logs) are covered by
+`REUSE.toml`. New files need the same header.

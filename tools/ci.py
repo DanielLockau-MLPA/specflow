@@ -79,13 +79,13 @@ def ensure_pilot():
 
 
 def main(argv):
-    p = argparse.ArgumentParser(prog="ci")
+    p = argparse.ArgumentParser(prog="ci", description="Single entry point of the CI workflow.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("verify")
-    g = sub.add_parser("gates")
+    sub.add_parser("verify", help="checks for every pull request: ruff, pytest, validate, trace, fresh spec run")
+    g = sub.add_parser("gates", help="evaluate G1-G4 with the trust anchor read from the base revision")
     g.add_argument("--base", required=True, help="revision that supplies the trust anchor (the PR base)")
-    pl = sub.add_parser("plan")
-    pl.add_argument("--target", required=True)
+    pl = sub.add_parser("plan", help="print the jobs that run for a target branch")
+    pl.add_argument("--target", required=True, help="pull request target branch")
     a = p.parse_args(argv)
     if a.cmd == "plan":
         print(" ".join(jobs_for(a.target)))

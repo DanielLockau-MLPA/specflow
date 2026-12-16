@@ -18,7 +18,7 @@ import specflow_core as core
 
 
 def main(argv):
-    parser = argparse.ArgumentParser(prog="decisions")
+    parser = argparse.ArgumentParser(prog="decisions", description="Verify the signed confirmations of decision-log entries.")
     parser.add_argument("command", choices=["verify"])
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)

@@ -28,6 +28,13 @@ src = ["tools", "specs/steps"]
 dev = [
     "ruff>=0.17.3",
 ]
+# optional: HTML documentation site (docs/conf.py); build with `uv run --group docs sphinx-build -b html docs docs/_build/html`
+docs = [
+    "furo>=2024.8",
+    "myst-parser>=4",
+    "sphinx>=8",
+    "sphinxcontrib-mermaid>=1",
+]
 # optional: text extraction from PDF/DOCX/XLSX sources (tools/ingest.py)
 ingest = [
     "openpyxl>=3.1",

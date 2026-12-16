@@ -113,14 +113,7 @@ All prompts share the rules: ask first, one topic at a time; do not draft before
 
 ## Guards
 
-| Guard | Effect |
-|---|---|
-| WorkspaceGuard | all paths are confined to the workspace; `.git` and `approvals/` are protected |
-| ConfidentialityFilter | content from paths in `.specflow/exclusions.json` or with a marker (default `CONFIDENTIAL`) is withheld from the agent; exclusions are logged. Applied by `read_document`, `read_element`, `list_elements`, `search`, `render`, `list_specs`, `draft_scenarios`, `read_proposal_diff` and the decision tools; excluded elements are omitted from lists and searches |
-| IdRegistry | proposal tools (`propose_edit`, `propose_patch`, `edit_element`) reject a new short name that is malformed or was ever used on any branch, so concurrent proposals cannot hand out the same ID |
-| InputGuard | all agent-facing traffic passes it; content is labelled untrusted; state-changing tools need a human confirmation |
-| ConfirmationChannel | the human decision is requested through the client's elicitation prompt, outside the agent's control; if the client cannot elicit, the call is refused |
-| Approved scopes | `propose_edit` refuses files in the scope of a gate that has approval tags, unless the operator unlocked the branch (see [Unlocking a proposal branch](#unlocking-a-proposal-branch)) |
+Workspace confinement, confidentiality filtering, ID registration, confirmation of state-changing tools and the protection of approved scopes are built into the servers; see [Architecture: Guards](architecture.md#guards). Operator-side settings (confirmation mode, unlocking a branch) are described below.
 
 ## Out-of-band confirmation
 
@@ -178,6 +171,6 @@ Changing the model or specs after approval is a normal part of the process (see 
 4. The agent runs `validate` and `trace`, reports gaps, and supports the review with `review`.
 5. Humans modify the branch, merge after the gate is signed, and open a new proposal branch for the next round.
 
-## Threat model summary
+## Threat model
 
-Threats considered: prompt injection through input documents, agent writes to approved baselines, path traversal through file tools, drift or tampering of model and specs, secrets leaking to the LLM provider, unreviewed AI edits. The mitigations are the security requirements in the model (`kind = security`) and the guards above; none relies on the LLM following instructions.
+See [Architecture: Threat model summary](architecture.md#threat-model-summary).

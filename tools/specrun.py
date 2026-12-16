@@ -98,6 +98,9 @@ def freshness(ws, payload):
 
 
 def main(argv):
+    if "-h" in argv or "--help" in argv:
+        print(__doc__)
+        return 0
     ws = core.Workspace()
     payload = run(ws)
     if "--json" in argv:

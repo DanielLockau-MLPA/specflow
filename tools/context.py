@@ -83,9 +83,9 @@ def build(element, depth=1, max_elements=MAX_ELEMENTS, ws=None):
 
 
 def main(argv):
-    parser = argparse.ArgumentParser(prog="context")
+    parser = argparse.ArgumentParser(prog="context", description="Bounded slice of the model around an element.")
     parser.add_argument("element")
-    parser.add_argument("--depth", type=int, default=1)
+    parser.add_argument("--depth", type=int, default=1, help="link hops to include")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:

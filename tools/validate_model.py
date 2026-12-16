@@ -13,7 +13,7 @@ SPECFLOW_PARSER_BACKEND="module:function"; the function takes {path: text} and r
 Exit code is non-zero on errors. Warnings about unsatisfied/unverified requirements are expected until the
 design and specs exist; they are summarised, not failed.
 
-Usage: uv run python tools/validate_model.py [--verbose] [--json]
+Usage: uv run python tools/validate_model.py [--pilot] [--verbose] [--json]
 """
 import asyncio
 import glob
@@ -152,6 +152,9 @@ def collect():
 
 
 def main(argv):
+    if "-h" in argv or "--help" in argv:
+        print(__doc__)
+        return 0
     if "--pilot" in argv:
         os.environ["SPECFLOW_VALIDATOR"] = "pilot"
     try:

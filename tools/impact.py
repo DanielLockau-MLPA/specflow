@@ -59,9 +59,9 @@ def analyse(element, ws=None):
 
 
 def main(argv):
-    if not argv:
+    if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
-        return 2
+        return 0 if argv else 2
     try:
         rep = analyse(argv[0])
     except core.Rejected as e:

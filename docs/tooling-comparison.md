@@ -54,7 +54,7 @@ All four need a running SysML v2 API server (Pilot Implementation, SysON or Team
 | Component | Role | Assessment |
 |---|---|---|
 | `sysml-v2-lsp` (npm, MIT, very active) | parser and validator, Mermaid preview, own `sysml-mcp` CLI | used as the validator; no dependence on its edit semantics; its MCP tool list was not examined (?) |
-| SysON (EPL-2.0) | graphical SysML v2 modeller on a REST and database backend | optional viewer; manual import and export |
+| SysON (EPL-2.0) | graphical SysML v2 modeller on a REST and database backend | optional viewer; round trip with `specflow syson push/pull` |
 | OMG Pilot Implementation | reference API server | not used |
 
 ## Conclusion
